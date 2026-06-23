@@ -97,6 +97,8 @@ Current data collaboration docs:
 - `data/yandex-source-inventory-and-preprocessing-contract.md`
 - `data/yandex-parser-logic-validation.md`
 - `data/yandex-current-export-validation-report.md`
+- `data/yandex-fresh-export-validation-report.md`
+- `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
 - `data/geospatial-normalization-plan.md`
@@ -189,6 +191,13 @@ Fresh Yandex export attempt on 2026-06-23:
 - Validator verdict for the fresh run is `not_run_blocked_no_export` because there were no fresh export files to validate.
 - Next Yandex action is not scoring; it is a controlled scraper-run plan that reduces live-source throttling risk while preserving the 42-query validation requirement.
 
+Yandex controlled run plan added on 2026-06-23:
+
+- Plan: `data/yandex-controlled-run-plan.md`
+- It uses existing scraper capabilities only: dry-run, isolated `OUTPUT_RUN_TAG`, isolated `CHECKPOINT_FILE`, checkpoint resume, cooldowns, logs, conservative retries, capped review depth, attendance disabled.
+- It explicitly does not weaken the 42-query requirement and does not allow old/test/staged exports as substitutes.
+- It states that a future live retry needs separate approval and should stop after repeated soft-blocks instead of immediate retry loops.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -229,7 +238,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign a Yandex run-planning owner to design a controlled retry plan for the throttled 42-query `yunusobod/restaurants` export, then rerun `tools/validation/validate_yandex_export.py` only after fresh summary/business/review JSON files exist.
+2. After sufficient cooldown and explicit approval, execute the controlled retry plan in `data/yandex-controlled-run-plan.md`; rerun `tools/validation/validate_yandex_export.py` only after fresh summary/business/review JSON files exist.
 3. Run OSM/POI/access source-owner passes.
 4. Decide the shared local processing format/runtime for source parsers.
 5. Design the normalized feature layer for H3 micro-zones.

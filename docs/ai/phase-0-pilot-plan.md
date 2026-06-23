@@ -77,7 +77,7 @@ Decision:
 
 ### Phase 0C: Yandex Business And Review Source
 
-Status: owner draft, static parser validation, source-backed QA research, and validator tool complete; existing completed export is `not_ready`; fresh/current export attempt blocked by live-source throttling.
+Status: owner draft, static parser validation, source-backed QA research, validator tool, blocked fresh-attempt report, and controlled retry plan complete; fresh/current export still pending.
 
 Purpose:
 
@@ -90,6 +90,7 @@ Expected outputs:
 - Validator tool: `tools/validation/validate_yandex_export.py`.
 - Existing-export validation report: `docs/ai/data/yandex-current-export-validation-report.md`.
 - Fresh export attempt report: `docs/ai/data/yandex-fresh-export-validation-report.md`.
+- Controlled retry plan: `docs/ai/data/yandex-controlled-run-plan.md`.
 - Source-backed output validation research: `docs/ai/research/2026-06-23-yandex-parser-output-validation.md`.
 - Parser/preprocessing contract draft for `raw_businesses`.
 - Parser/preprocessing contract draft for `raw_reviews`.
@@ -102,7 +103,7 @@ Remaining outputs before code/scoring:
 
 - Fresh/current 42-query Yunusobod restaurants export.
 - Fresh/current export validation report with pass/fail counts from `tools/validation/validate_yandex_export.py`.
-- Controlled scraper-run retry plan that reduces throttling risk without weakening the 42-query validation requirement.
+- Execute controlled scraper-run retry after cooldown and explicit approval, then validate generated files.
 - Confirm current business/review export schemas against the scraper output and owner contract.
 - Confirm review coverage/freshness fields are usable.
 - Confirm attendance/activity payload shape and coverage if this signal will be used.
