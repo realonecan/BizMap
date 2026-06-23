@@ -23,6 +23,7 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/local-data-inventory.template.md`: template for local machine paths and available files. Do not put real local paths into shared docs unless intentionally approved.
 - `data/yandex-source-inventory-and-preprocessing-contract.md`: Yandex-like business/review/activity source-owner draft contract from observed scraper/export facts; requires fresh export validation before parser implementation.
 - `data/yandex-parser-logic-validation.md`: static validation of the current local Yandex scraper/export logic, observed Yunusobod artifacts, schema gaps, and validator requirements.
+- `data/yandex-current-export-validation-report.md`: validator output for the best existing completed Yunusobod restaurants export sample; current verdict is `not_ready`.
 - `data/official-geo-social-inventory.md`: official geo/social owner inventory and QA note for Yunusobod/Tashkent CERR and district-boundary files.
 - `data/official-geo-social-preprocessing-contract.md`: raw-layer contract for `raw_mahallas`, `raw_social_mahalla_stats`, STIR joins, and source-level QA.
 - `data/geospatial-normalization-plan.md`: geospatial normalization strategy for Yunusobod pilot boundaries, H3 candidates, 500m catchments, and top-5 deduplication.

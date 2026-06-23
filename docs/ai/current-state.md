@@ -96,6 +96,7 @@ Current data collaboration docs:
 - `data/local-data-inventory.template.md`
 - `data/yandex-source-inventory-and-preprocessing-contract.md`
 - `data/yandex-parser-logic-validation.md`
+- `data/yandex-current-export-validation-report.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
 - `data/geospatial-normalization-plan.md`
@@ -168,6 +169,16 @@ Key Yandex draft findings:
 - The current scraper can emit useful IDs and QA fields, but existing validation scripts are not yet a Yunusobod restaurants output validator.
 - Some scraper/export metadata can include absolute local paths; downstream raw handoff must sanitize these to `local_yandex_scraper/` plus relative artifact references.
 
+Yandex export validator added on 2026-06-23:
+
+- Tool: `tools/validation/validate_yandex_export.py`
+- Report: `data/yandex-current-export-validation-report.md`
+- Validated sample: sanitized `local_yandex_scraper/runs/yandex/yandex_maps_yunusobod_2026-06-02_15-31*.json`
+- Verdict: `not_ready`
+- Blocker: sample has 13 total search queries, below the current expected 42-query Yunusobod restaurants plan.
+- Warnings: missing `source_signature`, missing `raw_record_ref`, unknown `text_reviews_total`, unknown `review_coverage`, source-shaped review dates, 20 `scraped_review_count` mismatches, and absolute local paths in export metadata that must be sanitized before raw handoff.
+- Useful positive checks: 712 businesses, 4694 reviews, no duplicate `business_id`, no duplicate `yandex_org_id`, no duplicate `review_id`, no unjoined reviews, coordinates plausible for Tashkent/export bbox.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -208,7 +219,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign a bounded Yandex parser-validation/data-QA agent to build or run a Yunusobod restaurants output validator against current/fresh exports, using `data/yandex-parser-logic-validation.md` and `research/2026-06-23-yandex-parser-output-validation.md`.
+2. Produce or approve a fresh current-version `yunusobod/restaurants` export under controlled source-use/run conditions, then rerun `tools/validation/validate_yandex_export.py` before any raw handoff.
 3. Run OSM/POI/access source-owner passes.
 4. Decide the shared local processing format/runtime for source parsers.
 5. Design the normalized feature layer for H3 micro-zones.
