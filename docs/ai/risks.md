@@ -35,6 +35,12 @@ Use this file to track edge cases, code smells, anti-patterns, security concerns
 | R-0027 | Local data paths or sensitive scraped-data locations are committed accidentally. | High | Medium | Open | Use a template for shared docs; decide local untracked inventory handling before recording real paths. |
 | R-0028 | Multiple source owners invent incompatible category names or schemas. | High | Medium | Open | Keep shared source registry and normalization contracts; parent resolves cross-owner taxonomy decisions. |
 | R-0029 | Source owners write directly into scorecard/report logic. | High | Medium | Open | Source owners produce raw/preprocessed contracts only; normalization and scoring remain separate ownership areas. |
+| R-0030 | Yandex-derived district boundary files are used without resolving source/license constraints. | High | Medium | Open | Treat Yandex displayGeometry boundaries as pilot-only until source-use rights are clarified. |
+| R-0031 | Mahalla names differ across geometry/stat sources and cause bad joins. | Medium | Medium | Reduced for Yunusobod | Use `stir` as primary join key; owner pass found 64/64 STIR matches and 64/64 name mismatches. |
+| R-0032 | AI-generated CERR insight text is mistaken for official social metrics. | Medium | Medium | Open | Store `ai_insights` separately or mark as derived/untrusted; exclude from deterministic scoring unless explicitly approved later. |
+| R-0033 | CERR mahalla union and district boundary differences distort H3 candidates near edges. | Medium | Medium | Open | Geospatial normalization owner must choose and document authoritative boundary strategy. |
+| R-0034 | Euclidean 500m catchments overstate accessibility where roads, crossings, or barriers matter. | Medium | Medium | Open | Use projected/geodesic 500m only for pilot; revisit pedestrian-network catchments after road/pedestrian data is available. |
+| R-0035 | H3 resolution 9 is too sparse or too noisy once real businesses/POIs are loaded. | Medium | Medium | Open | Validate resolution after point-density source passes; revisit before broad rollout. |
 
 ## Risk Review Rules
 

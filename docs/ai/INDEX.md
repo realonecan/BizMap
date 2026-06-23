@@ -5,6 +5,7 @@ This directory stores durable project context for Codex agents.
 ## Start Here
 
 - `current-state.md`: compact summary every agent reads first.
+- `phase-0-pilot-plan.md`: current execution plan for proving one Yunusobod quick-service pilot report.
 - `project-brief.md`: goals, non-goals, constraints, and success criteria.
 - `domain-model.md`: shared terminology, entities, workflows, and business rules.
 
@@ -20,6 +21,8 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/source-registry.md`: source families, owners, raw datasets, and current status.
 - `data/pipeline-map.md`: agreed raw -> normalized -> analytical -> scorecard -> report flow.
 - `data/local-data-inventory.template.md`: template for local machine paths and available files. Do not put real local paths into shared docs unless intentionally approved.
+- `data/official-geo-social-inventory.md`: official geo/social owner inventory and QA note for Yunusobod/Tashkent CERR and district-boundary files.
+- `data/geospatial-normalization-plan.md`: geospatial normalization strategy for Yunusobod pilot boundaries, H3 candidates, 500m catchments, and top-5 deduplication.
 
 Use `owners/` for lightweight role contracts:
 

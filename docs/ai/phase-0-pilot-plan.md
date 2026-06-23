@@ -1,0 +1,184 @@
+# Phase 0 Pilot Plan
+
+Last updated: 2026-06-23
+
+## Objective
+
+Prove that BizMap can generate one credible offline pilot report for Yunusobod, Tashkent, focused on quick-service / street-food eateries.
+
+The pilot should rank top 5 micro-zones inside Yunusobod and explain the evidence, risks, confidence, and offline validation steps.
+
+## Not The Goal
+
+Phase 0 is not:
+
+- interactive UI,
+- SaaS product,
+- production pipeline,
+- all Tashkent districts,
+- all eatery profiles,
+- exact revenue prediction,
+- perfect data coverage.
+
+## Done Criteria
+
+Phase 0 is done when we have:
+
+- Yunusobod geo/social foundation normalized enough for scoring.
+- Business/competitor data mapped into direct, indirect, chain, and other useful categories.
+- Review pain themes aggregated enough for zone-level opportunity signals.
+- POI/anchor/access/environment data mapped into useful feature inputs.
+- H3 resolution 9 micro-zones and 500m catchments generated for Yunusobod.
+- Feature table per micro-zone.
+- Deterministic quick-service scorecard v0.
+- Top 5 geographically distinct zones after 800m deduplication.
+- Structured evidence packet.
+- Russian readable offline pilot report.
+- Manual validation checklist.
+
+## Phase Sequence
+
+### Phase 0A: Foundation Docs And Owner Model
+
+Status: done.
+
+Outputs:
+
+- `AGENTS.md`
+- `docs/ai/current-state.md`
+- `docs/ai/project-brief.md`
+- `docs/ai/domain-model.md`
+- ADRs for v1 scope, quick-service pilot, and data ownership.
+- Owner docs in `docs/ai/owners/`.
+
+### Phase 0B: Geo/Social Foundation
+
+Status: in progress.
+
+Purpose:
+
+Establish district boundary, mahalla polygons, mahalla stats, H3 candidate strategy, 500m catchments, and geometry QA.
+
+Current outputs:
+
+- `docs/ai/data/official-geo-social-inventory.md`
+- `docs/ai/data/geospatial-normalization-plan.md`
+
+Remaining outputs:
+
+- Official geo/social preprocessing contract for `raw_mahallas`.
+- Official geo/social preprocessing contract for `raw_social_mahalla_stats`.
+- Decision whether to implement preprocessing now or wait for other sources.
+
+### Phase 0C: Yandex Business And Review Source
+
+Status: next.
+
+Purpose:
+
+Inventory and design preprocessing for businesses, reviews, ratings, opening hours, attendance/activity if available, and source IDs.
+
+Expected outputs:
+
+- Yandex source inventory.
+- Parser/preprocessing contract for `raw_businesses`.
+- Parser/preprocessing contract for `raw_reviews`.
+- Parser/preprocessing contract for attendance/activity if available.
+- Initial category/subtype mapping risks.
+- Chain-detection candidates.
+- Review coverage and freshness summary.
+
+### Phase 0D: OSM/POI/Access Source
+
+Status: pending.
+
+Purpose:
+
+Inventory and design preprocessing for roads, intersections, pedestrian infrastructure, buildings, parking, and POIs/anchors.
+
+Expected outputs:
+
+- OSM/access source inventory.
+- POI/anchor classification draft.
+- Access/environment preprocessing contract.
+- Known coverage gaps.
+
+### Phase 0E: Normalized Feature Layer
+
+Status: pending.
+
+Purpose:
+
+Define one table or artifact per H3 micro-zone containing all computed signals needed by scorecard v0.
+
+Expected feature groups:
+
+- demand/activity,
+- competition balance,
+- access/convenience,
+- commercial environment,
+- customer pain opportunity,
+- risk penalties,
+- confidence inputs.
+
+### Phase 0F: Quick-Service Scorecard V0
+
+Status: pending.
+
+Purpose:
+
+Convert the feature layer into deterministic ranking.
+
+Accepted starting weights:
+
+- demand/activity: `0.30`
+- competition balance: `0.25`
+- access/convenience: `0.25`
+- commercial environment: `0.10`
+- customer pain opportunity: `0.10`
+
+Rules:
+
+- risk penalties apply separately,
+- confidence is separate,
+- exact public numeric score is not shown,
+- LLM does not rank zones.
+
+### Phase 0G: Offline Pilot Report
+
+Status: pending.
+
+Purpose:
+
+Generate one offline report package for Yunusobod quick-service.
+
+Expected outputs:
+
+- top 5 micro-zones,
+- evidence table per zone,
+- structured report JSON,
+- Russian readable report,
+- offline validation checklist.
+
+## Owner Order
+
+Recommended owner-agent order:
+
+1. Official geo/social owner.
+2. Geospatial normalization owner.
+3. Yandex data owner.
+4. OSM data owner.
+5. Data QA owner.
+6. Parent/scoring owner.
+7. Report owner.
+
+The parent agent updates shared memory only after owner reports are returned.
+
+## Current Open Risks
+
+- Source coverage may be uneven across data sources.
+- Missing data must lower confidence, not create fake opportunity.
+- H3 resolution 9 and 800m deduplication must be validated after business/POI density data is available.
+- Euclidean 500m catchment is a pilot proxy; pedestrian-network catchments may be needed later.
+- Raw source categories may not map cleanly to BizMap eatery profiles.
+

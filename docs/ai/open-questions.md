@@ -11,7 +11,7 @@ Use this file for unresolved issues that affect product direction, architecture,
 | Q-0003 | What are the core domain entities and rules? | Project owner / parent agent | Partially resolved | Initial domain model exists; refine after first scorecard design. |
 | Q-0004 | What technical stack should be used? | Parent agent | Open | Decide after goals and constraints are clear. |
 | Q-0005 | What exact source licenses/permissions apply to map, review, attendance, and POI data? | Parent agent / legal reviewer | Open | Research source terms before production ingestion or storage. |
-| Q-0006 | What H3/grid resolution and catchment radius should define micro-zones for quick-service? | Parent agent | Partially resolved | 500m catchment accepted for Yunusobod pilot; exact H3 resolution remains open. |
+| Q-0006 | What H3/grid resolution and catchment radius should define micro-zones for quick-service? | Parent agent | Partially resolved | 500m catchment and H3 resolution 9 recommended for pilot v0; validate after business/POI density is loaded. |
 | Q-0007 | What is the exact quick-service scorecard formula and internal weight configuration? | Parent agent | Partially resolved | Components, starting weights, and cluster/saturation rule accepted; exact formulas and thresholds remain open. |
 | Q-0008 | What minimum evidence floor makes a micro-zone eligible for top ranking? | Parent agent | Open | Define blocker vs low-confidence thresholds. |
 | Q-0009 | What exact structured JSON schema should the LLM report return? | Parent agent | Open | Draft and test schema before UI work. |
@@ -20,12 +20,16 @@ Use this file for unresolved issues that affect product direction, architecture,
 | Q-0012 | What user-facing Russian wording should be used for confidence, caveats, and sparse signals? | Project owner / UX reviewer | Open | Draft report language and avoid wording that blames data collection. |
 | Q-0013 | What validation method proves that the top zones are directionally useful? | Project owner / parent agent | Open | Define local expert review or manual scouting checklist. |
 | Q-0014 | What outcome labels could later support calibrated or learned weights? | Parent agent | Open | Identify future data: openings, closures, sales, visits, loan repayment, or expert labels. |
-| Q-0015 | What geographic deduplication distance should separate final top-5 Yunusobod zones? | Parent agent | Open | Start with 600-800m candidate spacing and adjust after inspecting outputs. |
+| Q-0015 | What geographic deduplication distance should separate final top-5 Yunusobod zones? | Parent agent | Partially resolved | Geospatial owner recommends 800m minimum projected distance for pilot v0; validate after scoring outputs exist. |
 | Q-0016 | How should direct saturation thresholds differ between chains, independents, and mixed food clusters? | Parent agent | Open | Define after sample data distributions are inspected. |
 | Q-0017 | What source-owner structure should guide data collaboration? | Parent agent | Resolved | See `decisions/ADR-0003-data-ownership-and-codex-collaboration.md` and `owners/INDEX.md`. |
 | Q-0018 | How should real local data paths be recorded without leaking personal/sensitive paths into shared docs? | Project owner / parent agent | Open | Decide whether to create a local untracked inventory file and possibly a `.gitignore` rule. |
-| Q-0019 | Which exact local files should the official geo/social owner inspect first? | Project owner | Open | Provide or record approved paths for Yunusobod/district/mahalla GeoJSON and social stats. |
-| Q-0020 | What preprocessing outputs must each source owner produce before normalization? | Parent agent / source owners | Open | Fill `data/source-registry.md` and owner docs after inspecting actual data. |
+| Q-0019 | Which exact local files should the official geo/social owner inspect first? | Project owner | Partially resolved | Official geo/social owner inspected Yunusobod/Tashkent source signatures; real local roots are not committed. See `data/official-geo-social-inventory.md`. |
+| Q-0020 | What preprocessing outputs must each source owner produce before normalization? | Parent agent / source owners | Partially resolved | Official geo/social owner proposed outputs for `raw_mahallas` and `raw_social_mahalla_stats`; other sources remain open. |
+| Q-0021 | What is the source/license status of the CERR archive and Yandex-derived district boundary GeoJSON files? | Parent agent / legal reviewer | Open | Resolve before production ingestion/storage. |
+| Q-0022 | Which Yunusobod boundary should be authoritative for H3/grid generation? | Parent agent / geospatial normalization owner | Partially resolved | Geospatial owner recommends normalized Yandex-derived boundary for pilot v0, with CERR mahalla union as QA/fallback. Production/source-use decision remains open. |
+| Q-0023 | Is H3 resolution 9 and 800m top-zone deduplication appropriate after real business/POI density is loaded? | Geospatial normalization owner / parent agent | Open | Validate after Yandex/POI source passes produce point-density data. |
+| Q-0024 | Should v1 eventually use pedestrian-network catchments instead of Euclidean 500m buffers? | Parent agent | Open | Keep Euclidean/projected 500m for pilot; revisit after roads/pedestrian infrastructure source pass. |
 
 ## Resolution Rules
 

@@ -4,7 +4,7 @@ Last updated: 2026-06-23
 
 ## Compact Summary
 
-BizMap is a location intelligence product for helping users compare micro-zones inside a selected district and generate evidence-backed opportunity reports for opening eateries. V1 is deliberately narrow: Tashkent, one selected district, eatery profiles, and ranked top 3-5 micro-zones. The first scoring proof focuses on quick-service / street-food style eateries.
+BizMap is a location intelligence product for helping users compare micro-zones inside a selected district and generate evidence-backed opportunity reports for opening eateries. V1 is deliberately narrow: Tashkent, one selected district, eatery profiles, and ranked top 3-5 micro-zones. Current work is Phase 0: prove one Yunusobod quick-service pilot report from real/local data and explainable scoring logic.
 
 ## What Agents Must Know First
 
@@ -84,10 +84,39 @@ Accepted starting source families:
 
 Current data collaboration docs:
 
+- `phase-0-pilot-plan.md`
 - `data/source-registry.md`
 - `data/pipeline-map.md`
 - `data/local-data-inventory.template.md`
+- `data/official-geo-social-inventory.md`
+- `data/geospatial-normalization-plan.md`
 - `owners/INDEX.md`
+
+Official geo/social owner pass completed by a bounded owner agent on 2026-06-23. The agent created `data/official-geo-social-inventory.md` and did not edit shared parent files.
+
+Key official geo/social findings:
+
+- Yunusobod CERR district code: `1726266`.
+- CERR Yunusobod mahalla geometries: 64 valid `MultiPolygon` features.
+- CERR Yunusobod mahalla stats: 64 records.
+- Geometry/stat join key: `stir`.
+- STIR join coverage: 64/64 exact matches, no duplicates.
+- Mahalla names are not safe join keys because geometry and stats names differ by script/suffix.
+- CERR mahalla union and Yandex-derived Yunusobod district boundary are close but not identical.
+- Yandex-derived boundary is pilot-use only until source-use rights are clarified.
+
+Geospatial normalization owner pass completed by a bounded owner agent on 2026-06-23. The agent created `data/geospatial-normalization-plan.md` and did not edit shared parent files.
+
+Key geospatial recommendations:
+
+- Pilot candidate boundary: normalized polygonal boundary anchored on the Yandex-derived Yunusobod district GeoJSON, pilot-only pending source-use decision.
+- CERR mahalla union: QA comparison layer, disputed-edge flag, and fallback boundary only if parent decision later rejects Yandex-derived boundary use.
+- Mahalla polygons: context/reporting/social-stat enrichment only, not final recommendation units.
+- H3 resolution: use resolution 9 for pilot v0.
+- Catchment: 500m projected/geodesic buffer around candidate anchor; never naive degree-distance.
+- Measurement CRS: EPSG:32642 is acceptable for Tashkent pilot meter-based QA.
+- Final top-5 deduplication: greedy non-maximum suppression with 800m minimum projected distance between accepted candidate anchors.
+- Edge catchments may cross district boundaries; missing outside-district coverage should lower confidence, not be zero-filled.
 
 ## Yunusobod Pilot
 
@@ -122,12 +151,12 @@ Accepted quick-service v0 starting weights:
 
 ## Next Recommended Steps
 
-1. Fill `data/source-registry.md` with actual source status and owner assumptions.
-2. Decide how to store local data paths safely before creating any local inventory file with real paths.
-3. Start with the official geo/social owner because Yunusobod and mahalla GeoJSON/stat files already exist locally.
-4. Define source-specific preprocessing contracts before evidence packet or report schema work.
-5. Choose exact H3 resolution and geographic deduplication distance for the Yunusobod pilot.
-6. Resolve data-source licensing and storage rules before production data ingestion.
+1. Use `phase-0-pilot-plan.md` as the current roadmap.
+2. Draft the official geo/social preprocessing contract for `raw_mahallas` and `raw_social_mahalla_stats`.
+3. Start the Yandex source-owner pass after the official geo/social preprocessing boundary is clear.
+4. Run OSM/POI/access source-owner passes.
+5. Design the normalized feature layer for H3 micro-zones.
+6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report.
 
 ## Active Risks
 
