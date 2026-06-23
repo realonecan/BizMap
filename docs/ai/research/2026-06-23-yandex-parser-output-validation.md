@@ -39,7 +39,7 @@ It does not define final parser implementation, final taxonomy, or score formula
 
 ## Findings
 
-1. Raw geospatial QA must be framed as fitness-for-use, not just “parser succeeded.”
+1. Raw geospatial QA must be framed as fitness-for-use, not just "parser succeeded."
    Statistics Canada and FGDC both treat lineage, positional accuracy, attribute accuracy, logical consistency, and completeness as core geospatial quality dimensions. For BizMap this means a Yandex export is not valid just because rows exist; it must be traceable, spatially plausible, and complete enough for district-level ranking. [StatCan](https://www150.statcan.gc.ca/n1/pub/92-500-g/2012001/qual-eng.htm), [FGDC](https://www.fgdc.gov/csdgmgraphical/dataq.htm)
 
 2. POI/business datasets often have acceptable coordinates but weak completeness and thematic accuracy.
@@ -49,7 +49,7 @@ It does not define final parser implementation, final taxonomy, or score formula
    Google documents place IDs as unique identifiers that can be stored and reused, but also says a place can have multiple IDs and IDs may change over time; old IDs should be refreshed. By analogy, `business_id`, `review_id`, and `yandex_org_id` should be preserved separately, with run-level validation for churn and aliasing rather than assuming perfect permanence. [Google Place IDs](https://developers.google.com/maps/documentation/places/web-service/place-id)
 
 4. Freshness must be explicit and thresholded.
-   dbt’s source-freshness model is simple but useful: define acceptable staleness and fail when the latest record falls outside it. BizMap should do this separately for businesses, reviews, and attendance because these signals decay at different rates. [dbt source freshness](https://docs.getdbt.com/docs/deploy/source-freshness)
+   dbt's source-freshness model is simple but useful: define acceptable staleness and fail when the latest record falls outside it. BizMap should do this separately for businesses, reviews, and attendance because these signals decay at different rates. [dbt source freshness](https://docs.getdbt.com/docs/deploy/source-freshness)
 
 5. JSON interoperability and text correctness need hard checks.
    RFC 8259 requires UTF-8 for JSON exchanged between systems and warns that malformed Unicode content can produce unpredictable behavior. This is directly relevant to mojibake, broken Cyrillic/Uzbek text, and truncated surrogate pairs in names, categories, and reviews. [RFC 8259](https://datatracker.ietf.org/doc/html/rfc8259)
@@ -158,7 +158,7 @@ Blocker:
 - Measure join coverage to businesses.
 - Measure coverage bias by category and by zone.
 - Verify whether values are relative within-business only or comparable across businesses.
-- Separate “missing attendance” from “attendance observed as zero/low”.
+- Separate "missing attendance" from "attendance observed as zero/low".
 
 Blocker:
 
@@ -211,7 +211,7 @@ Blocker:
 
 - The current scraper/export may already drift from the owner draft contract.
 - Attendance/activity semantics may be too opaque for cross-business comparison.
-- Review bias cannot be “fixed” fully at raw layer; it can only be measured, bounded, and reflected in confidence.
+- Review bias cannot be "fixed" fully at raw layer; it can only be measured, bounded, and reflected in confidence.
 - Source-use constraints are not analyzed here, but should remain a tracked risk if the source documents impose them.
 
 ## Checks Run
