@@ -22,6 +22,7 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/pipeline-map.md`: agreed raw -> normalized -> analytical -> scorecard -> report flow.
 - `data/local-data-inventory.template.md`: template for local machine paths and available files. Do not put real local paths into shared docs unless intentionally approved.
 - `data/yandex-source-inventory-and-preprocessing-contract.md`: Yandex-like business/review/activity source-owner draft contract from observed scraper/export facts; requires fresh export validation before parser implementation.
+- `data/yandex-parser-logic-validation.md`: static validation of the current local Yandex scraper/export logic, observed Yunusobod artifacts, schema gaps, and validator requirements.
 - `data/official-geo-social-inventory.md`: official geo/social owner inventory and QA note for Yunusobod/Tashkent CERR and district-boundary files.
 - `data/official-geo-social-preprocessing-contract.md`: raw-layer contract for `raw_mahallas`, `raw_social_mahalla_stats`, STIR joins, and source-level QA.
 - `data/geospatial-normalization-plan.md`: geospatial normalization strategy for Yunusobod pilot boundaries, H3 candidates, 500m catchments, and top-5 deduplication.
@@ -43,6 +44,8 @@ Current research notes:
 
 - `research/2026-06-23-location-intelligence-and-eatery-taxonomy.md`: market/category research for location intelligence, Uzbekistan geospatial-data context, data licensing risks, and Tashkent eatery taxonomy.
 - `research/2026-06-23-food-cluster-and-competition-scoring.md`: source-backed reasoning for food clusters, competition, saturation, and differentiation in quick-service scoring.
+- `research/2026-06-23-poi-business-review-data-quality-validation.md`: broad data-quality validation guidance for business, POI, review, opening-hours, and attendance/activity outputs.
+- `research/2026-06-23-yandex-parser-output-validation.md`: Yandex-like parser/export QA checklist for identity, duplicates, coordinates, schema drift, review coverage/freshness, provenance, encoding, and confidence.
 
 Expected format:
 

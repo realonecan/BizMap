@@ -77,7 +77,7 @@ Decision:
 
 ### Phase 0C: Yandex Business And Review Source
 
-Status: owner draft complete; fresh export validation needed.
+Status: owner draft, static parser validation, and source-backed QA research complete; current/fresh export validation still needed.
 
 Purpose:
 
@@ -86,6 +86,8 @@ Inventory and design preprocessing for businesses, reviews, ratings, opening hou
 Expected outputs:
 
 - Yandex source inventory draft: `docs/ai/data/yandex-source-inventory-and-preprocessing-contract.md`.
+- Static parser/export validation note: `docs/ai/data/yandex-parser-logic-validation.md`.
+- Source-backed output validation research: `docs/ai/research/2026-06-23-yandex-parser-output-validation.md`.
 - Parser/preprocessing contract draft for `raw_businesses`.
 - Parser/preprocessing contract draft for `raw_reviews`.
 - Conditional parser/preprocessing contract draft for attendance/activity if available.
@@ -95,10 +97,12 @@ Expected outputs:
 
 Remaining outputs before code/scoring:
 
-- Fresh current-version Yunusobod export validation plan.
-- Confirm current business/review export schemas against the scraper output.
+- Runnable or manually executable Yunusobod restaurants output validator.
+- Fresh/current export validation report with pass/fail counts.
+- Confirm current business/review export schemas against the scraper output and owner contract.
 - Confirm review coverage/freshness fields are usable.
 - Confirm attendance/activity payload shape and coverage if this signal will be used.
+- Sanitize absolute local paths in scraper/export metadata before any raw handoff.
 - Do not implement Yandex parser until shared processing/runtime decision is made.
 
 ### Phase 0D: OSM/POI/Access Source

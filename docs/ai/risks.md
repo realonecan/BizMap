@@ -46,6 +46,9 @@ Use this file to track edge cases, code smells, anti-patterns, security concerns
 | R-0038 | Parent agent marks a source contract accepted before owner-agent critique. | Medium | Medium | Reduced | Owner-agent critique was run after the process issue; current-state now records the disagreement and the contract was tightened before moving to the next source family. |
 | R-0039 | Yandex source draft is mistaken for a parser-ready contract. | High | Medium | Open | Treat `yandex-source-inventory-and-preprocessing-contract.md` as draft from observed facts; require fresh current-export schema, coverage, and freshness validation before parser implementation. |
 | R-0040 | Delegated agent commits despite a parent instruction not to commit. | Medium | Low | Open | Parent must review committed owner output, record process issue when material, and keep future delegated prompts explicit about commit authority. |
+| R-0041 | The completed Yunusobod restaurants export is reused as final Phase 0 evidence even though it lacks newer coverage/activity/freshness fields. | High | Medium | Open | Use it only as a sample artifact; require a current/fresh export validation report before scoring or report generation. |
+| R-0042 | Scraper/export metadata with absolute local paths leaks into committed docs or downstream raw handoff. | High | Medium | Open | Sanitize to `local_yandex_scraper/` plus relative artifact references; keep real local paths out of shared docs unless explicitly approved. |
+| R-0043 | Existing validation scripts validate an older MVP shape instead of Yunusobod restaurants outputs. | Medium | Medium | Open | Build or adapt a Yunusobod restaurants validator using the parser validation note and research checklist before parser implementation. |
 
 ## Risk Review Rules
 

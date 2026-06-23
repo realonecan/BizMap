@@ -10,7 +10,7 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 
 | Source Family | Owner Doc | Primary Scope | Status |
 | --- | --- | --- | --- |
-| Yandex-like source | `../owners/yandex-data-owner.md` | Businesses, reviews, ratings, opening hours, attendance/activity, delivery/takeaway signals where available. | Owner draft contract exists; fresh export validation needed |
+| Yandex-like source | `../owners/yandex-data-owner.md` | Businesses, reviews, ratings, opening hours, attendance/activity, delivery/takeaway signals where available. | Owner draft plus parser/research validation notes exist; current/fresh export validation still needed |
 | OpenStreetMap-like source | `../owners/osm-data-owner.md` | Roads, buildings, pedestrian infrastructure, and useful POIs. | Planned |
 | Official/local geo-social source | `../owners/official-geo-social-owner.md` | Tashkent/Yunusobod boundaries, mahalla boundaries, mahalla social stats, STIR joins. | Inspected for Yunusobod/Tashkent; preprocessing contract tightened after owner critique |
 | Custom/enriched source | Parent plus specialist owners as needed | Chain detection, subtype mapping, POI anchor taxonomy, review pain taxonomy. | Planned |
@@ -21,9 +21,9 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 
 | Dataset | Source Family | Expected Owner | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `raw_businesses` | Yandex-like source | Yandex data owner | Draft contract | Direct/indirect competitors, chains, ratings, source metadata; see `yandex-source-inventory-and-preprocessing-contract.md`; current export schema still needs validation. |
-| `raw_reviews` | Yandex-like source | Yandex data owner | Draft contract | Review text, rating, date, source metadata; see `yandex-source-inventory-and-preprocessing-contract.md`; coverage/freshness validation still needed. |
-| `raw_yandex_attendance` | Yandex-like source | Yandex data owner | Conditional draft | Activity rhythm where technically usable; support/coverage/schema not confirmed stable. |
+| `raw_businesses` | Yandex-like source | Yandex data owner | Draft contract + static validation | Direct/indirect competitors, chains, ratings, source metadata; see `yandex-source-inventory-and-preprocessing-contract.md` and `yandex-parser-logic-validation.md`; current/fresh export must pass schema, ID, coordinate, dedupe, encoding, and provenance checks. |
+| `raw_reviews` | Yandex-like source | Yandex data owner | Draft contract + static validation | Review text, rating, date, source metadata; coverage/freshness validation and review-date normalization still needed before scoring. |
+| `raw_yandex_attendance` | Yandex-like source | Yandex data owner | Conditional draft | Activity rhythm where technically usable; support exists in code/staged artifacts, but final export coverage, payload shape, and comparability are not confirmed stable. |
 | `raw_pois` | Mixed source / OSM / custom | OSM data owner + taxonomy decisions | Planned | Requires anchor classification. |
 | `raw_mahallas` | Official/local geo-social source | Official geo/social owner | Contract tightened | CERR sample has 64 valid mahalla `MultiPolygon` features; Phase 0 blocks any row-count/STIR regression without parent waiver; see `official-geo-social-preprocessing-contract.md`. |
 | `raw_social_mahalla_stats` | Official/local geo-social source | Official geo/social owner | Contract tightened | CERR sample has 64 stat records; Phase 0 requires geometry/stat STIR join 64/64 without parent waiver; see `official-geo-social-preprocessing-contract.md`. |

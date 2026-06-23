@@ -94,6 +94,7 @@ Current data collaboration docs:
 - `data/pipeline-map.md`
 - `data/local-data-inventory.template.md`
 - `data/yandex-source-inventory-and-preprocessing-contract.md`
+- `data/yandex-parser-logic-validation.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
 - `data/geospatial-normalization-plan.md`
@@ -149,6 +150,12 @@ Status:
 - The owner output used sanitized source signature `local_yandex_scraper/`; no real absolute local scraper path should be committed.
 - The owner report referenced prior observed scraper facts and says fresh current-version export validation is still required before implementation.
 
+Yandex parser validation and source-backed QA research were added on 2026-06-23:
+
+- `data/yandex-parser-logic-validation.md`
+- `research/2026-06-23-poi-business-review-data-quality-validation.md`
+- `research/2026-06-23-yandex-parser-output-validation.md`
+
 Key Yandex draft findings:
 
 - Existing local scraper/export appears to support business, review, quality/dedupe, scheduler/export, business detail, and possible activity/attendance modules.
@@ -156,6 +163,9 @@ Key Yandex draft findings:
 - Expected source fields include `business_id`, `review_id`, `yandex_org_id`, coordinates, ratings, review counts, categories/labels, business details, quality flags, and possible attendance/activity payloads.
 - Bbox filtering is not enough for district inclusion; geospatial normalization must polygon-filter businesses against the accepted Yunusobod boundary.
 - Review coverage/freshness and attendance/activity coverage are not yet stable enough for scoring.
+- Static parser inspection found that the completed Yunusobod restaurants export is useful as a business/review sample but not as final Phase 0 evidence: newer review-coverage, attendance, aspect, and normalized freshness fields are absent or inconsistent.
+- The current scraper can emit useful IDs and QA fields, but existing validation scripts are not yet a Yunusobod restaurants output validator.
+- Some scraper/export metadata can include absolute local paths; downstream raw handoff must sanitize these to `local_yandex_scraper/` plus relative artifact references.
 
 Process note:
 
@@ -191,11 +201,13 @@ Accepted quick-service v0 starting weights:
 
 - `research/2026-06-23-location-intelligence-and-eatery-taxonomy.md`
 - `research/2026-06-23-food-cluster-and-competition-scoring.md`
+- `research/2026-06-23-poi-business-review-data-quality-validation.md`
+- `research/2026-06-23-yandex-parser-output-validation.md`
 
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign a bounded Yandex validation task to confirm the current scraper/export schema and produce a fresh Yunusobod export validation plan.
+2. Assign a bounded Yandex parser-validation/data-QA agent to build or run a Yunusobod restaurants output validator against current/fresh exports, using `data/yandex-parser-logic-validation.md` and `research/2026-06-23-yandex-parser-output-validation.md`.
 3. Run OSM/POI/access source-owner passes.
 4. Decide the shared local processing format/runtime for source parsers.
 5. Design the normalized feature layer for H3 micro-zones.
