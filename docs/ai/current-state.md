@@ -1,51 +1,134 @@
 # Current State
 
-Last updated: 2026-06-22
+Last updated: 2026-06-23
 
 ## Compact Summary
 
-Project setup is at the memory-skeleton stage. No product implementation, architecture, domain model, or technical stack has been chosen yet.
+BizMap is a location intelligence product for helping users compare micro-zones inside a selected district and generate evidence-backed opportunity reports for opening eateries. V1 is deliberately narrow: Tashkent, one selected district, eatery profiles, and ranked top 3-5 micro-zones. The first scoring proof focuses on quick-service / street-food style eateries.
 
 ## What Agents Must Know First
 
 - This project expects long-running, multi-agent collaboration.
 - Durable project context belongs in `docs/ai/`, not only in chat.
-- Implementation should not begin until the project brief, domain model, open questions, and major risks are sufficiently defined.
 - Any proposed architecture that creates avoidable technical debt should be challenged before implementation.
+- Do not frame BizMap as a tool that guarantees business success, predicts exact revenue, or finds a perfect location.
+- Frame BizMap as a decision-support tool that narrows scouting to evidence-backed micro-zones and explains risks, opportunities, confidence, and offline validation steps.
+- The LLM must not be the primary scoring engine. Deterministic scoring ranks zones; the LLM generates an evidence-bound structured report from computed metrics.
 
 ## Current Known Scope
 
-- Project name/context: BizMap logic formation.
-- Detailed product goals: not defined yet.
-- Non-goals: not defined yet.
-- Target users: not defined yet.
-- Technical stack: not defined yet.
-- Data model: not defined yet.
-- Deployment model: not defined yet.
+- Product name: BizMap.
+- Secondary positioning/internal concept: "Региональный стратег".
+- V1 user: SMB entrepreneurs and business teams evaluating where to open an eatery.
+- First geography: Tashkent only.
+- User-selected boundary: city -> district.
+- System-selected recommendation unit: top 3-5 micro-zones inside the selected district.
+- First proof profile: quick-service / street-food style eateries.
+- V1 report language: Russian first; Uzbek and English later.
+- Technical stack: not chosen yet.
+- Deployment model: not chosen yet.
 
-## Current Files
+## Accepted Decisions
 
-- `AGENTS.md`: repository-wide instructions for Codex agents.
-- `docs/ai/INDEX.md`: map of AI memory files.
-- `docs/ai/project-brief.md`: pending project brief.
-- `docs/ai/domain-model.md`: pending domain model.
-- `docs/ai/open-questions.md`: pending unresolved questions.
-- `docs/ai/risks.md`: initial risk register.
-- `docs/ai/research/`: future source-backed research notes.
-- `docs/ai/decisions/`: future ADRs.
+- District is a search boundary, not the final recommendation unit.
+- BizMap ranks several candidate micro-zones, not one absolute winner.
+- Recommendations are relative within the selected district, not absolute "good/bad" claims.
+- Suitability and confidence are separate. Confidence must not be blended into suitability.
+- Missing or sparse non-critical data lowers confidence; user-facing wording should be neutral, for example "limited available signal" or "requires field verification."
+- Critical blockers are missing district geometry, missing eatery/business locations, or inability to generate candidate micro-zones.
+- Users must not configure score weights. Weights are internal system configuration and may only be calibrated later with reliable outcome data.
+- Normal users should not see exact numeric scores in v1. Show rank, recommendation level, confidence label, reasons, risks, and component badges.
+- Chain presence is a separate competition/demand signal.
+- Review pain analysis is aggregated at zone level and must not shame individual competitors.
+- Report output should be structured JSON first, rendered prose second.
+- Every report must include offline validation steps before renting or committing.
+- First pilot district is Yunusobod, Tashkent.
+- Pilot geography uses a hybrid model: Yunusobod district GeoJSON as boundary, mahalla GeoJSONs for context/reporting, and H3/grid micro-zones for actual ranking.
+- First quick-service pilot uses H3/grid candidate cells with a 500m catchment assumption; exact H3 resolution remains open.
+- Final top 5 zones should be geographically distinct. Score all candidates, then deduplicate near-duplicate top candidates so the result is not five copies of the same cluster.
+- Quick-service competition logic must separate food demand proof, direct saturation, chain pressure, and differentiation opportunity. Do not reduce it to "few competitors is good."
+- Data work uses lightweight owner contracts, not heavy bureaucracy. Source owners own source-specific parsing/preprocessing designs; parent agents own shared project memory, ADRs, and cross-owner conflict resolution.
+- Owner docs are role contracts, not automatically loaded system instructions. A new Codex thread must explicitly tell the agent which owner role to read.
+- Do not add real local machine paths or sensitive data locations to shared docs without explicit approval.
 
-## Next Recommended Steps
+## Current V1 Workflow
 
-1. Fill `project-brief.md` with goals, non-goals, constraints, and success criteria.
-2. Draft the initial `domain-model.md` with core terms and business logic.
-3. Move unknowns into `open-questions.md` with owners and next actions.
-4. Record early architecture or product decisions as ADRs only after alternatives are considered.
+1. User selects city. V1 city is Tashkent.
+2. User selects district. District defines the analysis boundary.
+3. User selects eatery profile.
+4. System generates comparable micro-zones inside the district.
+5. System scores micro-zones using a layered scorecard.
+6. System ranks top 3-5 zones.
+7. LLM receives a compact evidence packet and returns a structured report.
+8. UI renders the map, ranked zones, report, confidence, risks, and offline checks.
+
+## Eatery Profiles
+
+- Quick-service / street food: first proof profile.
+- Coffee / bakery / desserts.
+- Cafe / casual dining.
+- National / family / lunch-oriented eateries.
+
+Secondary tags, not top-level profiles: pizza, chain, independent, delivery available, takeaway available, has seating, late-night / 24-7, budget / mid-market / premium, parking-sensitive, family-oriented.
+
+## Data Direction
+
+The intended v1 scorecard should use the full available data stack where possible: businesses, reviews, POIs, mahallas, mahalla social stats, Yandex attendance/activity, roads, road intersections, pedestrian infrastructure, buildings, and parking. Non-critical gaps lower confidence rather than blocking a report.
+
+Accepted starting source families:
+
+- Yandex-like source: businesses, reviews, ratings, opening hours, attendance/activity, delivery/takeaway signals where available.
+- OpenStreetMap-like source: roads, buildings, pedestrian infrastructure, and useful POIs.
+- Official/local geo-social source: Tashkent/Yunusobod boundaries, mahalla boundaries, mahalla social stats, STIR joins.
+- Custom/enriched source: chain detection, subtype mapping, POI anchor taxonomy, review pain taxonomy.
+
+Current data collaboration docs:
+
+- `data/source-registry.md`
+- `data/pipeline-map.md`
+- `data/local-data-inventory.template.md`
+- `owners/INDEX.md`
+
+## Yunusobod Pilot
+
+Accepted pilot output:
+
+- Top 5 micro-zones inside Yunusobod.
+- Evidence table per zone.
+- Structured AI report JSON.
+- Readable Russian report.
+- Validation checklist for manual/local review.
+
+Accepted quick-service v0 starting weights:
+
+- Demand and activity: 0.30.
+- Competition balance: 0.25.
+- Access and convenience: 0.25.
+- Commercial environment: 0.10.
+- Customer pain opportunity: 0.10.
+- Risk penalties apply separately.
+- Confidence is separate and must not be blended into suitability.
 
 ## Latest Decisions
 
-No ADRs yet.
+- `decisions/ADR-0001-v1-scope-and-analysis-boundary.md`
+- `decisions/ADR-0002-quick-service-pilot-scorecard.md`
+- `decisions/ADR-0003-data-ownership-and-codex-collaboration.md`
+
+## Relevant Research
+
+- `research/2026-06-23-location-intelligence-and-eatery-taxonomy.md`
+- `research/2026-06-23-food-cluster-and-competition-scoring.md`
+
+## Next Recommended Steps
+
+1. Fill `data/source-registry.md` with actual source status and owner assumptions.
+2. Decide how to store local data paths safely before creating any local inventory file with real paths.
+3. Start with the official geo/social owner because Yunusobod and mahalla GeoJSON/stat files already exist locally.
+4. Define source-specific preprocessing contracts before evidence packet or report schema work.
+5. Choose exact H3 resolution and geographic deduplication distance for the Yunusobod pilot.
+6. Resolve data-source licensing and storage rules before production data ingestion.
 
 ## Active Risks
 
 See `risks.md`.
-

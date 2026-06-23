@@ -13,9 +13,31 @@ This directory stores durable project context for Codex agents.
 - `open-questions.md`: unresolved questions with owners and next actions.
 - `risks.md`: known edge cases, code smells, anti-patterns, security concerns, and operational risks.
 
+## Data Collaboration
+
+Use `data/` for shared data-source and pipeline contracts:
+
+- `data/source-registry.md`: source families, owners, raw datasets, and current status.
+- `data/pipeline-map.md`: agreed raw -> normalized -> analytical -> scorecard -> report flow.
+- `data/local-data-inventory.template.md`: template for local machine paths and available files. Do not put real local paths into shared docs unless intentionally approved.
+
+Use `owners/` for lightweight role contracts:
+
+- `owners/INDEX.md`: owner-role map and handoff rules.
+- `owners/yandex-data-owner.md`: Yandex-like business/review/activity source owner.
+- `owners/osm-data-owner.md`: OpenStreetMap-like roads/buildings/pedestrian/POI source owner.
+- `owners/official-geo-social-owner.md`: district, mahalla, and social-stat source owner.
+- `owners/geospatial-normalization-owner.md`: geometry validation, spatial joins, H3/grid, and catchment owner.
+- `owners/data-qa-owner.md`: provenance, freshness, coverage, duplicate, and confidence-audit owner.
+
 ## Research
 
 Use `research/` for source-backed findings.
+
+Current research notes:
+
+- `research/2026-06-23-location-intelligence-and-eatery-taxonomy.md`: market/category research for location intelligence, Uzbekistan geospatial-data context, data licensing risks, and Tashkent eatery taxonomy.
+- `research/2026-06-23-food-cluster-and-competition-scoring.md`: source-backed reasoning for food clusters, competition, saturation, and differentiation in quick-service scoring.
 
 Expected format:
 
@@ -27,6 +49,12 @@ Expected format:
 ## Decisions
 
 Use `decisions/` for Architecture Decision Records.
+
+Current ADRs:
+
+- `decisions/ADR-0001-v1-scope-and-analysis-boundary.md`: accepted v1 scope, geography, eatery profiles, scoring/reporting boundaries, and post-proof roadmap.
+- `decisions/ADR-0002-quick-service-pilot-scorecard.md`: accepted Yunusobod pilot assumptions, hybrid geography, scorecard v0, starting weights, and cluster/saturation rule.
+- `decisions/ADR-0003-data-ownership-and-codex-collaboration.md`: accepted lightweight source-owner docs and Codex collaboration model.
 
 Expected format:
 
@@ -40,4 +68,3 @@ Expected format:
 3. Read only the files relevant to the bounded task.
 4. Write results back to the appropriate memory file.
 5. Update `current-state.md` when the project state changes.
-
