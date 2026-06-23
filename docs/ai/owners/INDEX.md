@@ -80,3 +80,4 @@ Rules:
 - Parallel owner agents must not assume they are alone in the repository.
 - Each parallel agent must state its owned output file and avoid shared-memory files unless explicitly assigned.
 - Parser validation, source QA, and external research are good parallel candidates when their outputs are separate.
+- Delegated owner/research agents must not commit, spawn other agents, create threads, or widen their own scope unless the parent assignment explicitly allows it.

@@ -70,6 +70,13 @@ Owner/source output flow:
 - Do not spawn broad or overlapping agents just because parallelism is available. If tasks overlap, split them more cleanly or run them sequentially.
 - Parent must integrate parallel outputs by reviewing disagreements, running checks, and committing accepted changes in scoped commits.
 
+Delegated-agent hard limits:
+
+- Delegated agents must not commit unless their assignment explicitly grants commit authority.
+- Delegated agents must not spawn other agents, create Codex threads, or delegate further unless their assignment explicitly grants delegation authority.
+- If a delegated agent needs a new agent, a commit, or a wider scope, it must stop and report that need to the parent.
+- Parent must record and review any delegated-agent scope violation before accepting the output.
+
 ## Memory Files
 
 - `docs/ai/INDEX.md`: map of project memory.

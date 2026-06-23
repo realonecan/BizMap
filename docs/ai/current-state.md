@@ -15,6 +15,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - If work belongs to a source/data owner, the parent must assign that owner first instead of drafting the owner output itself.
 - Parent agents should propose the next logical project step after completed work, while routing source-specific tasks to the correct owner. Subagents suggest next steps only when it is useful for their handoff.
 - Parallel agents are allowed and encouraged for independent bounded tasks, especially parser validation plus separate research, as long as write scopes do not overlap.
+- Delegated agents must not commit, spawn other agents, create threads, or widen scope unless the parent assignment explicitly grants that authority.
 - Any proposed architecture that creates avoidable technical debt should be challenged before implementation.
 - Do not frame BizMap as a tool that guarantees business success, predicts exact revenue, or finds a perfect location.
 - Frame BizMap as a decision-support tool that narrows scouting to evidence-backed micro-zones and explains risks, opportunities, confidence, and offline validation steps.
