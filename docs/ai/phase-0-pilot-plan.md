@@ -77,7 +77,7 @@ Decision:
 
 ### Phase 0C: Yandex Business And Review Source
 
-Status: next.
+Status: owner draft complete; fresh export validation needed.
 
 Purpose:
 
@@ -85,13 +85,21 @@ Inventory and design preprocessing for businesses, reviews, ratings, opening hou
 
 Expected outputs:
 
-- Yandex source inventory.
-- Parser/preprocessing contract for `raw_businesses`.
-- Parser/preprocessing contract for `raw_reviews`.
-- Parser/preprocessing contract for attendance/activity if available.
+- Yandex source inventory draft: `docs/ai/data/yandex-source-inventory-and-preprocessing-contract.md`.
+- Parser/preprocessing contract draft for `raw_businesses`.
+- Parser/preprocessing contract draft for `raw_reviews`.
+- Conditional parser/preprocessing contract draft for attendance/activity if available.
 - Initial category/subtype mapping risks.
 - Chain-detection candidates.
-- Review coverage and freshness summary.
+- Review coverage and freshness requirements.
+
+Remaining outputs before code/scoring:
+
+- Fresh current-version Yunusobod export validation plan.
+- Confirm current business/review export schemas against the scraper output.
+- Confirm review coverage/freshness fields are usable.
+- Confirm attendance/activity payload shape and coverage if this signal will be used.
+- Do not implement Yandex parser until shared processing/runtime decision is made.
 
 ### Phase 0D: OSM/POI/Access Source
 

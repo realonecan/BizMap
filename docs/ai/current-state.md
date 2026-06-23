@@ -92,6 +92,7 @@ Current data collaboration docs:
 - `data/source-registry.md`
 - `data/pipeline-map.md`
 - `data/local-data-inventory.template.md`
+- `data/yandex-source-inventory-and-preprocessing-contract.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
 - `data/geospatial-normalization-plan.md`
@@ -139,6 +140,26 @@ Process note:
 
 - Parent initially drafted the official geo/social preprocessing contract directly and updated shared memory before owner critique. Owner-agent critique found the draft acceptable only as a planning draft, not a parser-ready contract. The contract has since been tightened to address the critique.
 
+Yandex source owner pass produced `data/yandex-source-inventory-and-preprocessing-contract.md` on 2026-06-23.
+
+Status:
+
+- This is a Phase 0C owner draft from observed scraper/export facts, not a parser-ready invariant.
+- The owner output used sanitized source signature `local_yandex_scraper/`; no real absolute local scraper path should be committed.
+- The owner report referenced prior observed scraper facts and says fresh current-version export validation is still required before implementation.
+
+Key Yandex draft findings:
+
+- Existing local scraper/export appears to support business, review, quality/dedupe, scheduler/export, business detail, and possible activity/attendance modules.
+- Observed Yunusobod-related export facts included 712 filtered businesses and 4694 reviews in one live export, but these counts are reference checks only, not invariants.
+- Expected source fields include `business_id`, `review_id`, `yandex_org_id`, coordinates, ratings, review counts, categories/labels, business details, quality flags, and possible attendance/activity payloads.
+- Bbox filtering is not enough for district inclusion; geospatial normalization must polygon-filter businesses against the accepted Yunusobod boundary.
+- Review coverage/freshness and attendance/activity coverage are not yet stable enough for scoring.
+
+Process note:
+
+- The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
+
 ## Yunusobod Pilot
 
 Accepted pilot output:
@@ -173,7 +194,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Start the Yandex source-owner pass for businesses, reviews, ratings, categories, opening hours, chains, and attendance/activity if available.
+2. Assign a bounded Yandex validation task to confirm the current scraper/export schema and produce a fresh Yunusobod export validation plan.
 3. Run OSM/POI/access source-owner passes.
 4. Decide the shared local processing format/runtime for source parsers.
 5. Design the normalized feature layer for H3 micro-zones.
