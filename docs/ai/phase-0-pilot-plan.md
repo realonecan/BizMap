@@ -53,7 +53,7 @@ Outputs:
 
 ### Phase 0B: Geo/Social Foundation
 
-Status: in progress.
+Status: contract tightened after owner critique; parser implementation not started.
 
 Purpose:
 
@@ -63,12 +63,17 @@ Current outputs:
 
 - `docs/ai/data/official-geo-social-inventory.md`
 - `docs/ai/data/geospatial-normalization-plan.md`
+- `docs/ai/data/official-geo-social-preprocessing-contract.md`
 
-Remaining outputs:
+Remaining outputs before code/scoring:
 
-- Official geo/social preprocessing contract for `raw_mahallas`.
-- Official geo/social preprocessing contract for `raw_social_mahalla_stats`.
-- Decision whether to implement preprocessing now or wait for other sources.
+- Shared processing/runtime decision for source parsers.
+- Implementation of official geo/social preprocessing after source contracts are aligned.
+
+Decision:
+
+- Do not implement the official geo/social parser yet. Move to Yandex source-owner contract next, then decide shared processing format/runtime across source families. This avoids one-off parser code that bakes Yunusobod/CERR assumptions directly into scoring.
+- Parent-agent drafted the first preprocessing contract too early. Owner-agent critique required stricter Phase 0 gates and more precise source-fidelity rules; the contract has been tightened before moving on.
 
 ### Phase 0C: Yandex Business And Review Source
 
@@ -181,4 +186,3 @@ The parent agent updates shared memory only after owner reports are returned.
 - H3 resolution 9 and 800m deduplication must be validated after business/POI density data is available.
 - Euclidean 500m catchment is a pilot proxy; pedestrian-network catchments may be needed later.
 - Raw source categories may not map cleanly to BizMap eatery profiles.
-

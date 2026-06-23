@@ -24,16 +24,41 @@ Implementation agents should keep context narrow. By default, read only `current
 - Parent agent must summarize disagreements between agents instead of hiding them.
 - Any destructive command, dependency install, migration, or secret/config change requires approval first.
 
+## Ownership Gate Before Edits
+
+Before editing any file, the active agent must classify the work:
+
+1. Parent-owned shared memory: `current-state.md`, `INDEX.md`, `open-questions.md`, `risks.md`, ADRs, and process docs.
+2. Owner-owned source/domain output: source inventories, source contracts, owner plans, parser contracts, QA notes, research notes, or data-specific decisions.
+3. Implementation-owned code or generated artifacts.
+
+Hard rules:
+
+- Parent agents must not create or edit owner-owned source/domain outputs directly.
+- Parent agents may update shared memory only after an owner report is complete, or when the user explicitly assigns the parent agent that shared-memory/process task.
+- If a task belongs to a source/data owner, spawn or assign that owner first. Do not write a parent draft and ask for critique afterward.
+- If the needed owner is unavailable, stop and ask for direction instead of doing the owner work inside the parent context.
+- Owner-agent critique after a parent-created draft does not satisfy the protocol unless the owner explicitly accepts or rewrites the output and the parent records that process issue.
+- If the parent accidentally starts owner-owned work, stop immediately, disclose the mistake, and do not continue to the next phase until the user decides whether to discard, keep as draft, or route it through an owner.
+
 ## Multi-Agent Protocol
 
 Use bounded agent roles:
 
 - Research agent: investigates one topic and writes one source-backed note in `docs/ai/research/`.
 - Critique agent: reviews a research note or decision for gaps, weak assumptions, or risks.
-- Parent agent: resolves disagreements, updates `docs/ai/current-state.md`, and decides what implementation agents need to read.
+- Parent agent: coordinates ownership, resolves disagreements, updates shared memory, and decides what implementation agents need to read. Parent does not write source-owner outputs.
 - Implementation agent: reads only `docs/ai/current-state.md` plus directly relevant ADR/research files, then implements the assigned change.
 
 Research output must be a concise note, not raw chat sprawl.
+
+Owner/source output flow:
+
+1. Parent defines a bounded task and assigned owner.
+2. Owner produces or edits the owner-owned note/contract.
+3. Optional critique agent reviews it.
+4. Parent summarizes disagreements and updates shared memory.
+5. Parent may move to the next phase only after this handoff is recorded.
 
 ## Memory Files
 
@@ -54,6 +79,14 @@ Research output must be a concise note, not raw chat sprawl.
 - Add unresolved ambiguity to `docs/ai/open-questions.md`; do not bury it in chat.
 - Add recurring hazards, edge cases, and architectural smells to `docs/ai/risks.md`.
 
+## Commit Discipline
+
+- After any bounded file edit, run the relevant checks, then commit the completed change before starting a new phase or unrelated task.
+- Do not leave successful docs/process/source-contract changes uncommitted unless the user explicitly says not to commit.
+- Do not commit if checks fail, if the work is incomplete, or if the change includes unresolved accidental edits.
+- For delegated agents, the parent must review the returned files, run checks, then stage and commit the accepted changes promptly.
+- Keep commits scoped: one coherent phase/process/source-owner change per commit.
+
 ## Required Final Report
 
 Every agent must end work with:
@@ -62,4 +95,3 @@ Every agent must end work with:
 - Assumptions made.
 - Risks or unresolved questions.
 - Tests run and results.
-

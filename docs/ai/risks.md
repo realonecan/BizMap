@@ -41,6 +41,9 @@ Use this file to track edge cases, code smells, anti-patterns, security concerns
 | R-0033 | CERR mahalla union and district boundary differences distort H3 candidates near edges. | Medium | Medium | Open | Geospatial normalization owner must choose and document authoritative boundary strategy. |
 | R-0034 | Euclidean 500m catchments overstate accessibility where roads, crossings, or barriers matter. | Medium | Medium | Open | Use projected/geodesic 500m only for pilot; revisit pedestrian-network catchments after road/pedestrian data is available. |
 | R-0035 | H3 resolution 9 is too sparse or too noisy once real businesses/POIs are loaded. | Medium | Medium | Open | Validate resolution after point-density source passes; revisit before broad rollout. |
+| R-0036 | One-off parsers bake Yunusobod/CERR assumptions directly into scoring. | High | Medium | Open | Write source contracts first, choose a shared processing format/runtime, then implement parsers behind raw/preprocessed outputs; official geo/social parser is intentionally deferred. |
+| R-0037 | Null social-stat fields are accidentally treated as zeros. | Medium | Medium | Reduced for official geo/social | Official geo/social contract requires preserving null as unknown/not provided; confidence, not suitability, should absorb missing optional data. |
+| R-0038 | Parent agent marks a source contract accepted before owner-agent critique. | Medium | Medium | Reduced | Owner-agent critique was run after the process issue; current-state now records the disagreement and the contract was tightened before moving to the next source family. |
 
 ## Risk Review Rules
 

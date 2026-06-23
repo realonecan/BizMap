@@ -34,6 +34,35 @@ Do not edit current-state.md, ADRs, or other owner docs unless explicitly assign
 Report files touched, assumptions, risks, and checks run.
 ```
 
+## Parent-Agent Restrictions
+
+The parent agent coordinates owner work but does not write owner-owned outputs.
+
+Parent-owned files:
+
+- `docs/ai/current-state.md`
+- `docs/ai/INDEX.md`
+- `docs/ai/open-questions.md`
+- `docs/ai/risks.md`
+- `docs/ai/decisions/ADR-*.md`
+- process docs such as `AGENTS.md` and owner-role indexes
+
+Owner-owned outputs:
+
+- source inventories,
+- source preprocessing contracts,
+- parser contracts,
+- source QA notes,
+- owner plans,
+- bounded research notes.
+
+Rules:
+
+- If the next step is source-specific, assign it to that source owner first.
+- Parent may not create an owner-owned draft and then ask a critique agent to approve it afterward.
+- Parent may update shared memory only after the owner report exists, or when the user explicitly assigns the parent a process/shared-memory edit.
+- If parent accidentally performs owner-owned work, it must stop, disclose the process error, and wait for user direction or owner acceptance before moving phases.
+
 ## Handoff Rules
 
 - Owner output should be a concise note or patch, not raw chat sprawl.
@@ -41,4 +70,3 @@ Report files touched, assumptions, risks, and checks run.
 - Owner must separate facts, assumptions, and recommendations.
 - Owner must record source/license uncertainty.
 - Parent agent resolves cross-owner disagreements and updates shared memory.
-

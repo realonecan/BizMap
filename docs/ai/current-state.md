@@ -10,6 +10,9 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 
 - This project expects long-running, multi-agent collaboration.
 - Durable project context belongs in `docs/ai/`, not only in chat.
+- Parent agents coordinate, resolve disagreements, and update shared memory. They must not write source-owner outputs directly.
+- Before editing, every agent must classify the work as parent-owned shared memory, owner-owned source/domain output, or implementation-owned code.
+- If work belongs to a source/data owner, the parent must assign that owner first instead of drafting the owner output itself.
 - Any proposed architecture that creates avoidable technical debt should be challenged before implementation.
 - Do not frame BizMap as a tool that guarantees business success, predicts exact revenue, or finds a perfect location.
 - Frame BizMap as a decision-support tool that narrows scouting to evidence-backed micro-zones and explains risks, opportunities, confidence, and offline validation steps.
@@ -89,6 +92,7 @@ Current data collaboration docs:
 - `data/pipeline-map.md`
 - `data/local-data-inventory.template.md`
 - `data/official-geo-social-inventory.md`
+- `data/official-geo-social-preprocessing-contract.md`
 - `data/geospatial-normalization-plan.md`
 - `owners/INDEX.md`
 
@@ -117,6 +121,22 @@ Key geospatial recommendations:
 - Measurement CRS: EPSG:32642 is acceptable for Tashkent pilot meter-based QA.
 - Final top-5 deduplication: greedy non-maximum suppression with 800m minimum projected distance between accepted candidate anchors.
 - Edge catchments may cross district boundaries; missing outside-district coverage should lower confidence, not be zero-filled.
+
+Official geo/social preprocessing contract drafted and tightened after owner-agent critique on 2026-06-23.
+
+Key contract decisions:
+
+- `raw_mahallas` and `raw_social_mahalla_stats` use `stir` as the only trusted join key.
+- Null social-stat/appeal fields remain null; missing values must not be converted into zeros.
+- CERR `ai_insights` text is derived/untrusted, stored in quarantine/sidecar by default, and excluded from deterministic scoring, evidence packets, and report LLM inputs unless a later parent decision allows it.
+- Yunusobod Phase 0 expects 64 `raw_mahallas`, 64 `raw_social_mahalla_stats`, and 64/64 STIR join coverage. Any deviation blocks the pilot unless there is an explicit parent waiver.
+- Raw and normalized geometry must be preserved separately; geometry repair in Phase 0 is an anomaly requiring owner review.
+- KPI metadata and infrastructure source metadata must be preserved so later parser agents do not invent incompatible mappings.
+- Production parser implementation is deferred until the major source-family contracts are aligned and a shared local processing runtime/format is chosen.
+
+Process note:
+
+- Parent initially drafted the official geo/social preprocessing contract directly and updated shared memory before owner critique. Owner-agent critique found the draft acceptable only as a planning draft, not a parser-ready contract. The contract has since been tightened to address the critique.
 
 ## Yunusobod Pilot
 
@@ -152,9 +172,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Draft the official geo/social preprocessing contract for `raw_mahallas` and `raw_social_mahalla_stats`.
-3. Start the Yandex source-owner pass after the official geo/social preprocessing boundary is clear.
-4. Run OSM/POI/access source-owner passes.
+2. Start the Yandex source-owner pass for businesses, reviews, ratings, categories, opening hours, chains, and attendance/activity if available.
+3. Run OSM/POI/access source-owner passes.
+4. Decide the shared local processing format/runtime for source parsers.
 5. Design the normalized feature layer for H3 micro-zones.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report.
 
