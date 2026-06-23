@@ -73,3 +73,10 @@ Rules:
 - Owner must record source/license uncertainty.
 - Owner may suggest the next handoff step when it follows directly from the completed task; otherwise the parent decides next-step sequencing.
 - Parent agent resolves cross-owner disagreements and updates shared memory.
+
+## Parallel Owner Work
+
+- Parent may run several owner/research agents in parallel when their scopes and write files are disjoint.
+- Parallel owner agents must not assume they are alone in the repository.
+- Each parallel agent must state its owned output file and avoid shared-memory files unless explicitly assigned.
+- Parser validation, source QA, and external research are good parallel candidates when their outputs are separate.

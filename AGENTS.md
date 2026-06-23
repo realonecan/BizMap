@@ -60,6 +60,16 @@ Owner/source output flow:
 4. Parent summarizes disagreements and updates shared memory.
 5. Parent may move to the next phase only after this handoff is recorded.
 
+## Parallel Agent Discipline
+
+- Use parallel agents when independent bounded tasks can materially reduce wall-clock time or catch different risks.
+- Do not impose an artificial one-agent-at-a-time limit when tasks are independent, read-only, or have disjoint write scopes.
+- Parallel tasks must have explicit ownership, expected output, allowed files, forbidden files, and commit authority.
+- No two parallel agents may edit the same file unless the user explicitly assigns a shared-file workflow.
+- Research and parser-validation work may run in parallel when one agent writes a research note and another writes a source/parser validation note.
+- Do not spawn broad or overlapping agents just because parallelism is available. If tasks overlap, split them more cleanly or run them sequentially.
+- Parent must integrate parallel outputs by reviewing disagreements, running checks, and committing accepted changes in scoped commits.
+
 ## Memory Files
 
 - `docs/ai/INDEX.md`: map of project memory.
