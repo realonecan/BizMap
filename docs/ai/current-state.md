@@ -179,6 +179,16 @@ Yandex export validator added on 2026-06-23:
 - Warnings: missing `source_signature`, missing `raw_record_ref`, unknown `text_reviews_total`, unknown `review_coverage`, source-shaped review dates, 20 `scraped_review_count` mismatches, and absolute local paths in export metadata that must be sanitized before raw handoff.
 - Useful positive checks: 712 businesses, 4694 reviews, no duplicate `business_id`, no duplicate `yandex_org_id`, no duplicate `review_id`, no unjoined reviews, coordinates plausible for Tashkent/export bbox.
 
+Fresh Yandex export attempt on 2026-06-23:
+
+- Report: `data/yandex-fresh-export-validation-report.md`
+- Current 42-query `yunusobod/restaurants` plan was confirmed by dry run.
+- Driver/browser smoke check passed.
+- Two live attempts with isolated checkpoint/output tag were blocked during the first tiled `restaurants` query by scraper soft-block detection.
+- No fresh summary/business/review JSON export files were generated.
+- Validator verdict for the fresh run is `not_run_blocked_no_export` because there were no fresh export files to validate.
+- Next Yandex action is not scoring; it is a controlled scraper-run plan that reduces live-source throttling risk while preserving the 42-query validation requirement.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -219,7 +229,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Produce or approve a fresh current-version `yunusobod/restaurants` export under controlled source-use/run conditions, then rerun `tools/validation/validate_yandex_export.py` before any raw handoff.
+2. Assign a Yandex run-planning owner to design a controlled retry plan for the throttled 42-query `yunusobod/restaurants` export, then rerun `tools/validation/validate_yandex_export.py` only after fresh summary/business/review JSON files exist.
 3. Run OSM/POI/access source-owner passes.
 4. Decide the shared local processing format/runtime for source parsers.
 5. Design the normalized feature layer for H3 micro-zones.

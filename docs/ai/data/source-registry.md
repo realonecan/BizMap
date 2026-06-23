@@ -10,7 +10,7 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 
 | Source Family | Owner Doc | Primary Scope | Status |
 | --- | --- | --- | --- |
-| Yandex-like source | `../owners/yandex-data-owner.md` | Businesses, reviews, ratings, opening hours, attendance/activity, delivery/takeaway signals where available. | Owner draft plus validator exist; existing completed export verdict is `not_ready`; fresh current export still needed |
+| Yandex-like source | `../owners/yandex-data-owner.md` | Businesses, reviews, ratings, opening hours, attendance/activity, delivery/takeaway signals where available. | Owner draft plus validator exist; existing export `not_ready`; fresh export blocked by live-source throttling |
 | OpenStreetMap-like source | `../owners/osm-data-owner.md` | Roads, buildings, pedestrian infrastructure, and useful POIs. | Planned |
 | Official/local geo-social source | `../owners/official-geo-social-owner.md` | Tashkent/Yunusobod boundaries, mahalla boundaries, mahalla social stats, STIR joins. | Inspected for Yunusobod/Tashkent; preprocessing contract tightened after owner critique |
 | Custom/enriched source | Parent plus specialist owners as needed | Chain detection, subtype mapping, POI anchor taxonomy, review pain taxonomy. | Planned |
