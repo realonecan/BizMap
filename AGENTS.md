@@ -87,6 +87,13 @@ Owner/source output flow:
 - For delegated agents, the parent must review the returned files, run checks, then stage and commit the accepted changes promptly.
 - Keep commits scoped: one coherent phase/process/source-owner change per commit.
 
+## Next-Step Discipline
+
+- Parent agents should end completed work by proposing the logical next step for the project.
+- The proposed next step must respect ownership boundaries. If it belongs to a source/data owner, say which owner should handle it instead of doing the work directly.
+- Do not propose a broad roadmap when a narrow next action is enough.
+- Subagents should propose a next step only when it is useful for their handoff. If their task is purely critique, verification, or a narrow bounded patch, they may omit next-step recommendations or say that the parent should decide.
+
 ## Required Final Report
 
 Every agent must end work with:
@@ -95,3 +102,4 @@ Every agent must end work with:
 - Assumptions made.
 - Risks or unresolved questions.
 - Tests run and results.
+- Logical next step, when useful and appropriate to the agent role.

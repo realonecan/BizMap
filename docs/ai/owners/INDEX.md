@@ -32,6 +32,7 @@ Read:
 Own only the assigned source/responsibility.
 Do not edit current-state.md, ADRs, or other owner docs unless explicitly assigned.
 Report files touched, assumptions, risks, and checks run.
+Suggest a next step only if it is directly useful for handoff; otherwise leave next-step planning to the parent.
 ```
 
 ## Parent-Agent Restrictions
@@ -62,6 +63,7 @@ Rules:
 - Parent may not create an owner-owned draft and then ask a critique agent to approve it afterward.
 - Parent may update shared memory only after the owner report exists, or when the user explicitly assigns the parent a process/shared-memory edit.
 - If parent accidentally performs owner-owned work, it must stop, disclose the process error, and wait for user direction or owner acceptance before moving phases.
+- Parent should propose the next logical project step after accepted work, but must route source-specific work to the correct owner instead of starting it directly.
 
 ## Handoff Rules
 
@@ -69,4 +71,5 @@ Rules:
 - Owner must list input files/paths inspected.
 - Owner must separate facts, assumptions, and recommendations.
 - Owner must record source/license uncertainty.
+- Owner may suggest the next handoff step when it follows directly from the completed task; otherwise the parent decides next-step sequencing.
 - Parent agent resolves cross-owner disagreements and updates shared memory.

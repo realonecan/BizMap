@@ -13,6 +13,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - Parent agents coordinate, resolve disagreements, and update shared memory. They must not write source-owner outputs directly.
 - Before editing, every agent must classify the work as parent-owned shared memory, owner-owned source/domain output, or implementation-owned code.
 - If work belongs to a source/data owner, the parent must assign that owner first instead of drafting the owner output itself.
+- Parent agents should propose the next logical project step after completed work, while routing source-specific tasks to the correct owner. Subagents suggest next steps only when it is useful for their handoff.
 - Any proposed architecture that creates avoidable technical debt should be challenged before implementation.
 - Do not frame BizMap as a tool that guarantees business success, predicts exact revenue, or finds a perfect location.
 - Frame BizMap as a decision-support tool that narrows scouting to evidence-backed micro-zones and explains risks, opportunities, confidence, and offline validation steps.
