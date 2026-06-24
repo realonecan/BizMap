@@ -115,7 +115,7 @@ Remaining outputs before feature/scoring use:
 
 ### Phase 0D: OSM/POI/Access Source
 
-Status: source-owner planning contract complete; implementation blocked until local OSM/POI/access artifacts, freshness, coverage, and source-use status are named and QA'd.
+Status: source-owner planning contract complete; implementation blocked until local OSM/POI/access artifacts, freshness, coverage, and source-use status are named and QA'd. For the first normalized feature-layer dry run, OSM/POI/access signals are disabled unless source discovery and QA complete first.
 
 Purpose:
 
@@ -136,9 +136,15 @@ Remaining outputs before feature/scoring use:
 - Cross-source duplicate/taxonomy policy for OSM-like food POIs versus Yandex businesses.
 - Data QA acceptance of which OSM/access signals can be enabled as proxies, and which must stay disabled.
 
+First dry-run rule:
+
+- OSM/POI/access features are unavailable for the first normalized feature-layer dry run unless the remaining outputs above are completed before that implementation starts.
+- Missing OSM/POI/access data must not be converted into zeros, negative evidence, or user-facing access/parking/walkability claims.
+- The dry run may include explicit `source_unavailable`/confidence fields so downstream scoring knows the feature group is disabled, not observed as absent.
+
 ### Phase 0E: Normalized Feature Layer
 
-Status: H3 resolution 9 candidate-layer tool and QA smoke complete; normalized multi-source feature table pending.
+Status: H3 resolution 9 candidate-layer tool and QA smoke complete; normalized multi-source feature table pending. First dry run should proceed with OSM/POI/access disabled unless the source is discovered and QA'd first.
 
 Purpose:
 

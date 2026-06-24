@@ -59,6 +59,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - Phase 0 local processing uses Parquet for non-spatial canonical artifacts, GeoParquet for geometry-bearing canonical artifacts, JSON manifests for provenance, and Python plus DuckDB as the local analytical runtime.
 - DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
 - CSV/GeoJSON/GeoPackage are allowed as inspection or exchange outputs only; PostGIS is deferred until production or multi-user serving needs justify it.
+- For the first normalized feature-layer dry run, OSM/POI/access signals are disabled unless approved local artifacts and QA are available before implementation starts. Disabled signals must be omitted or marked unavailable; they must not be zero-filled.
 
 ## Current V1 Workflow
 
@@ -301,6 +302,7 @@ OSM/POI/access source owner pass completed on 2026-06-24:
 - Accepted use now: planning, parser design, and taxonomy review.
 - Accepted use after artifact QA: raw inspection and limited feature-layer dry runs with explicit proxy labels and coverage caveats if parent/Data QA accepts the limitations.
 - Blocked use: final scorecard scoring, user-facing access/parking/walkability/commercial-frontage claims, OSM-like POIs as exhaustive demand/competition coverage, and merging OSM food POIs with Yandex businesses without a duplicate policy.
+- Parent follow-up decision: the first normalized feature-layer dry run must keep OSM/POI/access feature inputs disabled unless an OSM source discovery and QA pass completes first. This prevents absent roads/buildings/pedestrian/parking/POI data from becoming fake negative evidence.
 
 Process note:
 
@@ -344,9 +346,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign OSM source discovery for approved local artifacts, or explicitly keep OSM/access signals disabled for the first feature-layer dry run.
-3. Define the normalized feature-layer dry run, preserving capped source caveats, OSM/access proxy caveats, and explicit low clipped-area edge-candidate handling.
-4. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
+2. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
+3. Define the normalized feature-layer dry run with OSM/POI/access disabled unless an approved source discovery and QA pass completes first.
+4. Preserve capped Yandex caveats, missing OSM/access caveats, and explicit low clipped-area edge-candidate handling in the dry run.
 5. Design the normalized feature layer for H3 micro-zones.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
 
