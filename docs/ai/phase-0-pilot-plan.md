@@ -115,7 +115,7 @@ Remaining outputs before feature/scoring use:
 
 ### Phase 0D: OSM/POI/Access Source
 
-Status: pending.
+Status: source-owner planning contract complete; implementation blocked until local OSM/POI/access artifacts, freshness, coverage, and source-use status are named and QA'd.
 
 Purpose:
 
@@ -123,10 +123,18 @@ Inventory and design preprocessing for roads, intersections, pedestrian infrastr
 
 Expected outputs:
 
-- OSM/access source inventory.
-- POI/anchor classification draft.
-- Access/environment preprocessing contract.
-- Known coverage gaps.
+- OSM/access source inventory: `docs/ai/data/osm-poi-access-source-inventory-and-preprocessing-contract.md`.
+- POI/anchor classification draft in the same contract.
+- Access/environment preprocessing contract in the same contract.
+- Known coverage gaps in the same contract.
+
+Remaining outputs before feature/scoring use:
+
+- Approved sanitized source artifact signatures for roads, intersections, pedestrian infrastructure, buildings, parking, and OSM-like POIs.
+- Extract scope that covers Yunusobod plus enough surrounding area for 500m edge catchments, or explicit source-coverage penalties.
+- ADR-0004 wrapper implementation and QA for GeoParquet + manifest outputs.
+- Cross-source duplicate/taxonomy policy for OSM-like food POIs versus Yandex businesses.
+- Data QA acceptance of which OSM/access signals can be enabled as proxies, and which must stay disabled.
 
 ### Phase 0E: Normalized Feature Layer
 

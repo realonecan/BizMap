@@ -107,6 +107,7 @@ Current data collaboration docs:
 - `data/yandex-business-polygon-filter-qa.md`
 - `data/yunusobod-h3-candidate-layer-qa.md`
 - `data/h3-edge-assignment-policy.md`
+- `data/osm-poi-access-source-inventory-and-preprocessing-contract.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -287,6 +288,20 @@ Yunusobod H3 candidate layer implemented on 2026-06-24:
 - Accepted use: Phase 0 candidate-layer plumbing and limited capped business-density prototype.
 - Blocked use: final scoring, top-zone ranking, or saturation claims until low clipped-area edge candidates are explicitly handled in confidence/eligibility rules and other scoring-critical source gaps are accepted or disabled.
 
+OSM/POI/access source owner pass completed on 2026-06-24:
+
+- Contract: `data/osm-poi-access-source-inventory-and-preprocessing-contract.md`
+- The bounded owner agent created only the owner-owned contract file and did not edit shared memory or commit.
+- Owned raw datasets: `raw_pois`, `raw_roads`, `raw_road_intersections`, `raw_pedestrian_infrastructure`, `raw_buildings`, and `raw_parking`.
+- The contract targets ADR-0004 outputs: GeoParquet for geometry-bearing raw artifacts plus JSON manifests; DuckDB remains disposable.
+- Draft tag/category mappings are contract assumptions only, not source-backed facts, because no local OSM/POI/access artifacts were named or inspected in this pass.
+- `raw_road_intersections` should be derived from validated `raw_roads` by a deterministic documented method, not invented as an independent layer.
+- Road, pedestrian, building-use, parking-capacity, and POI-anchor signals are proxy-only until source coverage and QA support stronger semantics.
+- Blockers before implementation or scoring use: approved local artifact names, extract scope including 500m edge-catchment coverage, source freshness, source-use status, preserved raw tag payloads, CRS/geometry QA, and cross-source duplicate/taxonomy policy with Yandex businesses.
+- Accepted use now: planning, parser design, and taxonomy review.
+- Accepted use after artifact QA: raw inspection and limited feature-layer dry runs with explicit proxy labels and coverage caveats if parent/Data QA accepts the limitations.
+- Blocked use: final scorecard scoring, user-facing access/parking/walkability/commercial-frontage claims, OSM-like POIs as exhaustive demand/competition coverage, and merging OSM food POIs with Yandex businesses without a duplicate policy.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -329,8 +344,8 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Define the normalized feature-layer dry run, preserving capped source caveats and explicit low clipped-area edge-candidate handling.
-3. Run OSM/POI/access source-owner passes.
+2. Assign OSM source discovery for approved local artifacts, or explicitly keep OSM/access signals disabled for the first feature-layer dry run.
+3. Define the normalized feature-layer dry run, preserving capped source caveats, OSM/access proxy caveats, and explicit low clipped-area edge-candidate handling.
 4. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
 5. Design the normalized feature layer for H3 micro-zones.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
