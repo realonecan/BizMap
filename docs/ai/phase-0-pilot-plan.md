@@ -77,7 +77,7 @@ Decision:
 
 ### Phase 0C: Yandex Business And Review Source
 
-Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, fresh capped export schema check, raw-handoff/provenance contract, shared local processing format/runtime decision, Yandex raw-handoff wrapper implementation, and wrapped handoff Data QA Gate A acceptance complete. Capped coverage is accepted only for raw handoff and limited business point-density prototype after polygon filtering, not final scoring.
+Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, fresh capped export schema check, raw-handoff/provenance contract, shared local processing format/runtime decision, Yandex raw-handoff wrapper implementation, wrapped handoff Data QA Gate A acceptance, and business polygon-filter QA complete. Capped coverage is accepted only for raw handoff and limited business point-density prototype using the 228 inside-boundary points, not final scoring.
 
 Purpose:
 
@@ -93,6 +93,7 @@ Expected outputs:
 - Fresh capped export schema check: `docs/ai/data/yandex-fresh-export-schema-check.md`.
 - Raw-handoff/provenance contract: `docs/ai/data/yandex-raw-handoff-provenance-contract.md`.
 - Wrapped handoff Data QA report: `docs/ai/data/yandex-wrapped-handoff-data-qa-report.md`.
+- Business polygon-filter QA report: `docs/ai/data/yandex-business-polygon-filter-qa.md`.
 - Controlled retry plan: `docs/ai/data/yandex-controlled-run-plan.md`.
 - Raw-handoff wrapper: `tools/processing/yandex_raw_handoff.py`.
 - Wrapper tests: `tests/test_yandex_raw_handoff.py`.
@@ -106,7 +107,7 @@ Expected outputs:
 
 Remaining outputs before feature/scoring use:
 
-- Geospatial normalization owner must polygon-filter wrapped Yandex business points against the accepted Yunusobod pilot boundary before H3/business-density prototype use.
+- H3 resolution 9 candidate-layer work must join only the 228 inside-boundary capped Yandex business points as a labeled prototype density signal.
 - Fuller Yandex coverage or an explicit parent/Data QA waiver is still required before final scoring or competitor saturation claims.
 - Review pain/freshness scoring remains disabled for this handoff; the 60 reviews are only parser/join evidence.
 - Attendance/activity remains disabled for this handoff because it was not collected.

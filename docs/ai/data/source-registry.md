@@ -10,18 +10,18 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 
 | Source Family | Owner Doc | Primary Scope | Status |
 | --- | --- | --- | --- |
-| Yandex-like source | `../owners/yandex-data-owner.md` | Businesses, reviews, ratings, opening hours, attendance/activity, delivery/takeaway signals where available. | Fresh capped 42-query export validated/schema-checked; raw-handoff/provenance contract, wrapper implementation, and Data QA Gate A acceptance complete; capped coverage accepted only for limited point-density prototype after polygon filtering, not final scoring |
+| Yandex-like source | `../owners/yandex-data-owner.md` | Businesses, reviews, ratings, opening hours, attendance/activity, delivery/takeaway signals where available. | Fresh capped 42-query export validated/schema-checked; raw-handoff/provenance contract, wrapper implementation, Data QA Gate A acceptance, and polygon-filter QA complete; only 228 inside-boundary points accepted for limited prototype density, not final scoring |
 | OpenStreetMap-like source | `../owners/osm-data-owner.md` | Roads, buildings, pedestrian infrastructure, and useful POIs. | Planned |
 | Official/local geo-social source | `../owners/official-geo-social-owner.md` | Tashkent/Yunusobod boundaries, mahalla boundaries, mahalla social stats, STIR joins. | Inspected for Yunusobod/Tashkent; preprocessing contract tightened after owner critique |
 | Custom/enriched source | Parent plus specialist owners as needed | Chain detection, subtype mapping, POI anchor taxonomy, review pain taxonomy. | Planned |
-| Geospatial normalization | `../owners/geospatial-normalization-owner.md` | Geometry validation, coordinate systems, spatial joins, H3/grid generation, catchments. | Planned |
+| Geospatial normalization | `../owners/geospatial-normalization-owner.md` | Geometry validation, coordinate systems, spatial joins, H3/grid generation, catchments. | Yandex business polygon-filter QA complete; H3 candidate layer still pending |
 | Data QA/provenance | `../owners/data-qa-owner.md` | Coverage, freshness, duplicates, source confidence, provenance, low-confidence flags. | Yandex wrapped handoff Gate A accepted; next QA work should follow source-specific handoffs |
 
 ## Raw Dataset Inventory
 
 | Dataset | Source Family | Expected Owner | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `raw_businesses` | Yandex-like source | Yandex data owner | Wrapped handoff Gate A accepted for raw/prototype use | 604 business rows from a fresh capped 42-query handoff; wrapper adds provenance, sanitized paths, cap metadata, record refs/hashes, and leaves district membership to geospatial filtering. Use only for limited point-density prototype after polygon filtering, not exhaustive competitor claims. |
+| `raw_businesses` | Yandex-like source | Yandex data owner | Wrapped handoff Gate A accepted; polygon-filter QA complete | 604 business rows from a fresh capped 42-query handoff; geospatial owner found 228 inside the accepted Yunusobod boundary and 376 outside. Use only the 228 inside-boundary points for limited H3/business-density prototype, not exhaustive competitor claims. |
 | `raw_reviews` | Yandex-like source | Yandex data owner | Wrapped handoff Gate A accepted for raw/parser QA only | 60 review rows from 20 linked businesses; wrapper adds provenance, date helper fields, cap metadata, record refs/hashes, and explicit limited-review-coverage semantics. Do not use for pain/freshness/sentiment scoring. |
 | `raw_yandex_attendance` | Yandex-like source | Yandex data owner | Conditional draft | Activity rhythm where technically usable; support exists in code/staged artifacts, but final export coverage, payload shape, and comparability are not confirmed stable. |
 | `raw_pois` | Mixed source / OSM / custom | OSM data owner + taxonomy decisions | Planned | Requires anchor classification. |

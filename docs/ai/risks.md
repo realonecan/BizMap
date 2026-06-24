@@ -55,6 +55,7 @@ Use this file to track edge cases, code smells, anti-patterns, security concerns
 | R-0047 | Capped review fields are interpreted as real review coverage. | High | Medium | Reduced for current handoff, open for review scoring | Preserve collection caps and distinguish capped review evidence from true source coverage. Data QA blocks review pain, sentiment, freshness, and zone-confidence use for the current 60-review handoff. |
 | R-0048 | Raw-handoff hashes or review-date helpers are implemented inconsistently across source wrappers. | Medium | Medium | Reduced for Yandex handoff | ADR-0004 defines SHA-256 over deterministic canonical JSON for raw row hashes and conservative raw review date helpers; Yandex wrapper tests cover this, but later source wrappers must reuse the pattern. |
 | R-0049 | GeoParquet files are written without valid geometry/CRS metadata. | Medium | Medium | Open | Wrapper and geospatial implementation tests must verify GeoParquet metadata before normalized geometry layers consume artifacts. |
+| R-0050 | Bbox export leakage is counted as district competitor density. | High | High | Reduced for current Yandex handoff, open for future sources | Geospatial owner found 376/604 wrapped Yandex business points outside the accepted Yunusobod boundary. Downstream H3/business-density prototype may use only the 228 inside-boundary points and must keep capped-density labels. |
 
 ## Risk Review Rules
 

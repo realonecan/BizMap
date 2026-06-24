@@ -104,6 +104,7 @@ Current data collaboration docs:
 - `data/yandex-fresh-export-schema-check.md`
 - `data/yandex-raw-handoff-provenance-contract.md`
 - `data/yandex-wrapped-handoff-data-qa-report.md`
+- `data/yandex-business-polygon-filter-qa.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -259,6 +260,17 @@ Yandex wrapped handoff Data QA accepted on 2026-06-24:
 - Next data step is geospatial normalization owner work: polygon-filter wrapped Yandex business points against the accepted Yunusobod pilot boundary before H3/business-density prototype use.
 - Parent follow-up fixed the test harness import path with `tests/conftest.py`; both `pytest -q` and `python -m pytest -q` pass.
 
+Yandex business polygon-filter QA completed on 2026-06-24:
+
+- Report: `data/yandex-business-polygon-filter-qa.md`
+- Geospatial owner filtered the accepted wrapped Yandex business points against the accepted Yunusobod pilot boundary.
+- Results: 604 total wrapped business rows, 604 valid/plausible coordinates, 228 points inside the accepted boundary, 376 outside, 0 invalid/missing coordinates, and 0 exact boundary/on-edge points.
+- Accepted boundary geometry was a valid Polygon with no repair needed and measured 40.979379 km2 in EPSG:32642.
+- CERR comparison union differed by 0.304072 km2, or 0.742011% of accepted boundary area; point-inclusion disagreement was 0 rows for this dataset.
+- Accepted use: only the 228 inside-boundary points may feed a limited H3/business-density prototype, and they must stay labeled as capped search-output density.
+- Blocked use: final scoring, exhaustive competitor saturation, demand/activity inference from business presence, review pain/freshness, attendance/activity, and production/user-facing claims.
+- No disagreement with the prior Data QA report: the geospatial pass narrowed the usable subset and confirmed capped semantics rather than expanding scoring rights.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -301,7 +313,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign geospatial normalization to polygon-filter the accepted wrapped Yandex business points against the Yunusobod pilot boundary before H3/business-density prototype use.
+2. Route H3 resolution 9 candidate-layer work to geospatial/implementation ownership, joining only the 228 inside-boundary capped Yandex business points as a labeled prototype density signal.
 3. Run OSM/POI/access source-owner passes.
 4. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
 5. Design the normalized feature layer for H3 micro-zones.
