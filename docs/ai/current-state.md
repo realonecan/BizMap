@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-06-23
+Last updated: 2026-06-24
 
 ## Compact Summary
 
@@ -181,15 +181,14 @@ Yandex export validator added on 2026-06-23:
 - Warnings: missing `source_signature`, missing `raw_record_ref`, unknown `text_reviews_total`, unknown `review_coverage`, source-shaped review dates, 20 `scraped_review_count` mismatches, and absolute local paths in export metadata that must be sanitized before raw handoff.
 - Useful positive checks: 712 businesses, 4694 reviews, no duplicate `business_id`, no duplicate `yandex_org_id`, no duplicate `review_id`, no unjoined reviews, coordinates plausible for Tashkent/export bbox.
 
-Fresh Yandex export attempt on 2026-06-23:
+Prior fresh Yandex export attempt on 2026-06-23, superseded by the 2026-06-24 capped handoff:
 
-- Report: `data/yandex-fresh-export-validation-report.md`
 - Current 42-query `yunusobod/restaurants` plan was confirmed by dry run.
 - Driver/browser smoke check passed.
 - Two live attempts with isolated checkpoint/output tag were blocked during the first tiled `restaurants` query by scraper soft-block detection.
 - No fresh summary/business/review JSON export files were generated.
-- Validator verdict for the fresh run is `not_run_blocked_no_export` because there were no fresh export files to validate.
-- Next Yandex action is not scoring; it is a controlled scraper-run plan that reduces live-source throttling risk while preserving the 42-query validation requirement.
+- Validator verdict at that time was `not_run_blocked_no_export` because there were no fresh export files to validate.
+- This history explains why the controlled run plan exists; the current accepted fresh status is the 2026-06-24 capped validation below.
 
 Yandex controlled run plan added on 2026-06-23:
 
@@ -197,6 +196,19 @@ Yandex controlled run plan added on 2026-06-23:
 - It uses existing scraper capabilities only: dry-run, isolated `OUTPUT_RUN_TAG`, isolated `CHECKPOINT_FILE`, checkpoint resume, cooldowns, logs, conservative retries, capped review depth, attendance disabled.
 - It explicitly does not weaken the 42-query requirement and does not allow old/test/staged exports as substitutes.
 - It states that a future live retry needs separate approval and should stop after repeated soft-blocks instead of immediate retry loops.
+
+Fresh capped Yandex export handoff validated on 2026-06-24:
+
+- Report: `data/yandex-fresh-export-validation-report.md`
+- Sanitized selected artifacts: `local_yandex_scraper/scraper/runs/yandex/yandex_maps_yunusobod_bizmap_yunusobod_food_20260624_capped01*.json`
+- Validator verdict: `ready_with_warnings`.
+- Query gate passed: 42 total, 42 completed, 0 failed, 0 pending.
+- Rows: 604 businesses and 60 reviews.
+- ID/join basics passed: no duplicate `business_id`, `yandex_org_id`, or `review_id`; no unjoined reviews; coordinates were plausible for the broad/export bbox checks.
+- Operator cap settings: `MAX_RESULTS_PER_QUERY=10`, `MAX_REVIEWS_PER_BUSINESS=3`, `MAX_REVIEWED_BUSINESSES_PER_RUN=20`; attendance/activity was not collected.
+- This is a fresh controlled capped export, not proof of exhaustive district coverage.
+- Warnings remain: missing `source_signature`, missing `raw_record_ref`, source-shaped review dates, absolute local paths inside export metadata, no attendance/activity payload.
+- Next Yandex action is no longer "produce any fresh files"; it is a Yandex data/Data QA sanitizer and raw-handoff wrapper that preserves provenance, strips local paths, marks cap settings, and normalizes review-date fields before scoring prototypes use the data.
 
 Process note:
 
@@ -238,7 +250,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. After sufficient cooldown and explicit approval, execute the controlled retry plan in `data/yandex-controlled-run-plan.md`; rerun `tools/validation/validate_yandex_export.py` only after fresh summary/business/review JSON files exist.
+2. Assign Yandex data/Data QA ownership for a sanitizer/raw-handoff wrapper around the fresh capped 42-query export, then decide whether capped coverage is enough for prototype feature work or whether a fuller export is required before scoring.
 3. Run OSM/POI/access source-owner passes.
 4. Decide the shared local processing format/runtime for source parsers.
 5. Design the normalized feature layer for H3 micro-zones.

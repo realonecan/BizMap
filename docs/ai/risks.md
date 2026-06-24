@@ -1,6 +1,6 @@
 # Risks
 
-Last updated: 2026-06-23
+Last updated: 2026-06-24
 
 Use this file to track edge cases, code smells, anti-patterns, security concerns, and architecture risks.
 
@@ -50,7 +50,8 @@ Use this file to track edge cases, code smells, anti-patterns, security concerns
 | R-0042 | Scraper/export metadata with absolute local paths leaks into committed docs or downstream raw handoff. | High | Medium | Open | Sanitize to `local_yandex_scraper/` plus relative artifact references; keep real local paths out of shared docs unless explicitly approved. |
 | R-0043 | Existing validation scripts validate an older MVP shape instead of Yunusobod restaurants outputs. | Medium | Medium | Reduced | Added `tools/validation/validate_yandex_export.py`; next risk is ensuring the validator is rerun on a fresh/current 42-query export before raw handoff. |
 | R-0044 | A `not_ready` validation report is ignored and old Yandex export data is used for scoring. | High | Medium | Open | Treat `data/yandex-current-export-validation-report.md` as a blocker: existing completed export is sample-only until a fresh/current export passes validation. |
-| R-0045 | Fresh Yandex export attempts are blocked by live-source throttling before producing validation files. | High | Medium | Open | Controlled retry plan exists; do not execute another live run without cooldown, explicit approval, isolated checkpoint/output tag, and validator rerun after files exist. |
+| R-0045 | Fresh Yandex export attempts are blocked by live-source throttling before producing validation files. | High | Medium | Reduced | Controlled capped run produced fresh 42-query files and validator result; future fuller runs still need source-run controls and should stop on repeated soft-blocks. |
+| R-0046 | The fresh capped Yandex export is mistaken for exhaustive district coverage. | High | Medium | Open | Mark cap settings in raw handoff and feature metadata; require parent/Data QA decision before using capped data for final scoring claims. |
 
 ## Risk Review Rules
 
