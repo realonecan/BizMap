@@ -111,6 +111,7 @@ Current data collaboration docs:
 - `data/osm-poi-access-source-inventory-and-preprocessing-contract.md`
 - `data/osm-local-pipeline-discovery-report.md`
 - `data/osm-road-building-wrapped-handoff-data-qa-report.md`
+- `data/osm-missing-layers-extraction-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -345,6 +346,17 @@ OSM road/building wrapped handoff Data QA completed on 2026-06-24:
 - Roads/buildings may be used only as weak geometry/proxy inputs after parent/Data QA accepts proxy semantics in the feature-layer design.
 - Blocked uses remain: final scorecard scoring, top-zone ranking from OSM roads/buildings, user-facing access/walkability/parking/commercial-frontage claims, road access semantics without full tags, building-use/ground-floor retail claims, and all POI/pedestrian/parking/intersection features until missing layers are extracted.
 
+OSM missing-layer extraction completed on 2026-06-24:
+
+- Report: `data/osm-missing-layers-extraction-report.md`
+- External script added: `local_osm_pipeline/src/extract_missing_osm_layers.py`.
+- Candidate GeoJSON outputs were generated without overwriting the earlier simplified road/building files.
+- Candidate output counts: 39,384 full-tag roads, 289,536 full-tag buildings, 21,025 POI/anchor rows, 42,700 pedestrian infrastructure rows, 4,611 parking rows, and 40,331 derived road intersections.
+- Full source tags are preserved in `source_tags_json` for source-extracted layers. `raw_road_intersections` is derived and preserves contributing road refs, degree counts, road-class summaries, derivation algorithm, tolerance, and metric CRS.
+- QA passed for generated outputs: readable GeoJSON, EPSG:4326, 0 empty geometries, 0 invalid geometries, required fields present, 0 missing/duplicate source IDs for source layers, 0 missing/duplicate intersection IDs, 0 duplicate row hashes, and 0 path-hygiene hits in inspected outputs/report.
+- Important warnings: full-tag roads include 3 polygon highway features; full-tag buildings include 139 point and 7 line geometries; parking has 44 `raw_category_value` values reading as literal `nan` after GeoJSON round-trip; intersections are deterministic vertex-cluster proxies, not a routing topology model.
+- These are extraction-stage candidate artifacts, not canonical BizMap raw handoffs. They must be wrapped into ADR-0004 GeoParquet plus manifests and pass Data QA before feature generation, scoring, evidence packets, or user-facing claims.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -387,10 +399,10 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign OSM owner/extractor tasks to fetch or extract missing POI, pedestrian infrastructure, parking, road intersections, and full road/building OSM tags.
+2. Wrap the six OSM candidate GeoJSON layers into ADR-0004 GeoParquet plus manifests, then run Data QA on those canonical artifacts.
 3. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
-4. Define the normalized feature-layer dry run with OSM roads/buildings as weak proxies only if parent/Data QA accepts that design; keep missing OSM layers disabled until extracted and QA'd.
-5. Preserve capped Yandex caveats, OSM simplified-tag caveats, missing OSM layer caveats, and explicit low clipped-area edge-candidate handling in the dry run.
+4. Define the normalized feature-layer dry run with OSM layers enabled only after wrapper/Data QA acceptance and explicit proxy semantics.
+5. Preserve capped Yandex caveats, OSM source/tag caveats, geometry-exception caveats, and explicit low clipped-area edge-candidate handling in the dry run.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
 
 ## Active Risks

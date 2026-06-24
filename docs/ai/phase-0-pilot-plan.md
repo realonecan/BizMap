@@ -115,7 +115,7 @@ Remaining outputs before feature/scoring use:
 
 ### Phase 0D: OSM/POI/Access Source
 
-Status: source-owner planning contract, local pipeline discovery, narrow road/building raw-handoff wrapper, and road/building Data QA complete. Wrapped roads/buildings pass raw handoff with restrictions and may only support weak proxy dry-run planning. POI, pedestrian, parking, road intersections, and full road/building OSM tags must be fetched or extracted before those feature groups or stronger semantics are used.
+Status: source-owner planning contract, local pipeline discovery, narrow road/building raw-handoff wrapper, road/building Data QA, and missing-layer extraction complete. Full-tag roads/buildings, POI/anchors, pedestrian infrastructure, parking, and derived road intersections now exist as candidate GeoJSON outputs. They are not yet ADR-0004 canonical artifacts and must be wrapped plus QA'd before feature use.
 
 Purpose:
 
@@ -144,6 +144,8 @@ Current implementation:
 - Real smoke result: 39,087 road rows and 11,111 building rows wrapped with 0 blockers and 2 expected warnings for simplified tags and missing OSM layers.
 - Data QA report: `docs/ai/data/osm-road-building-wrapped-handoff-data-qa-report.md`.
 - Data QA verdict: raw handoff `pass_with_restrictions`, feature dry-run `restricted_roads_buildings_proxy_only`, scoring `blocked`, missing layers `must_fetch_or_extract`.
+- Missing-layer extraction report: `docs/ai/data/osm-missing-layers-extraction-report.md`.
+- Extracted candidate GeoJSON counts: 39,384 full-tag roads, 289,536 full-tag buildings, 21,025 POI/anchor rows, 42,700 pedestrian infrastructure rows, 4,611 parking rows, and 40,331 derived road intersections.
 
 Remaining outputs before feature/scoring use:
 
@@ -152,13 +154,13 @@ Remaining outputs before feature/scoring use:
 - ADR-0004 wrapper implementation and QA for GeoParquet + manifest outputs.
 - Cross-source duplicate/taxonomy policy for OSM-like food POIs versus Yandex businesses.
 - Data QA acceptance of which OSM/access signals can be enabled as proxies, and which must stay disabled.
-- Missing-data extraction for POI/anchors, pedestrian infrastructure, parking, road intersections, and full road/building OSM tags.
+- ADR-0004 wrapper and Data QA for the six extracted candidate GeoJSON layers.
+- Geometry/type cleanup policy for road polygons, non-polygon building rows, parking `nan` category values, and intersection vertex-cluster limitations.
 
 First dry-run rule:
 
 - OSM road/building features may be enabled in the first normalized feature-layer dry run only after Data QA accepts the current wrapped outputs and simplified-tag limitation, or after full source-shaped OSM tags are recovered.
-- Current Data QA allows only weak proxy planning from roads/buildings; parent/Data QA still must approve exact feature-layer semantics before any road/building feature contributes to suitability.
-- POI, pedestrian infrastructure, parking, and road-intersection features are unavailable for the first normalized feature-layer dry run unless separate extraction artifacts and QA are completed first.
+- Current extracted layers remain unavailable for feature use until wrapper/Data QA converts them into canonical GeoParquet artifacts and approves allowed proxy semantics.
 - Missing OSM/POI/access data must not be converted into zeros, negative evidence, or user-facing access/parking/walkability claims.
 - The dry run may include explicit `source_unavailable`/confidence fields so downstream scoring knows the feature group is disabled, not observed as absent.
 
