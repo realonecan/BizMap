@@ -103,3 +103,33 @@ python tools/processing/osm_missing_layers_handoff.py \
 Do not commit generated raw handoff artifacts. The wrapper reads existing extracted GeoJSON files only; it does not run OSMnx, Overpass, scraping, downloads, dependency installs, or external pipeline generation.
 
 The wrapper preserves `source_tags_json` for source-extracted layers and records road intersections as a derived vertex-cluster proxy, not routing topology evidence. It emits warnings, not blockers, for known extraction edge cases: road polygon highway features, non-polygon building records, parking `nan` category helpers, and intersection proxy semantics. These artifacts remain blocked for scoring and user-facing claims until Data QA and parent acceptance define allowed proxy use.
+
+## Official Geo/Social Raw Handoff Wrapper
+
+`official_geo_social_handoff.py` converts the Yunusobod CERR geo/social files into ADR-0004 raw-handoff artifacts:
+
+- `raw_mahallas.geoparquet`
+- `raw_social_mahalla_stats.parquet`
+- `district_context.json`
+- `ai_insights_quarantine.json`
+- `manifest.json`
+- `validation.json`
+
+Sanitized example:
+
+```bash
+python tools/processing/official_geo_social_handoff.py \
+  --summary-json "cerr_runs/1726_toshkent-shahri/summary.json" \
+  --district-json "cerr_runs/1726_toshkent-shahri/districts/1726266_yunusobod-tumani/district.json" \
+  --mahalla-geojson "cerr_runs/1726_toshkent-shahri/districts/1726266_yunusobod-tumani/geo.geojson" \
+  --mahalla-stats-json "cerr_runs/1726_toshkent-shahri/districts/1726266_yunusobod-tumani/mahallas.json" \
+  --district-boundary-geojson "geo/toshkent shahri/yunusobod-tumani.geojson" \
+  --output-dir "<outside-repo-output-dir>/official_geo_social_handoff" \
+  --print-json
+```
+
+Do not commit generated raw handoff artifacts. The wrapper reads existing JSON/GeoJSON files only; it does not scrape, download, install dependencies, migrate data, or modify source files.
+
+Strict gates for the Yunusobod Phase 0 baseline: 64 mahalla geometries, 64 social-stat records, unique non-null `stir` in both datasets, and 64/64 STIR join coverage. Source names are preserved as labels but never used as join keys. CERR `ai_insights` generated text is excluded from `raw_social_mahalla_stats.parquet` and preserved only in `ai_insights_quarantine.json`.
+
+Mahalla geometries must already be valid, non-empty, polygonal WGS84 shapes. The wrapper does not silently repair mahalla geometry; repair need is a blocker. The optional district-boundary comparison uses tolerant JSON-based polygonal normalization for comparison only, so a malformed optional boundary can warn without blocking the core raw handoff.
