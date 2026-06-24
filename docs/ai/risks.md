@@ -52,6 +52,7 @@ Use this file to track edge cases, code smells, anti-patterns, security concerns
 | R-0044 | A `not_ready` validation report is ignored and old Yandex export data is used for scoring. | High | Medium | Open | Treat `data/yandex-current-export-validation-report.md` as a blocker: existing completed export is sample-only until a fresh/current export passes validation. |
 | R-0045 | Fresh Yandex export attempts are blocked by live-source throttling before producing validation files. | High | Medium | Reduced | Controlled capped run produced fresh 42-query files and validator result; future fuller runs still need source-run controls and should stop on repeated soft-blocks. |
 | R-0046 | The fresh capped Yandex export is mistaken for exhaustive district coverage. | High | Medium | Open | Mark cap settings in raw handoff and feature metadata; require parent/Data QA decision before using capped data for final scoring claims. |
+| R-0047 | Capped review fields are interpreted as real review coverage. | High | Medium | Open | Preserve collection caps and distinguish `not scraped due to cap` from `no source reviews`; do not use capped `review_coverage=0.0` as a scoring signal without Data QA rules. |
 
 ## Risk Review Rules
 

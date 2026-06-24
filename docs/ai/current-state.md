@@ -200,6 +200,7 @@ Yandex controlled run plan added on 2026-06-23:
 Fresh capped Yandex export handoff validated on 2026-06-24:
 
 - Report: `data/yandex-fresh-export-validation-report.md`
+- Schema check: `data/yandex-fresh-export-schema-check.md`
 - Sanitized selected artifacts: `local_yandex_scraper/scraper/runs/yandex/yandex_maps_yunusobod_bizmap_yunusobod_food_20260624_capped01*.json`
 - Validator verdict: `ready_with_warnings`.
 - Query gate passed: 42 total, 42 completed, 0 failed, 0 pending.
@@ -208,7 +209,9 @@ Fresh capped Yandex export handoff validated on 2026-06-24:
 - Operator cap settings: `MAX_RESULTS_PER_QUERY=10`, `MAX_REVIEWS_PER_BUSINESS=3`, `MAX_REVIEWED_BUSINESSES_PER_RUN=20`; attendance/activity was not collected.
 - This is a fresh controlled capped export, not proof of exhaustive district coverage.
 - Warnings remain: missing `source_signature`, missing `raw_record_ref`, source-shaped review dates, absolute local paths inside export metadata, no attendance/activity payload.
-- Next Yandex action is no longer "produce any fresh files"; it is a Yandex data/Data QA sanitizer and raw-handoff wrapper that preserves provenance, strips local paths, marks cap settings, and normalizes review-date fields before scoring prototypes use the data.
+- Schema owner found the business/review/export shape stable enough for parser planning after raw-handoff blockers are handled.
+- Raw-handoff blockers: add `source_signature`, add artifact-relative `raw_record_ref`, sanitize local paths, preserve all cap settings including reviewed-business cap, and keep capped-run status explicit.
+- Scoring blockers/warnings: bbox is not district membership, review dates are not normalized, review pain coverage is sparse/capped, Yandex attendance/activity is absent, chain hints are weak, and takeaway is not an explicit field.
 
 Process note:
 
@@ -250,7 +253,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign Yandex data/Data QA ownership for a sanitizer/raw-handoff wrapper around the fresh capped 42-query export, then decide whether capped coverage is enough for prototype feature work or whether a fuller export is required before scoring.
+2. Keep Phase 0C order: after the fresh export schema check, route the Yandex raw-handoff/provenance gaps to Yandex data/Data QA ownership, then decide whether capped coverage is enough for prototype feature work or whether a fuller export is required before scoring.
 3. Run OSM/POI/access source-owner passes.
 4. Decide the shared local processing format/runtime for source parsers.
 5. Design the normalized feature layer for H3 micro-zones.

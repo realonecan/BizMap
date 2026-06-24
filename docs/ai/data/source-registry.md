@@ -10,7 +10,7 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 
 | Source Family | Owner Doc | Primary Scope | Status |
 | --- | --- | --- | --- |
-| Yandex-like source | `../owners/yandex-data-owner.md` | Businesses, reviews, ratings, opening hours, attendance/activity, delivery/takeaway signals where available. | Fresh capped 42-query export validated `ready_with_warnings`; raw-handoff sanitizer and capped-coverage decision still pending |
+| Yandex-like source | `../owners/yandex-data-owner.md` | Businesses, reviews, ratings, opening hours, attendance/activity, delivery/takeaway signals where available. | Fresh capped 42-query export validated and schema-checked; raw-handoff sanitizer and capped-coverage decision still pending |
 | OpenStreetMap-like source | `../owners/osm-data-owner.md` | Roads, buildings, pedestrian infrastructure, and useful POIs. | Planned |
 | Official/local geo-social source | `../owners/official-geo-social-owner.md` | Tashkent/Yunusobod boundaries, mahalla boundaries, mahalla social stats, STIR joins. | Inspected for Yunusobod/Tashkent; preprocessing contract tightened after owner critique |
 | Custom/enriched source | Parent plus specialist owners as needed | Chain detection, subtype mapping, POI anchor taxonomy, review pain taxonomy. | Planned |
@@ -21,8 +21,8 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 
 | Dataset | Source Family | Expected Owner | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `raw_businesses` | Yandex-like source | Yandex data owner | Fresh capped sample validated with warnings | 604 business rows from a fresh capped 42-query handoff; ID/coordinate basics pass, but raw handoff still needs `source_signature`, `raw_record_ref`, path sanitization, cap metadata, and downstream polygon filtering. |
-| `raw_reviews` | Yandex-like source | Yandex data owner | Fresh capped sample validated with warnings | 60 review rows from 20 linked businesses; joins pass, but handoff still needs provenance fields, source-date normalization, and explicit limited-review-coverage handling. |
+| `raw_businesses` | Yandex-like source | Yandex data owner | Fresh capped sample schema-checked with warnings | 604 business rows from a fresh capped 42-query handoff; ID/coordinate/schema basics pass, but raw handoff still needs `source_signature`, `raw_record_ref`, path sanitization, cap metadata, and downstream polygon filtering. |
+| `raw_reviews` | Yandex-like source | Yandex data owner | Fresh capped sample schema-checked with warnings | 60 review rows from 20 linked businesses; joins pass, but handoff still needs provenance fields, source-date normalization, explicit limited-review-coverage handling, and cap-aware interpretation. |
 | `raw_yandex_attendance` | Yandex-like source | Yandex data owner | Conditional draft | Activity rhythm where technically usable; support exists in code/staged artifacts, but final export coverage, payload shape, and comparability are not confirmed stable. |
 | `raw_pois` | Mixed source / OSM / custom | OSM data owner + taxonomy decisions | Planned | Requires anchor classification. |
 | `raw_mahallas` | Official/local geo-social source | Official geo/social owner | Contract tightened | CERR sample has 64 valid mahalla `MultiPolygon` features; Phase 0 blocks any row-count/STIR regression without parent waiver; see `official-geo-social-preprocessing-contract.md`. |

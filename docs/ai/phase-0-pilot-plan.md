@@ -77,7 +77,7 @@ Decision:
 
 ### Phase 0C: Yandex Business And Review Source
 
-Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, and fresh capped 42-query validation complete; raw-handoff wrapper and capped-coverage decision still pending.
+Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, and fresh capped export schema check complete; raw-handoff wrapper and capped-coverage decision still pending.
 
 Purpose:
 
@@ -90,6 +90,7 @@ Expected outputs:
 - Validator tool: `tools/validation/validate_yandex_export.py`.
 - Existing-export validation report: `docs/ai/data/yandex-current-export-validation-report.md`.
 - Fresh capped export validation report: `docs/ai/data/yandex-fresh-export-validation-report.md`.
+- Fresh capped export schema check: `docs/ai/data/yandex-fresh-export-schema-check.md`.
 - Controlled retry plan: `docs/ai/data/yandex-controlled-run-plan.md`.
 - Source-backed output validation research: `docs/ai/research/2026-06-23-yandex-parser-output-validation.md`.
 - Parser/preprocessing contract draft for `raw_businesses`.
@@ -103,8 +104,7 @@ Remaining outputs before code/scoring:
 
 - Yandex data/Data QA sanitizer and raw-handoff wrapper for the fresh capped export.
 - Explicit decision on whether capped 42-query coverage is acceptable for prototype feature work, or whether a fuller export is required before scoring.
-- Confirm current business/review export schemas against the scraper output and owner contract.
-- Confirm review coverage/freshness fields are usable.
+- Confirm review coverage/freshness fields are usable after date normalization and cap-aware metadata are designed.
 - Confirm attendance/activity payload shape and coverage if this signal will be used.
 - Sanitize absolute local paths in scraper/export metadata before any raw handoff.
 - Do not implement Yandex parser until shared processing/runtime decision is made.
