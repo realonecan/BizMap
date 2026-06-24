@@ -115,7 +115,7 @@ Remaining outputs before feature/scoring use:
 
 ### Phase 0D: OSM/POI/Access Source
 
-Status: source-owner planning contract complete; implementation blocked until local OSM/POI/access artifacts, freshness, coverage, and source-use status are named and QA'd. For the first normalized feature-layer dry run, OSM/POI/access signals are disabled unless source discovery and QA complete first.
+Status: source-owner planning contract and local pipeline discovery complete. Tashkent road/building candidate GeoJSON artifacts exist, but they are not yet ADR-0004 raw artifacts and do not preserve full OSM tags. POI, pedestrian, parking, and road-intersection artifacts are not discovered. Feature use remains blocked until wrapper and QA complete.
 
 Purpose:
 
@@ -124,9 +124,17 @@ Inventory and design preprocessing for roads, intersections, pedestrian infrastr
 Expected outputs:
 
 - OSM/access source inventory: `docs/ai/data/osm-poi-access-source-inventory-and-preprocessing-contract.md`.
+- Local OSM pipeline discovery: `docs/ai/data/osm-local-pipeline-discovery-report.md`.
 - POI/anchor classification draft in the same contract.
 - Access/environment preprocessing contract in the same contract.
 - Known coverage gaps in the same contract.
+
+Current discovered local artifacts:
+
+- Roads: `local_osm_pipeline/data/raw/osm_roads_tashkent.geojson` with 39,087 features.
+- Buildings: `local_osm_pipeline/data/raw/osm_buildings_tashkent.geojson` with 11,111 features.
+- Existing mahalla-level features: 585 rows citywide and 64 Yunusobod rows, useful for QA/context but not a replacement for H3/catchment features.
+- Missing: explicit POI, pedestrian infrastructure, parking, and road-intersection outputs.
 
 Remaining outputs before feature/scoring use:
 
@@ -138,13 +146,14 @@ Remaining outputs before feature/scoring use:
 
 First dry-run rule:
 
-- OSM/POI/access features are unavailable for the first normalized feature-layer dry run unless the remaining outputs above are completed before that implementation starts.
+- OSM road/building features may be enabled in the first normalized feature-layer dry run only after a BizMap raw-handoff wrapper and Data QA accept the current simplified-tag limitation or recover full source-shaped OSM tags.
+- POI, pedestrian infrastructure, parking, and road-intersection features are unavailable for the first normalized feature-layer dry run unless separate extraction artifacts and QA are completed first.
 - Missing OSM/POI/access data must not be converted into zeros, negative evidence, or user-facing access/parking/walkability claims.
 - The dry run may include explicit `source_unavailable`/confidence fields so downstream scoring knows the feature group is disabled, not observed as absent.
 
 ### Phase 0E: Normalized Feature Layer
 
-Status: H3 resolution 9 candidate-layer tool and QA smoke complete; normalized multi-source feature table pending. First dry run should proceed with OSM/POI/access disabled unless the source is discovered and QA'd first.
+Status: H3 resolution 9 candidate-layer tool and QA smoke complete; normalized multi-source feature table pending. First dry run can include OSM road/building signals only after wrapper/QA; other OSM/POI/access groups stay disabled until artifacts exist.
 
 Purpose:
 

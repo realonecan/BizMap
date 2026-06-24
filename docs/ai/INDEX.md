@@ -32,6 +32,7 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/yunusobod-h3-candidate-layer-qa.md`: implementation QA report for the H3 resolution 9 Yunusobod candidate layer and capped prototype business-density join.
 - `data/h3-edge-assignment-policy.md`: geospatial owner decision replacing center-inside H3 candidate inclusion with boundary-overlap positive-area inclusion before scoring.
 - `data/osm-poi-access-source-inventory-and-preprocessing-contract.md`: Phase 0D OSM/POI/access owner contract for roads, intersections, pedestrian infrastructure, buildings, parking, and OSM-like POIs; implementation remains blocked until local artifacts, freshness, coverage, and source-use status are recorded.
+- `data/osm-local-pipeline-discovery-report.md`: OSM owner discovery report for the local Tashkent OSM pipeline; road/building GeoJSON candidates exist, while POI, pedestrian, parking, and intersection outputs remain absent.
 - `data/yandex-controlled-run-plan.md`: controlled retry plan for producing a fresh 42-query Yunusobod restaurants export without weakening validation requirements.
 - `data/official-geo-social-inventory.md`: official geo/social owner inventory and QA note for Yunusobod/Tashkent CERR and district-boundary files.
 - `data/official-geo-social-preprocessing-contract.md`: raw-layer contract for `raw_mahallas`, `raw_social_mahalla_stats`, STIR joins, and source-level QA.

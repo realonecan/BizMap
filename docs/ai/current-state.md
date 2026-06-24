@@ -109,6 +109,7 @@ Current data collaboration docs:
 - `data/yunusobod-h3-candidate-layer-qa.md`
 - `data/h3-edge-assignment-policy.md`
 - `data/osm-poi-access-source-inventory-and-preprocessing-contract.md`
+- `data/osm-local-pipeline-discovery-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -304,6 +305,21 @@ OSM/POI/access source owner pass completed on 2026-06-24:
 - Blocked use: final scorecard scoring, user-facing access/parking/walkability/commercial-frontage claims, OSM-like POIs as exhaustive demand/competition coverage, and merging OSM food POIs with Yandex businesses without a duplicate policy.
 - Parent follow-up decision: the first normalized feature-layer dry run must keep OSM/POI/access feature inputs disabled unless an OSM source discovery and QA pass completes first. This prevents absent roads/buildings/pedestrian/parking/POI data from becoming fake negative evidence.
 
+OSM local pipeline discovery completed on 2026-06-24:
+
+- Report: `data/osm-local-pipeline-discovery-report.md`
+- Sanitized source signature: `local_osm_pipeline/`; do not commit the real local path.
+- The local pipeline exists and appears to be a Python/GeoPandas/OSMnx project with source code, input boundaries, raw OSM-derived outputs, generated feature outputs, QA reports, docs, and cache files.
+- Concrete candidate raw artifacts exist for roads and buildings: `local_osm_pipeline/data/raw/osm_roads_tashkent.geojson` and `local_osm_pipeline/data/raw/osm_buildings_tashkent.geojson`.
+- Discovery counts: 39,087 road features, 6,434 main-road features, 11,111 building features, 9,943 residential buildings, and 590 commercial buildings.
+- Existing mahalla-level feature output has 585 total mahalla rows, including 64 Yunusobod rows by code `1726266`.
+- Existing pipeline uses EPSG:32642 for metric calculations, which aligns with the Phase 0 Tashkent measurement approach.
+- Current outputs are useful discovery evidence but are not yet ADR-0004 BizMap raw artifacts: they are GeoJSON/JSON/CSV, lack BizMap manifests, and some external generated reports contain real local paths.
+- Road/building outputs are simplified and do not preserve full OSM tag payloads. This blocks contract-compliant raw handoff unless a wrapper can recover source-shaped tags from source/cache/rerun or the limitation is explicitly accepted for initial QA.
+- No explicit outputs were discovered for `raw_pois`, `raw_road_intersections`, `raw_pedestrian_infrastructure`, or `raw_parking`.
+- Mahalla-level accessibility/building features do not match BizMap's H3/catchment scoring unit; they may inform QA/context but should not replace H3 feature generation.
+- Updated gate: OSM data is not rejected. Roads/buildings can proceed to a narrow raw-handoff wrapper/QA path; POI, pedestrian, parking, and intersections remain disabled until separate extraction artifacts exist.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -346,10 +362,10 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
-3. Define the normalized feature-layer dry run with OSM/POI/access disabled unless an approved source discovery and QA pass completes first.
-4. Preserve capped Yandex caveats, missing OSM/access caveats, and explicit low clipped-area edge-candidate handling in the dry run.
-5. Design the normalized feature layer for H3 micro-zones.
+2. Decide whether to build the narrow OSM road/building raw-handoff wrapper next, accepting that current outputs are simplified and need QA before feature use.
+3. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
+4. Define the normalized feature-layer dry run with OSM roads/buildings enabled only after wrapper/QA, while POI, pedestrian, parking, and intersections remain disabled until separate artifacts exist.
+5. Preserve capped Yandex caveats, OSM simplified-tag caveats, missing OSM layer caveats, and explicit low clipped-area edge-candidate handling in the dry run.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
 
 ## Active Risks
