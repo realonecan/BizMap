@@ -14,7 +14,7 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 | OpenStreetMap-like source | `../owners/osm-data-owner.md` | Roads, buildings, pedestrian infrastructure, and useful POIs. | Planned |
 | Official/local geo-social source | `../owners/official-geo-social-owner.md` | Tashkent/Yunusobod boundaries, mahalla boundaries, mahalla social stats, STIR joins. | Inspected for Yunusobod/Tashkent; preprocessing contract tightened after owner critique |
 | Custom/enriched source | Parent plus specialist owners as needed | Chain detection, subtype mapping, POI anchor taxonomy, review pain taxonomy. | Planned |
-| Geospatial normalization | `../owners/geospatial-normalization-owner.md` | Geometry validation, coordinate systems, spatial joins, H3/grid generation, catchments. | Yandex business polygon-filter QA complete; H3 candidate layer still pending |
+| Geospatial normalization | `../owners/geospatial-normalization-owner.md` | Geometry validation, coordinate systems, spatial joins, H3/grid generation, catchments. | H3 candidate layer tool complete for Yunusobod; edge-assignment policy still pending before scoring |
 | Data QA/provenance | `../owners/data-qa-owner.md` | Coverage, freshness, duplicates, source confidence, provenance, low-confidence flags. | Yandex wrapped handoff Gate A accepted; next QA work should follow source-specific handoffs |
 
 ## Raw Dataset Inventory
@@ -32,6 +32,12 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 | `raw_pedestrian_infrastructure` | OpenStreetMap-like source | OSM data owner | Planned | Walkability and pedestrian friction. |
 | `raw_buildings` | OpenStreetMap-like source | OSM data owner | Planned | Building density/use and ground-floor retail proxy. |
 | `raw_parking` | Mixed source / OSM / custom | OSM data owner + source-specific owner if needed | Planned | Parking availability/risk. |
+
+## Normalized/Analytical Prototype Artifacts
+
+| Artifact | Owner | Status | Notes |
+| --- | --- | --- | --- |
+| `microzone_candidates` | Geospatial normalization / implementation owner | Tool implemented; scoring use blocked by edge warning | `tools/processing/yunusobod_h3_candidates.py` produced 324 H3 res 9 candidates in real smoke. It assigned 219 of 228 inside-boundary capped Yandex business points; 9 edge points are unassigned under the center-inside H3 rule. |
 
 ## Shared Rules
 

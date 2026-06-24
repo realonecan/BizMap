@@ -130,7 +130,7 @@ Expected outputs:
 
 ### Phase 0E: Normalized Feature Layer
 
-Status: pending.
+Status: H3 resolution 9 candidate-layer tool and QA smoke complete; normalized multi-source feature table pending.
 
 Purpose:
 
@@ -145,6 +145,14 @@ Expected feature groups:
 - customer pain opportunity,
 - risk penalties,
 - confidence inputs.
+
+Current candidate-layer status:
+
+- Tool: `tools/processing/yunusobod_h3_candidates.py`.
+- QA report: `docs/ai/data/yunusobod-h3-candidate-layer-qa.md`.
+- Real smoke produced 324 H3 resolution 9 candidate rows.
+- Only 219 of the 228 inside-boundary capped Yandex business points are assigned under the center-inside H3 rule; 9 edge points remain unassigned.
+- Do not start scorecard scoring until parent/geospatial ownership resolves whether the 9 unassigned edge points are accepted as a prototype limitation or require an explicit edge assignment/overlap-cell rule.
 
 ### Phase 0F: Quick-Service Scorecard V0
 

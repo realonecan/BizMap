@@ -56,6 +56,7 @@ Use this file to track edge cases, code smells, anti-patterns, security concerns
 | R-0048 | Raw-handoff hashes or review-date helpers are implemented inconsistently across source wrappers. | Medium | Medium | Reduced for Yandex handoff | ADR-0004 defines SHA-256 over deterministic canonical JSON for raw row hashes and conservative raw review date helpers; Yandex wrapper tests cover this, but later source wrappers must reuse the pattern. |
 | R-0049 | GeoParquet files are written without valid geometry/CRS metadata. | Medium | Medium | Open | Wrapper and geospatial implementation tests must verify GeoParquet metadata before normalized geometry layers consume artifacts. |
 | R-0050 | Bbox export leakage is counted as district competitor density. | High | High | Reduced for current Yandex handoff, open for future sources | Geospatial owner found 376/604 wrapped Yandex business points outside the accepted Yunusobod boundary. Downstream H3/business-density prototype may use only the 228 inside-boundary points and must keep capped-density labels. |
+| R-0051 | H3 center-inside candidate generation drops inside-boundary edge signals. | Medium | High | Open | Current H3 tool leaves 9/228 inside-boundary business points unassigned because their H3 cell centers are outside the accepted boundary. Treat this as a scoring blocker until an edge-assignment policy is accepted or the loss is explicitly waived for prototype-only analysis. |
 
 ## Risk Review Rules
 

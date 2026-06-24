@@ -105,6 +105,7 @@ Current data collaboration docs:
 - `data/yandex-raw-handoff-provenance-contract.md`
 - `data/yandex-wrapped-handoff-data-qa-report.md`
 - `data/yandex-business-polygon-filter-qa.md`
+- `data/yunusobod-h3-candidate-layer-qa.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -271,6 +272,18 @@ Yandex business polygon-filter QA completed on 2026-06-24:
 - Blocked use: final scoring, exhaustive competitor saturation, demand/activity inference from business presence, review pain/freshness, attendance/activity, and production/user-facing claims.
 - No disagreement with the prior Data QA report: the geospatial pass narrowed the usable subset and confirmed capped semantics rather than expanding scoring rights.
 
+Yunusobod H3 candidate layer implemented on 2026-06-24:
+
+- Tool: `tools/processing/yunusobod_h3_candidates.py`
+- Tests: `tests/test_yunusobod_h3_candidates.py`
+- QA report: `data/yunusobod-h3-candidate-layer-qa.md`
+- Local dependency added with user approval: Python package `h3==4.5.0`.
+- The tool uses real H3 resolution 9 cells, writes GeoParquet plus `manifest.json` and `validation.json`, verifies GeoParquet `geo` metadata, and labels business density as capped prototype density.
+- Real smoke run results: 324 H3 candidate rows, 604 input wrapped business rows, 228 inside-boundary business rows, 219 assigned inside rows, 9 unassigned inside-boundary edge rows, 376 outside-boundary rows, and 0 invalid coordinate rows.
+- Validation status: `ok=true`, 0 blockers, 1 warning for unassigned edge rows, 0 manifest absolute path hits.
+- Accepted use: Phase 0 candidate-layer plumbing and limited capped business-density prototype.
+- Blocked use: scorecard scoring or top-zone ranking until the 9 unassigned edge rows are accepted as a prototype limitation or a geospatial edge-assignment/overlap-cell policy is approved.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -313,7 +326,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Route H3 resolution 9 candidate-layer work to geospatial/implementation ownership, joining only the 228 inside-boundary capped Yandex business points as a labeled prototype density signal.
+2. Resolve the H3 edge-assignment policy for 9 inside-boundary business points that are not assigned under the center-inside candidate rule.
 3. Run OSM/POI/access source-owner passes.
 4. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
 5. Design the normalized feature layer for H3 micro-zones.
