@@ -233,6 +233,18 @@ Shared local processing format/runtime decided on 2026-06-24:
 - Raw review date policy: preserve raw date text; normalize only safely parseable full dates; partial dates without year remain unresolved unless a later date policy explicitly allows inference.
 - The next Yandex wrapper must target this pattern instead of producing a one-off JSON-only artifact.
 
+Yandex raw-handoff wrapper implemented on 2026-06-24:
+
+- Tool: `tools/processing/yandex_raw_handoff.py`
+- README: `tools/processing/README.md`
+- Tests: `tests/test_yandex_raw_handoff.py`
+- Outputs when run: `raw_businesses.parquet`, `raw_reviews.parquet`, `manifest.json`, and `validation.json`.
+- The wrapper validates run identity, 42/42 query completion, duplicate IDs, review joins, coordinate plausibility, cap metadata, and path hygiene before writing.
+- It adds `source_signature`, artifact-relative `raw_record_ref`, `raw_artifact_ref`, `raw_record_index`, deterministic `raw_record_hash`, cap context, collection scope, coverage semantics, and conservative review date helper fields.
+- It writes generated raw handoff artifacts outside the repository; generated raw artifacts should not be committed.
+- Real capped export smoke run succeeded outside the repo with 604 business rows, 60 review rows, no wrapper issues, no path leaks in inspected manifest/Parquet rows, and cap metadata `10/3/20`.
+- Current wrapper target is non-spatial Yandex business/review raw handoff; GeoParquet validation remains for geometry-bearing source wrappers later.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -275,9 +287,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign an implementation agent to build the Yandex raw-handoff wrapper/sanitizer against `data/yandex-raw-handoff-provenance-contract.md`, targeting Parquet/GeoParquet artifacts plus JSON manifests per ADR-0004.
-3. Add/extend validation so wrapped Yandex artifacts clear provenance/path/cap warnings before scoring.
-4. Run OSM/POI/access source-owner passes.
+2. Run a Data QA acceptance pass on the wrapped Yandex Parquet/manifest outputs and decide whether capped Yandex coverage is enough for prototype feature work.
+3. Run OSM/POI/access source-owner passes.
+4. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
 5. Design the normalized feature layer for H3 micro-zones.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report.
 

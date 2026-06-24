@@ -32,6 +32,11 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/official-geo-social-preprocessing-contract.md`: raw-layer contract for `raw_mahallas`, `raw_social_mahalla_stats`, STIR joins, and source-level QA.
 - `data/geospatial-normalization-plan.md`: geospatial normalization strategy for Yunusobod pilot boundaries, H3 candidates, 500m catchments, and top-5 deduplication.
 
+Processing/validation tooling:
+
+- `tools/validation/validate_yandex_export.py`: read-only validator for source-shaped Yandex JSON exports.
+- `tools/processing/yandex_raw_handoff.py`: wrapper/sanitizer that converts validated Yandex JSON exports into Parquet raw artifacts plus JSON manifest.
+
 Use `owners/` for lightweight role contracts:
 
 - `owners/INDEX.md`: owner-role map and handoff rules.

@@ -77,7 +77,7 @@ Decision:
 
 ### Phase 0C: Yandex Business And Review Source
 
-Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, fresh capped export schema check, raw-handoff/provenance contract, and shared local processing format/runtime decision complete; wrapper implementation and capped-coverage decision still pending.
+Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, fresh capped export schema check, raw-handoff/provenance contract, shared local processing format/runtime decision, and Yandex raw-handoff wrapper implementation complete; capped-coverage decision still pending.
 
 Purpose:
 
@@ -93,6 +93,8 @@ Expected outputs:
 - Fresh capped export schema check: `docs/ai/data/yandex-fresh-export-schema-check.md`.
 - Raw-handoff/provenance contract: `docs/ai/data/yandex-raw-handoff-provenance-contract.md`.
 - Controlled retry plan: `docs/ai/data/yandex-controlled-run-plan.md`.
+- Raw-handoff wrapper: `tools/processing/yandex_raw_handoff.py`.
+- Wrapper tests: `tests/test_yandex_raw_handoff.py`.
 - Source-backed output validation research: `docs/ai/research/2026-06-23-yandex-parser-output-validation.md`.
 - Parser/preprocessing contract draft for `raw_businesses`.
 - Parser/preprocessing contract draft for `raw_reviews`.
@@ -103,7 +105,7 @@ Expected outputs:
 
 Remaining outputs before code/scoring:
 
-- Implementation of the Yandex sanitizer/raw-handoff wrapper for the fresh capped export, targeting Parquet/GeoParquet artifacts plus JSON manifests per ADR-0004.
+- Data QA acceptance pass on wrapped Yandex Parquet/manifest outputs.
 - Explicit decision on whether capped 42-query coverage is acceptable for prototype feature work, or whether a fuller export is required before scoring.
 - Confirm review coverage/freshness fields are usable after date normalization and cap-aware metadata are designed.
 - Confirm attendance/activity payload shape and coverage if this signal will be used.
