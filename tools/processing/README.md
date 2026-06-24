@@ -77,3 +77,29 @@ python tools/processing/osm_raw_handoff.py \
 Do not commit generated OSM raw handoff artifacts. The wrapper does not run OSMnx, Overpass, scraping, downloads, or network access; it only reads existing GeoJSON outputs.
 
 Current limitation: the discovered road/building GeoJSON files preserve simplified pipeline fields only, not full OSM tag payloads. The wrapper records `raw_tags_preserved=false` and blocks final access/building-use semantics until full tags are recovered or a parent/Data QA waiver accepts the limitation.
+
+## OSM Missing-Layers Raw Handoff Wrapper
+
+`osm_missing_layers_handoff.py` converts the six extracted full-tag OSM candidate GeoJSON layers into ADR-0004 GeoParquet raw-handoff artifacts:
+
+- `raw_roads.geoparquet`
+- `raw_buildings.geoparquet`
+- `raw_pois.geoparquet`
+- `raw_pedestrian_infrastructure.geoparquet`
+- `raw_parking.geoparquet`
+- `raw_road_intersections.geoparquet`
+- `manifest.json`
+- `validation.json`
+
+Sanitized example:
+
+```bash
+python tools/processing/osm_missing_layers_handoff.py \
+  --input-dir "local_osm_pipeline/data/raw" \
+  --output-dir "<outside-repo-output-dir>/osm_missing_layers_handoff" \
+  --print-json
+```
+
+Do not commit generated raw handoff artifacts. The wrapper reads existing extracted GeoJSON files only; it does not run OSMnx, Overpass, scraping, downloads, dependency installs, or external pipeline generation.
+
+The wrapper preserves `source_tags_json` for source-extracted layers and records road intersections as a derived vertex-cluster proxy, not routing topology evidence. It emits warnings, not blockers, for known extraction edge cases: road polygon highway features, non-polygon building records, parking `nan` category helpers, and intersection proxy semantics. These artifacts remain blocked for scoring and user-facing claims until Data QA and parent acceptance define allowed proxy use.
