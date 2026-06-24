@@ -115,7 +115,7 @@ Remaining outputs before feature/scoring use:
 
 ### Phase 0D: OSM/POI/Access Source
 
-Status: source-owner planning contract and local pipeline discovery complete. Tashkent road/building candidate GeoJSON artifacts exist, but they are not yet ADR-0004 raw artifacts and do not preserve full OSM tags. POI, pedestrian, parking, and road-intersection artifacts are not discovered. Feature use remains blocked until wrapper and QA complete.
+Status: source-owner planning contract, local pipeline discovery, and narrow road/building raw-handoff wrapper complete. Tashkent road/building candidate GeoJSON artifacts can be wrapped to GeoParquet, but they do not preserve full OSM tags. POI, pedestrian, parking, and road-intersection artifacts are not discovered. Feature use remains blocked until Data QA accepts the wrapped road/building outputs and their limitations.
 
 Purpose:
 
@@ -136,6 +136,13 @@ Current discovered local artifacts:
 - Existing mahalla-level features: 585 rows citywide and 64 Yunusobod rows, useful for QA/context but not a replacement for H3/catchment features.
 - Missing: explicit POI, pedestrian infrastructure, parking, and road-intersection outputs.
 
+Current implementation:
+
+- Wrapper: `tools/processing/osm_raw_handoff.py`.
+- Tests: `tests/test_osm_raw_handoff.py`.
+- Output shape: `raw_roads.geoparquet`, `raw_buildings.geoparquet`, `manifest.json`, `validation.json`.
+- Real smoke result: 39,087 road rows and 11,111 building rows wrapped with 0 blockers and 2 expected warnings for simplified tags and missing OSM layers.
+
 Remaining outputs before feature/scoring use:
 
 - Approved sanitized source artifact signatures for roads, intersections, pedestrian infrastructure, buildings, parking, and OSM-like POIs.
@@ -146,7 +153,7 @@ Remaining outputs before feature/scoring use:
 
 First dry-run rule:
 
-- OSM road/building features may be enabled in the first normalized feature-layer dry run only after a BizMap raw-handoff wrapper and Data QA accept the current simplified-tag limitation or recover full source-shaped OSM tags.
+- OSM road/building features may be enabled in the first normalized feature-layer dry run only after Data QA accepts the current wrapped outputs and simplified-tag limitation, or after full source-shaped OSM tags are recovered.
 - POI, pedestrian infrastructure, parking, and road-intersection features are unavailable for the first normalized feature-layer dry run unless separate extraction artifacts and QA are completed first.
 - Missing OSM/POI/access data must not be converted into zeros, negative evidence, or user-facing access/parking/walkability claims.
 - The dry run may include explicit `source_unavailable`/confidence fields so downstream scoring knows the feature group is disabled, not observed as absent.

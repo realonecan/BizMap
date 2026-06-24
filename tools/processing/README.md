@@ -53,3 +53,27 @@ python tools/processing/yunusobod_h3_candidates.py \
 The tool writes canonical geometry-bearing output as GeoParquet and refuses to call the output GeoParquet if geospatial metadata is missing. Business density fields are labeled as capped prototype signals, not exhaustive competitor density, scoring, or production ranking.
 
 Validation blocks empty candidate output, included candidates with non-positive clipped projected area, unlabeled non-capped business rows, manifest path leaks, and any inside-boundary business point left unassigned after clipped-geometry assignment. Exact H3-edge coverage ties are assigned once to the lexicographically smallest `h3_index` and recorded as `candidate_assignment_tie_count`.
+
+## OSM Road/Building Raw Handoff Wrapper
+
+`osm_raw_handoff.py` converts the discovered local Tashkent OSM pipeline road/building GeoJSON outputs into Phase 0 raw-handoff artifacts:
+
+- `raw_roads.geoparquet`
+- `raw_buildings.geoparquet`
+- `manifest.json`
+- `validation.json`
+
+Sanitized example:
+
+```bash
+python tools/processing/osm_raw_handoff.py \
+  --roads-geojson "local_osm_pipeline/data/raw/osm_roads_tashkent.geojson" \
+  --buildings-geojson "local_osm_pipeline/data/raw/osm_buildings_tashkent.geojson" \
+  --output-dir "<outside-repo-output-dir>/osm_raw_handoff" \
+  --source-freshness "2026-05-23T09:33:14Z" \
+  --print-json
+```
+
+Do not commit generated OSM raw handoff artifacts. The wrapper does not run OSMnx, Overpass, scraping, downloads, or network access; it only reads existing GeoJSON outputs.
+
+Current limitation: the discovered road/building GeoJSON files preserve simplified pipeline fields only, not full OSM tag payloads. The wrapper records `raw_tags_preserved=false` and blocks final access/building-use semantics until full tags are recovered or a parent/Data QA waiver accepts the limitation.

@@ -320,6 +320,19 @@ OSM local pipeline discovery completed on 2026-06-24:
 - Mahalla-level accessibility/building features do not match BizMap's H3/catchment scoring unit; they may inform QA/context but should not replace H3 feature generation.
 - Updated gate: OSM data is not rejected. Roads/buildings can proceed to a narrow raw-handoff wrapper/QA path; POI, pedestrian, parking, and intersections remain disabled until separate extraction artifacts exist.
 
+OSM road/building raw-handoff wrapper implemented on 2026-06-24:
+
+- Tool: `tools/processing/osm_raw_handoff.py`
+- README: `tools/processing/README.md`
+- Tests: `tests/test_osm_raw_handoff.py`
+- Outputs when run: `raw_roads.geoparquet`, `raw_buildings.geoparquet`, `manifest.json`, and `validation.json`.
+- The wrapper reads existing local OSM pipeline GeoJSON only. It does not run OSMnx, Overpass, scraping, downloads, network access, installs, migrations, or config changes.
+- It writes GeoParquet geometry artifacts, verifies GeoParquet `geo` metadata, adds sanitized `local_osm_pipeline/` artifact refs, row-level refs, deterministic row hashes, source/provenance fields, CRS assumptions, and explicit disabled-layer metadata.
+- It records `raw_tags_preserved=false` and `source_tag_payload_status=not_preserved_in_simplified_pipeline_output` on every row because the discovered road/building GeoJSON files already lost full OSM tags.
+- Real smoke run against the discovered local artifacts succeeded outside the repository with 39,087 road rows, 11,111 building rows, 0 blockers, and 2 expected warnings: full tags not preserved, and POI/pedestrian/parking/intersection layers absent.
+- Accepted use: raw-handoff wrapper QA, path/geometry/provenance QA, and Data QA review of road/building proxy readiness.
+- Blocked use: final scoring, user-facing access/walkability/parking/commercial-frontage claims, road access semantics, building-use/ground-floor retail claims, and any POI/pedestrian/parking/intersection features.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -362,9 +375,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Decide whether to build the narrow OSM road/building raw-handoff wrapper next, accepting that current outputs are simplified and need QA before feature use.
+2. Assign Data QA review for the OSM road/building wrapped smoke outputs before enabling them in feature-layer dry runs.
 3. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
-4. Define the normalized feature-layer dry run with OSM roads/buildings enabled only after wrapper/QA, while POI, pedestrian, parking, and intersections remain disabled until separate artifacts exist.
+4. Define the normalized feature-layer dry run with OSM roads/buildings enabled only after Data QA acceptance, while POI, pedestrian, parking, and intersections remain disabled until separate artifacts exist.
 5. Preserve capped Yandex caveats, OSM simplified-tag caveats, missing OSM layer caveats, and explicit low clipped-area edge-candidate handling in the dry run.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
 

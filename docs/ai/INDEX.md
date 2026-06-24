@@ -43,6 +43,7 @@ Processing/validation tooling:
 - `tools/validation/validate_yandex_export.py`: read-only validator for source-shaped Yandex JSON exports.
 - `tools/processing/yandex_raw_handoff.py`: wrapper/sanitizer that converts validated Yandex JSON exports into Parquet raw artifacts plus JSON manifest.
 - `tools/processing/yunusobod_h3_candidates.py`: generates the Yunusobod H3 resolution 9 candidate GeoParquet layer and capped prototype density manifest.
+- `tools/processing/osm_raw_handoff.py`: wrapper/sanitizer that converts discovered local OSM road/building GeoJSON outputs into GeoParquet raw artifacts plus JSON manifest, with simplified-tag limitations explicit.
 
 Use `owners/` for lightweight role contracts:
 
