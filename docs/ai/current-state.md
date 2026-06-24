@@ -112,6 +112,7 @@ Current data collaboration docs:
 - `data/osm-local-pipeline-discovery-report.md`
 - `data/osm-road-building-wrapped-handoff-data-qa-report.md`
 - `data/osm-missing-layers-extraction-report.md`
+- `data/osm-missing-layers-wrapped-handoff-data-qa-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -316,7 +317,7 @@ OSM local pipeline discovery completed on 2026-06-24:
 - Discovery counts: 39,087 road features, 6,434 main-road features, 11,111 building features, 9,943 residential buildings, and 590 commercial buildings.
 - Existing mahalla-level feature output has 585 total mahalla rows, including 64 Yunusobod rows by code `1726266`.
 - Existing pipeline uses EPSG:32642 for metric calculations, which aligns with the Phase 0 Tashkent measurement approach.
-- Current outputs are useful discovery evidence but are not yet ADR-0004 BizMap raw artifacts: they are GeoJSON/JSON/CSV, lack BizMap manifests, and some external generated reports contain real local paths.
+- At discovery time those outputs were useful evidence but not ADR-0004 BizMap raw artifacts: they were GeoJSON/JSON/CSV, lacked BizMap manifests, and some external generated reports contained real local paths.
 - Road/building outputs are simplified and do not preserve full OSM tag payloads. This blocks contract-compliant raw handoff unless a wrapper can recover source-shaped tags from source/cache/rerun or the limitation is explicitly accepted for initial QA.
 - No explicit outputs were discovered for `raw_pois`, `raw_road_intersections`, `raw_pedestrian_infrastructure`, or `raw_parking`.
 - Mahalla-level accessibility/building features do not match BizMap's H3/catchment scoring unit; they may inform QA/context but should not replace H3 feature generation.
@@ -355,7 +356,19 @@ OSM missing-layer extraction completed on 2026-06-24:
 - Full source tags are preserved in `source_tags_json` for source-extracted layers. `raw_road_intersections` is derived and preserves contributing road refs, degree counts, road-class summaries, derivation algorithm, tolerance, and metric CRS.
 - QA passed for generated outputs: readable GeoJSON, EPSG:4326, 0 empty geometries, 0 invalid geometries, required fields present, 0 missing/duplicate source IDs for source layers, 0 missing/duplicate intersection IDs, 0 duplicate row hashes, and 0 path-hygiene hits in inspected outputs/report.
 - Important warnings: full-tag roads include 3 polygon highway features; full-tag buildings include 139 point and 7 line geometries; parking has 44 `raw_category_value` values reading as literal `nan` after GeoJSON round-trip; intersections are deterministic vertex-cluster proxies, not a routing topology model.
-- These are extraction-stage candidate artifacts, not canonical BizMap raw handoffs. They must be wrapped into ADR-0004 GeoParquet plus manifests and pass Data QA before feature generation, scoring, evidence packets, or user-facing claims.
+- At extraction time these were candidate artifacts only; the wrapper/Data QA step below is the current canonical raw handoff status.
+
+OSM missing-layer wrapper and Data QA completed on 2026-06-24:
+
+- Tool: `tools/processing/osm_missing_layers_handoff.py`
+- Tests: `tests/test_osm_missing_layers_handoff.py`
+- Data QA report: `data/osm-missing-layers-wrapped-handoff-data-qa-report.md`
+- Wrapped canonical outputs: `raw_roads.geoparquet`, `raw_buildings.geoparquet`, `raw_pois.geoparquet`, `raw_pedestrian_infrastructure.geoparquet`, `raw_parking.geoparquet`, `raw_road_intersections.geoparquet`, `manifest.json`, and `validation.json`.
+- Parent smoke run against the external extracted GeoJSONs succeeded with 39,384 roads, 289,536 buildings, 21,025 POI/anchor rows, 42,700 pedestrian infrastructure rows, 4,611 parking rows, and 40,331 derived road intersections; wrapper validation had 0 blockers and 4 expected warnings.
+- Data QA verdicts: canonical raw handoff `pass_with_restrictions`, limited feature dry-run `allowed_with_proxy_caveats`, final scoring `blocked`, user-facing claims `blocked`.
+- Data QA independently confirmed all six GeoParquet files are readable, include GeoParquet metadata, use EPSG:4326, match expected and manifest row counts, have 0 empty/invalid geometries, preserve required IDs and unique row hashes, and have no real local path hits in manifest, validation, or GeoParquet string columns.
+- Source layers preserve full tags in `source_tags_json` and set `raw_tags_preserved=true`. `raw_road_intersections` is correctly marked as derived proxy data with `raw_tags_preserved=false`.
+- Remaining restrictions: road polygons, non-polygon building rows, parking `nan`/null helper values, intersection proxy semantics, OSM completeness, source-use status, and OSM POI/Yandex duplicate policy must be handled before scoring or user-facing claims.
 
 Process note:
 
@@ -399,10 +412,10 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Wrap the six OSM candidate GeoJSON layers into ADR-0004 GeoParquet plus manifests, then run Data QA on those canonical artifacts.
-3. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
-4. Define the normalized feature-layer dry run with OSM layers enabled only after wrapper/Data QA acceptance and explicit proxy semantics.
-5. Preserve capped Yandex caveats, OSM source/tag caveats, geometry-exception caveats, and explicit low clipped-area edge-candidate handling in the dry run.
+2. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
+3. Define the normalized feature-layer dry run with OSM layers enabled only as proxy inputs under the new Data QA restrictions.
+4. Before feature metrics are used, define geometry/filtering/null rules for OSM road polygons, non-polygon building rows, parking `nan` helpers, and intersection proxy semantics.
+5. Preserve capped Yandex caveats, OSM proxy/source-use caveats, geometry-exception caveats, OSM POI/Yandex duplicate caveats, and explicit low clipped-area edge-candidate handling in the dry run.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
 
 ## Active Risks
