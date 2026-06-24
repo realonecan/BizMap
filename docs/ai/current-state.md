@@ -110,6 +110,7 @@ Current data collaboration docs:
 - `data/h3-edge-assignment-policy.md`
 - `data/osm-poi-access-source-inventory-and-preprocessing-contract.md`
 - `data/osm-local-pipeline-discovery-report.md`
+- `data/osm-road-building-wrapped-handoff-data-qa-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -333,6 +334,17 @@ OSM road/building raw-handoff wrapper implemented on 2026-06-24:
 - Accepted use: raw-handoff wrapper QA, path/geometry/provenance QA, and Data QA review of road/building proxy readiness.
 - Blocked use: final scoring, user-facing access/walkability/parking/commercial-frontage claims, road access semantics, building-use/ground-floor retail claims, and any POI/pedestrian/parking/intersection features.
 
+OSM road/building wrapped handoff Data QA completed on 2026-06-24:
+
+- Report: `data/osm-road-building-wrapped-handoff-data-qa-report.md`
+- Raw handoff verdict: `pass_with_restrictions`.
+- Feature dry-run verdict: `restricted_roads_buildings_proxy_only`.
+- Scoring verdict: `blocked`.
+- Missing-layer verdict: `must_fetch_or_extract` for POI/anchors, pedestrian infrastructure, parking, road intersections, and full road/building OSM tags if stronger semantics are needed.
+- Independent QA found 39,087 road rows and 11,111 building rows, GeoParquet metadata present, CRS EPSG:4326, 0 empty geometries, 0 invalid geometries, 0 missing `osm_id`, 0 duplicate `osm_id`, 0 duplicate row hashes, and 0 absolute local path hits in inspected manifest/validation/GeoParquet string columns.
+- Roads/buildings may be used only as weak geometry/proxy inputs after parent/Data QA accepts proxy semantics in the feature-layer design.
+- Blocked uses remain: final scorecard scoring, top-zone ranking from OSM roads/buildings, user-facing access/walkability/parking/commercial-frontage claims, road access semantics without full tags, building-use/ground-floor retail claims, and all POI/pedestrian/parking/intersection features until missing layers are extracted.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -375,9 +387,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign Data QA review for the OSM road/building wrapped smoke outputs before enabling them in feature-layer dry runs.
+2. Assign OSM owner/extractor tasks to fetch or extract missing POI, pedestrian infrastructure, parking, road intersections, and full road/building OSM tags.
 3. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
-4. Define the normalized feature-layer dry run with OSM roads/buildings enabled only after Data QA acceptance, while POI, pedestrian, parking, and intersections remain disabled until separate artifacts exist.
+4. Define the normalized feature-layer dry run with OSM roads/buildings as weak proxies only if parent/Data QA accepts that design; keep missing OSM layers disabled until extracted and QA'd.
 5. Preserve capped Yandex caveats, OSM simplified-tag caveats, missing OSM layer caveats, and explicit low clipped-area edge-candidate handling in the dry run.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
 
