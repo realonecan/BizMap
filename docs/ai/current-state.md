@@ -31,7 +31,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - System-selected recommendation unit: top 3-5 micro-zones inside the selected district.
 - First proof profile: quick-service / street-food style eateries.
 - V1 report language: Russian first; Uzbek and English later.
-- Technical stack: not chosen yet.
+- Application/product technical stack: not chosen yet; Phase 0 local data processing runtime is chosen in ADR-0004.
 - Deployment model: not chosen yet.
 
 ## Accepted Decisions
@@ -56,6 +56,9 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - Data work uses lightweight owner contracts, not heavy bureaucracy. Source owners own source-specific parsing/preprocessing designs; parent agents own shared project memory, ADRs, and cross-owner conflict resolution.
 - Owner docs are role contracts, not automatically loaded system instructions. A new Codex thread must explicitly tell the agent which owner role to read.
 - Do not add real local machine paths or sensitive data locations to shared docs without explicit approval.
+- Phase 0 local processing uses Parquet for non-spatial canonical artifacts, GeoParquet for geometry-bearing canonical artifacts, JSON manifests for provenance, and Python plus DuckDB as the local analytical runtime.
+- DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
+- CSV/GeoJSON/GeoPackage are allowed as inspection or exchange outputs only; PostGIS is deferred until production or multi-user serving needs justify it.
 
 ## Current V1 Workflow
 
@@ -218,6 +221,18 @@ Fresh capped Yandex export handoff validated on 2026-06-24:
 - Raw-handoff blockers: implement the wrapper/sanitizer, choose canonical hash method, add reviewed-business cap metadata missing from source JSON, sanitize paths, and rerun validation against wrapped artifacts.
 - Scoring blockers/warnings: bbox is not district membership, review dates are not normalized, review pain coverage is sparse/capped, Yandex attendance/activity is absent, chain hints are weak, and takeaway is not an explicit field.
 
+Shared local processing format/runtime decided on 2026-06-24:
+
+- ADR: `decisions/ADR-0004-shared-local-processing-format-and-runtime.md`
+- Research: `research/2026-06-24-local-processing-format-runtime.md`
+- Canonical non-spatial artifacts: Parquet.
+- Canonical geometry-bearing artifacts: GeoParquet.
+- Artifact metadata/provenance: JSON manifests.
+- Runtime: Python scripts plus DuckDB SQL.
+- Row hash policy: SHA-256 over deterministic canonical JSON of the source-shaped row before wrapper-added fields.
+- Raw review date policy: preserve raw date text; normalize only safely parseable full dates; partial dates without year remain unresolved unless a later date policy explicitly allows inference.
+- The next Yandex wrapper must target this pattern instead of producing a one-off JSON-only artifact.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -247,6 +262,7 @@ Accepted quick-service v0 starting weights:
 - `decisions/ADR-0001-v1-scope-and-analysis-boundary.md`
 - `decisions/ADR-0002-quick-service-pilot-scorecard.md`
 - `decisions/ADR-0003-data-ownership-and-codex-collaboration.md`
+- `decisions/ADR-0004-shared-local-processing-format-and-runtime.md`
 
 ## Relevant Research
 
@@ -254,12 +270,13 @@ Accepted quick-service v0 starting weights:
 - `research/2026-06-23-food-cluster-and-competition-scoring.md`
 - `research/2026-06-23-poi-business-review-data-quality-validation.md`
 - `research/2026-06-23-yandex-parser-output-validation.md`
+- `research/2026-06-24-local-processing-format-runtime.md`
 
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Decide the shared local processing format/runtime for source parser outputs before implementing the Yandex wrapper as code, so it does not become a one-off artifact shape.
-3. Assign an implementation agent to build the Yandex raw-handoff wrapper/sanitizer against `data/yandex-raw-handoff-provenance-contract.md`.
+2. Assign an implementation agent to build the Yandex raw-handoff wrapper/sanitizer against `data/yandex-raw-handoff-provenance-contract.md`, targeting Parquet/GeoParquet artifacts plus JSON manifests per ADR-0004.
+3. Add/extend validation so wrapped Yandex artifacts clear provenance/path/cap warnings before scoring.
 4. Run OSM/POI/access source-owner passes.
 5. Design the normalized feature layer for H3 micro-zones.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report.

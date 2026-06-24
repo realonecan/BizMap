@@ -51,6 +51,7 @@ Current research notes:
 - `research/2026-06-23-food-cluster-and-competition-scoring.md`: source-backed reasoning for food clusters, competition, saturation, and differentiation in quick-service scoring.
 - `research/2026-06-23-poi-business-review-data-quality-validation.md`: broad data-quality validation guidance for business, POI, review, opening-hours, and attendance/activity outputs.
 - `research/2026-06-23-yandex-parser-output-validation.md`: Yandex-like parser/export QA checklist for identity, duplicates, coordinates, schema drift, review coverage/freshness, provenance, encoding, and confidence.
+- `research/2026-06-24-local-processing-format-runtime.md`: source-backed notes supporting the Parquet/GeoParquet + DuckDB local processing decision.
 
 Expected format:
 
@@ -68,6 +69,7 @@ Current ADRs:
 - `decisions/ADR-0001-v1-scope-and-analysis-boundary.md`: accepted v1 scope, geography, eatery profiles, scoring/reporting boundaries, and post-proof roadmap.
 - `decisions/ADR-0002-quick-service-pilot-scorecard.md`: accepted Yunusobod pilot assumptions, hybrid geography, scorecard v0, starting weights, and cluster/saturation rule.
 - `decisions/ADR-0003-data-ownership-and-codex-collaboration.md`: accepted lightweight source-owner docs and Codex collaboration model.
+- `decisions/ADR-0004-shared-local-processing-format-and-runtime.md`: accepted Parquet/GeoParquet artifacts, JSON manifests, and DuckDB + Python local runtime for Phase 0.
 
 Expected format:
 

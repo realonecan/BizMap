@@ -77,7 +77,7 @@ Decision:
 
 ### Phase 0C: Yandex Business And Review Source
 
-Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, fresh capped export schema check, and raw-handoff/provenance contract complete; wrapper implementation, shared format/runtime decision, and capped-coverage decision still pending.
+Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, fresh capped export schema check, raw-handoff/provenance contract, and shared local processing format/runtime decision complete; wrapper implementation and capped-coverage decision still pending.
 
 Purpose:
 
@@ -103,8 +103,7 @@ Expected outputs:
 
 Remaining outputs before code/scoring:
 
-- Shared processing/runtime decision for source parser outputs, so the Yandex wrapper does not create a one-off artifact shape.
-- Implementation of the Yandex sanitizer/raw-handoff wrapper for the fresh capped export.
+- Implementation of the Yandex sanitizer/raw-handoff wrapper for the fresh capped export, targeting Parquet/GeoParquet artifacts plus JSON manifests per ADR-0004.
 - Explicit decision on whether capped 42-query coverage is acceptable for prototype feature work, or whether a fuller export is required before scoring.
 - Confirm review coverage/freshness fields are usable after date normalization and cap-aware metadata are designed.
 - Confirm attendance/activity payload shape and coverage if this signal will be used.

@@ -1,6 +1,6 @@
 # Data Pipeline Map
 
-Last updated: 2026-06-23
+Last updated: 2026-06-24
 
 ## Purpose
 
@@ -45,3 +45,16 @@ source data
 - Confidence must account for coverage, freshness, geometry quality, and source agreement.
 - Missing non-critical data lowers confidence instead of creating false opportunity.
 
+## Phase 0 Local Processing Standard
+
+Accepted in `decisions/ADR-0004-shared-local-processing-format-and-runtime.md`:
+
+- Canonical non-spatial artifacts: Parquet.
+- Canonical geometry-bearing artifacts: GeoParquet.
+- Artifact metadata/provenance: JSON manifests.
+- Local analytical runtime: Python scripts plus DuckDB SQL.
+- DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
+- CSV, GeoJSON, and GeoPackage are inspection/exchange outputs only unless a later ADR changes this.
+- PostGIS is deferred until production or multi-user serving needs justify it.
+
+All source wrappers should target this pattern before the normalized analytical layer consumes their outputs.
