@@ -106,6 +106,7 @@ Current data collaboration docs:
 - `data/yandex-wrapped-handoff-data-qa-report.md`
 - `data/yandex-business-polygon-filter-qa.md`
 - `data/yunusobod-h3-candidate-layer-qa.md`
+- `data/h3-edge-assignment-policy.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -277,12 +278,14 @@ Yunusobod H3 candidate layer implemented on 2026-06-24:
 - Tool: `tools/processing/yunusobod_h3_candidates.py`
 - Tests: `tests/test_yunusobod_h3_candidates.py`
 - QA report: `data/yunusobod-h3-candidate-layer-qa.md`
+- Edge policy: `data/h3-edge-assignment-policy.md`
 - Local dependency added with user approval: Python package `h3==4.5.0`.
+- The accepted edge policy is `boundary_overlap_positive_area`: include every H3 resolution 9 cell whose polygon intersects the accepted boundary with positive projected area. Do not use nearest assignment and do not let capped business observations decide candidate existence.
 - The tool uses real H3 resolution 9 cells, writes GeoParquet plus `manifest.json` and `validation.json`, verifies GeoParquet `geo` metadata, and labels business density as capped prototype density.
-- Real smoke run results: 324 H3 candidate rows, 604 input wrapped business rows, 228 inside-boundary business rows, 219 assigned inside rows, 9 unassigned inside-boundary edge rows, 376 outside-boundary rows, and 0 invalid coordinate rows.
-- Validation status: `ok=true`, 0 blockers, 1 warning for unassigned edge rows, 0 manifest absolute path hits.
+- Current real smoke run results after edge-policy implementation: 389 H3 candidate rows, 324 prior center-inside reference rows, 604 input wrapped business rows, 228 inside-boundary business rows, 228 assigned inside rows, 0 unassigned inside rows, 0 assignment ties, 119 boundary-edge candidates, 376 outside-boundary rows, and 0 invalid coordinate rows.
+- Validation status: `ok=true`, 0 blockers, 2 warnings for increased candidate count and low clipped-area edge candidates, 0 manifest/validation absolute path hits.
 - Accepted use: Phase 0 candidate-layer plumbing and limited capped business-density prototype.
-- Blocked use: scorecard scoring or top-zone ranking until the 9 unassigned edge rows are accepted as a prototype limitation or a geospatial edge-assignment/overlap-cell policy is approved.
+- Blocked use: final scoring, top-zone ranking, or saturation claims until low clipped-area edge candidates are explicitly handled in confidence/eligibility rules and other scoring-critical source gaps are accepted or disabled.
 
 Process note:
 
@@ -326,7 +329,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Resolve the H3 edge-assignment policy for 9 inside-boundary business points that are not assigned under the center-inside candidate rule.
+2. Define the normalized feature-layer dry run, preserving capped source caveats and explicit low clipped-area edge-candidate handling.
 3. Run OSM/POI/access source-owner passes.
 4. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
 5. Design the normalized feature layer for H3 micro-zones.

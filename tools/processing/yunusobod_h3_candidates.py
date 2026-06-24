@@ -23,12 +23,15 @@ DISTRICT_CODE = "1726266"
 DEFAULT_H3_RESOLUTION = 9
 PROJECTED_CRS = "EPSG:32642"
 SOURCE_CRS_ASSUMPTION = "WGS84 lon/lat (EPSG:4326 assumed for GeoJSON without declared CRS)"
-SCHEMA_VERSION = "yunusobod_h3_candidate_layer.v0.1"
+SCHEMA_VERSION = "yunusobod_h3_candidate_layer.v0.2"
 BOUNDARY_SOURCE_SIGNATURE = "geo/toshkent shahri/yunusobod-tumani.geojson"
 BUSINESS_SOURCE_SIGNATURE = "<outside-repo-temp-output>/raw_businesses.parquet"
 BOUNDARY_EDGE_RATIO_THRESHOLD = 0.995
 BOUNDARY_DISAGREEMENT_RATIO_THRESHOLD = 0.001
 CAPPED_DENSITY_SEMANTICS = "capped_search_output_density_prototype_not_exhaustive_competitor_density"
+CANDIDATE_INCLUSION_RULE = "boundary_overlap_positive_area"
+EDGE_ASSIGNMENT_POLICY_VERSION = "h3_edge_assignment_policy.v0.1"
+PRIOR_CENTER_INSIDE_SMOKE_CANDIDATE_COUNT = 324
 
 ABSOLUTE_PATH_RE = re.compile(
     r"(^[A-Za-z]:[\\/])|(^\\\\)|(^/(?:Users|home|mnt|var|tmp|opt)/)",
@@ -188,6 +191,28 @@ def h3_cell_anchor(h3_index: str) -> tuple[float, float]:
     return float(lon), float(lat)
 
 
+def _latlng_loop_from_ring(ring: Any) -> list[tuple[float, float]]:
+    coords = list(ring.coords)
+    if len(coords) > 1 and coords[0] == coords[-1]:
+        coords = coords[:-1]
+    return [(float(lat), float(lon)) for lon, lat, *_ in coords]
+
+
+def h3shape_from_polygonal_geometry(geometry: Any) -> Any:
+    import h3
+
+    polys = []
+    for polygon in polygonal_parts(geometry):
+        outer = _latlng_loop_from_ring(polygon.exterior)
+        holes = [_latlng_loop_from_ring(interior) for interior in polygon.interiors]
+        polys.append(h3.LatLngPoly(outer, *holes))
+    if not polys:
+        raise CandidateLayerError("Cannot convert empty polygonal geometry to H3 shape.")
+    if len(polys) == 1:
+        return polys[0]
+    return h3.LatLngMultiPoly(*polys)
+
+
 def generate_center_inside_cells(boundary: Any, resolution: int) -> list[str]:
     import h3
 
@@ -198,6 +223,57 @@ def generate_center_inside_cells(boundary: Any, resolution: int) -> list[str]:
         if boundary.covers(Point(lon, lat)):
             center_inside.append(cell)
     return sorted(center_inside)
+
+
+def boundary_vertex_seed_cells(boundary: Any, resolution: int) -> set[str]:
+    import h3
+
+    seeds: set[str] = set()
+    for polygon in polygonal_parts(boundary):
+        for lon, lat, *_ in polygon.exterior.coords:
+            seeds.add(h3.latlng_to_cell(float(lat), float(lon), resolution))
+        for interior in polygon.interiors:
+            for lon, lat, *_ in interior.coords:
+                seeds.add(h3.latlng_to_cell(float(lat), float(lon), resolution))
+    point = boundary.representative_point()
+    seeds.add(h3.latlng_to_cell(float(point.y), float(point.x), resolution))
+    return seeds
+
+
+def generate_boundary_overlap_cells(boundary: Any, resolution: int) -> tuple[list[str], dict[str, Any]]:
+    import h3
+
+    center_cells = set(generate_center_inside_cells(boundary, resolution))
+    method = "h3shape_to_cells_experimental_overlap"
+    fallback_used = False
+    fallback_reason = None
+
+    try:
+        h3_shape = h3shape_from_polygonal_geometry(boundary)
+        overlap_cells = set(h3.h3shape_to_cells_experimental(h3_shape, resolution, contain="overlap"))
+        if not overlap_cells:
+            raise CandidateLayerError("Native H3 overlap generation returned no cells.")
+        if len(overlap_cells) < len(center_cells):
+            raise CandidateLayerError("Native H3 overlap generation returned fewer cells than center-inside generation.")
+    except Exception as exc:
+        fallback_used = True
+        fallback_reason = str(exc)
+        method = "bounded_grid_disk_expansion_from_center_and_boundary_seed_cells"
+        seed_cells = center_cells | boundary_vertex_seed_cells(boundary, resolution)
+        overlap_cells = set(seed_cells)
+        for cell in sorted(seed_cells):
+            overlap_cells.update(h3.grid_disk(cell, 1))
+
+    return sorted(overlap_cells), {
+        "candidate_inclusion_rule": CANDIDATE_INCLUSION_RULE,
+        "h3_cell_generation_method": method,
+        "native_overlap_mode": "overlap",
+        "candidate_generation_fallback_used": fallback_used,
+        "candidate_generation_fallback_reason": fallback_reason,
+        "candidate_cells_before_positive_area_filter": len(overlap_cells),
+        "center_inside_candidate_rows_reference": len(center_cells),
+        "prior_center_inside_smoke_candidate_rows": PRIOR_CENTER_INSIDE_SMOKE_CANDIDATE_COUNT,
+    }
 
 
 def as_number(value: Any) -> float | None:
@@ -267,23 +343,30 @@ def build_candidate_rows(
     resolution: int,
     district_code: str,
     cerr_boundary: Any | None,
-) -> tuple[list[dict[str, Any]], list[Any]]:
+) -> tuple[list[dict[str, Any]], list[Any], dict[str, Any], dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     geometries: list[Any] = []
     cerr_symdiff = boundary.symmetric_difference(cerr_boundary) if cerr_boundary is not None else None
+    candidate_cells, generation_qa = generate_boundary_overlap_cells(boundary, resolution)
+    skipped_empty_clipped_cells = 0
+    skipped_non_positive_area_cells = 0
 
-    for h3_index in generate_center_inside_cells(boundary, resolution):
+    for h3_index in candidate_cells:
         full_cell = h3_cell_polygon(h3_index)
+        full_cell_intersects_boundary = full_cell.intersects(boundary)
         clipped_cell = full_cell.intersection(boundary)
         if clipped_cell.is_empty:
+            skipped_empty_clipped_cells += 1
             continue
 
         full_area = projected_area_m2(full_cell)
         clipped_area = projected_area_m2(clipped_cell)
+        if clipped_area <= 0:
+            skipped_non_positive_area_cells += 1
+            continue
         clipped_ratio = clipped_area / full_area if full_area else 0.0
         lon, lat = h3_cell_anchor(h3_index)
-        capped_count = sum(1 for point in business_points if clipped_cell.covers(point))
-        density = capped_count / (clipped_area / 1_000_000.0) if clipped_area > 0 else None
+        anchor_inside_boundary = boundary.covers(Point(lon, lat))
 
         disagreement_ratio = None
         disagreement_flag = None
@@ -300,23 +383,70 @@ def build_candidate_rows(
                 "district_code": district_code,
                 "anchor_lon": lon,
                 "anchor_lat": lat,
+                "anchor_inside_boundary_flag": anchor_inside_boundary,
+                "candidate_inclusion_rule": CANDIDATE_INCLUSION_RULE,
+                "full_cell_intersects_boundary_flag": full_cell_intersects_boundary,
+                "edge_assignment_policy_version": EDGE_ASSIGNMENT_POLICY_VERSION,
                 "cell_geometry_wkt": full_cell.wkt,
                 "cell_geometry_clipped_wkt": clipped_cell.wkt,
                 "area_m2_projected": clipped_area,
                 "full_cell_area_m2_projected": full_area,
                 "clipped_area_ratio": clipped_ratio,
-                "boundary_edge_flag": clipped_ratio < BOUNDARY_EDGE_RATIO_THRESHOLD,
+                "boundary_edge_flag": (not anchor_inside_boundary) or clipped_ratio < BOUNDARY_EDGE_RATIO_THRESHOLD,
                 "boundary_disagreement_flag": disagreement_flag,
                 "boundary_disagreement_area_ratio": disagreement_ratio,
-                "capped_business_count": capped_count,
-                "prototype_capped_business_density_per_km2": density,
+                "capped_business_count": 0,
+                "prototype_capped_business_density_per_km2": 0.0,
                 "business_density_signal_semantics": CAPPED_DENSITY_SEMANTICS,
                 "source_coverage_caveat": "Yandex-like source is capped and not exhaustive district coverage.",
             }
         )
         geometries.append(clipped_cell)
 
-    return rows, geometries
+    assignment_qa = assign_business_points_to_candidates(rows, geometries, business_points)
+    generation_qa.update(
+        {
+            "candidate_cells_after_positive_area_filter": len(rows),
+            "skipped_empty_clipped_cells": skipped_empty_clipped_cells,
+            "skipped_non_positive_clipped_area_cells": skipped_non_positive_area_cells,
+        }
+    )
+    return rows, geometries, generation_qa, assignment_qa
+
+
+def assign_business_points_to_candidates(
+    rows: list[dict[str, Any]],
+    geometries: list[Any],
+    business_points: list[Point],
+) -> dict[str, Any]:
+    counts = [0 for _ in rows]
+    tie_count = 0
+    unassigned_count = 0
+
+    for point in business_points:
+        covered_indexes = [index for index, geometry in enumerate(geometries) if geometry.covers(point)]
+        if not covered_indexes:
+            unassigned_count += 1
+            continue
+        if len(covered_indexes) > 1:
+            tie_count += 1
+        chosen_index = min(covered_indexes, key=lambda index: rows[index]["h3_index"])
+        counts[chosen_index] += 1
+
+    for index, count in enumerate(counts):
+        rows[index]["capped_business_count"] = count
+        area_m2 = rows[index]["area_m2_projected"]
+        rows[index]["prototype_capped_business_density_per_km2"] = (
+            count / (area_m2 / 1_000_000.0) if area_m2 > 0 else None
+        )
+
+    assigned_count = int(sum(counts))
+    return {
+        "assigned_inside_business_count": assigned_count,
+        "unassigned_inside_business_count": unassigned_count,
+        "candidate_assignment_tie_count": tie_count,
+        "candidate_rows_with_business_count": sum(1 for count in counts if count > 0),
+    }
 
 
 def boundary_comparison(boundary: Any, cerr_boundary: Any | None) -> dict[str, Any] | None:
@@ -426,7 +556,9 @@ def build_manifest(
     boundary_qa: dict[str, Any],
     cerr_qa: dict[str, Any] | None,
     business_qa: dict[str, Any],
-    assigned_inside_business_count: int,
+    generation_qa: dict[str, Any],
+    assignment_qa: dict[str, Any],
+    candidate_area_qa: dict[str, Any],
     candidate_count: int,
     boundary_area_m2: float,
     comparison: dict[str, Any] | None,
@@ -456,6 +588,9 @@ def build_manifest(
         "h3_versions": h3_versions(),
         "h3_resolution": args.h3_resolution,
         "district_code": args.district_code,
+        "candidate_generation": generation_qa,
+        "candidate_inclusion_rule": CANDIDATE_INCLUSION_RULE,
+        "edge_assignment_policy_version": EDGE_ASSIGNMENT_POLICY_VERSION,
         "boundary_source_signature": {
             "ref": sanitize_artifact_ref(args.boundary_source_ref or args.boundary_geojson),
             "sha256": boundary_sha256,
@@ -480,11 +615,16 @@ def build_manifest(
         "record_counts": {
             "input_business_rows": business_qa["input_row_count"],
             "inside_business_rows": business_qa["inside_boundary_count"],
-            "assigned_inside_business_rows": assigned_inside_business_count,
-            "unassigned_inside_business_rows": business_qa["inside_boundary_count"] - assigned_inside_business_count,
+            "assigned_inside_business_rows": assignment_qa["assigned_inside_business_count"],
+            "unassigned_inside_business_rows": assignment_qa["unassigned_inside_business_count"],
+            "candidate_assignment_tie_count": assignment_qa["candidate_assignment_tie_count"],
             "outside_business_rows": business_qa["outside_boundary_count"],
             "invalid_business_coordinate_rows": business_qa["invalid_coordinate_count"],
             "candidate_rows": candidate_count,
+            "center_inside_candidate_rows_reference": generation_qa["center_inside_candidate_rows_reference"],
+            "prior_center_inside_smoke_candidate_rows": generation_qa["prior_center_inside_smoke_candidate_rows"],
+            "boundary_edge_candidate_rows": candidate_area_qa["boundary_edge_candidate_rows"],
+            "low_clipped_area_candidate_rows": candidate_area_qa["low_clipped_area_candidate_rows"],
         },
         "boundary_qa": {
             **boundary_qa,
@@ -496,9 +636,11 @@ def build_manifest(
             "field": "prototype_capped_business_density_per_km2",
             "semantics": CAPPED_DENSITY_SEMANTICS,
             "inside_boundary_business_count": business_qa["inside_boundary_count"],
-            "assigned_inside_business_count": assigned_inside_business_count,
-            "unassigned_inside_business_count": business_qa["inside_boundary_count"] - assigned_inside_business_count,
+            "assigned_inside_business_count": assignment_qa["assigned_inside_business_count"],
+            "unassigned_inside_business_count": assignment_qa["unassigned_inside_business_count"],
+            "candidate_assignment_tie_count": assignment_qa["candidate_assignment_tie_count"],
         },
+        "candidate_area_qa": candidate_area_qa,
         "accepted_uses": [
             "Phase 0 H3 candidate-layer plumbing for Yunusobod pilot.",
             "Limited capped business point-density prototype using only inside-boundary points.",
@@ -542,13 +684,46 @@ def build_validation(candidate_count: int, manifest: dict[str, Any]) -> dict[str
     if unassigned_inside:
         issues.append(
             {
-                "severity": "warning",
-                "code": "inside_businesses_unassigned_to_center_inside_candidates",
+                "severity": "blocker",
+                "code": "inside_businesses_unassigned_to_boundary_overlap_candidates",
                 "message": (
-                    "Some inside-boundary business points fall in H3 edge cells whose centers are outside "
-                    "the accepted boundary, so they are not counted by any center-inside candidate cell."
+                    "All inside-boundary business points must be assigned by clipped H3 candidate geometry "
+                    "under the boundary-overlap positive-area policy."
                 ),
                 "examples": [str(unassigned_inside)],
+            }
+        )
+    if manifest["candidate_area_qa"]["non_positive_included_candidate_rows"]:
+        issues.append(
+            {
+                "severity": "blocker",
+                "code": "non_positive_included_candidate_area",
+                "message": "Included H3 candidates must have non-empty positive clipped area in the projected CRS.",
+                "examples": [str(manifest["candidate_area_qa"]["non_positive_included_candidate_rows"])],
+            }
+        )
+    if candidate_count > manifest["record_counts"]["prior_center_inside_smoke_candidate_rows"]:
+        issues.append(
+            {
+                "severity": "warning",
+                "code": "candidate_count_increased_from_center_inside_smoke",
+                "message": "Boundary-overlap positive-area inclusion increased the candidate count versus the prior center-inside smoke run.",
+                "examples": [
+                    str(manifest["record_counts"]["prior_center_inside_smoke_candidate_rows"]),
+                    str(candidate_count),
+                ],
+            }
+        )
+    if manifest["record_counts"]["low_clipped_area_candidate_rows"]:
+        issues.append(
+            {
+                "severity": "warning",
+                "code": "low_clipped_area_candidate_rows",
+                "message": "Some boundary-overlap candidates have low clipped-area ratios and should remain visible as edge cases.",
+                "examples": [
+                    str(manifest["record_counts"]["low_clipped_area_candidate_rows"]),
+                    str(manifest["candidate_area_qa"]["min_clipped_area_ratio"]),
+                ],
             }
         )
     return {
@@ -566,8 +741,33 @@ def build_validation(candidate_count: int, manifest: dict[str, Any]) -> dict[str
             "geo_artifact_type": "geoparquet",
             "not_scoring": True,
             "capped_density_labeled": True,
+            "candidate_inclusion_rule": manifest["candidate_inclusion_rule"],
+            "edge_assignment_policy_version": manifest["edge_assignment_policy_version"],
+            "included_candidate_clipped_area_positive": not manifest["candidate_area_qa"][
+                "non_positive_included_candidate_rows"
+            ],
             "all_inside_businesses_assigned_to_candidates": unassigned_inside == 0,
+            "candidate_assignment_tie_count": manifest["record_counts"]["candidate_assignment_tie_count"],
+            "low_clipped_area_candidate_rows": manifest["record_counts"]["low_clipped_area_candidate_rows"],
+            "min_clipped_area_ratio": manifest["candidate_area_qa"]["min_clipped_area_ratio"],
         },
+    }
+
+
+def candidate_area_qa(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    clipped_areas = [float(row["area_m2_projected"]) for row in rows]
+    clipped_ratios = [float(row["clipped_area_ratio"]) for row in rows]
+    return {
+        "non_positive_included_candidate_rows": sum(1 for area in clipped_areas if area <= 0),
+        "min_clipped_area_m2": min(clipped_areas) if clipped_areas else None,
+        "min_clipped_area_ratio": min(clipped_ratios) if clipped_ratios else None,
+        "low_clipped_area_candidate_rows": sum(
+            1 for ratio in clipped_ratios if ratio < BOUNDARY_EDGE_RATIO_THRESHOLD
+        ),
+        "boundary_edge_candidate_rows": sum(1 for row in rows if row["boundary_edge_flag"]),
+        "anchor_outside_boundary_candidate_rows": sum(
+            1 for row in rows if not row["anchor_inside_boundary_flag"]
+        ),
     }
 
 
@@ -590,8 +790,10 @@ def build_candidate_layer(args: argparse.Namespace) -> dict[str, Any]:
         cerr_sha256 = file_sha256(args.cerr_comparison_geojson)
 
     inside_businesses, business_points, business_qa = load_business_points(args.businesses_parquet, boundary)
-    rows, geometries = build_candidate_rows(boundary, business_points, args.h3_resolution, args.district_code, cerr_boundary)
-    assigned_inside_business_count = int(sum(row["capped_business_count"] for row in rows))
+    rows, geometries, generation_qa, assignment_qa = build_candidate_rows(
+        boundary, business_points, args.h3_resolution, args.district_code, cerr_boundary
+    )
+    area_qa = candidate_area_qa(rows)
     comparison = boundary_comparison(boundary, cerr_boundary)
     manifest = build_manifest(
         args=args,
@@ -600,7 +802,9 @@ def build_candidate_layer(args: argparse.Namespace) -> dict[str, Any]:
         boundary_qa=boundary_qa,
         cerr_qa=cerr_qa,
         business_qa=business_qa,
-        assigned_inside_business_count=assigned_inside_business_count,
+        generation_qa=generation_qa,
+        assignment_qa=assignment_qa,
+        candidate_area_qa=area_qa,
         candidate_count=len(rows),
         boundary_area_m2=boundary_area,
         comparison=comparison,

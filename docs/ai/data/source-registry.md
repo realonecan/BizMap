@@ -14,7 +14,7 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 | OpenStreetMap-like source | `../owners/osm-data-owner.md` | Roads, buildings, pedestrian infrastructure, and useful POIs. | Planned |
 | Official/local geo-social source | `../owners/official-geo-social-owner.md` | Tashkent/Yunusobod boundaries, mahalla boundaries, mahalla social stats, STIR joins. | Inspected for Yunusobod/Tashkent; preprocessing contract tightened after owner critique |
 | Custom/enriched source | Parent plus specialist owners as needed | Chain detection, subtype mapping, POI anchor taxonomy, review pain taxonomy. | Planned |
-| Geospatial normalization | `../owners/geospatial-normalization-owner.md` | Geometry validation, coordinate systems, spatial joins, H3/grid generation, catchments. | H3 candidate layer tool complete for Yunusobod; edge-assignment policy still pending before scoring |
+| Geospatial normalization | `../owners/geospatial-normalization-owner.md` | Geometry validation, coordinate systems, spatial joins, H3/grid generation, catchments. | H3 candidate layer tool and edge-assignment policy complete for Yunusobod; low clipped-area handling remains before scoring |
 | Data QA/provenance | `../owners/data-qa-owner.md` | Coverage, freshness, duplicates, source confidence, provenance, low-confidence flags. | Yandex wrapped handoff Gate A accepted; next QA work should follow source-specific handoffs |
 
 ## Raw Dataset Inventory
@@ -37,7 +37,7 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 
 | Artifact | Owner | Status | Notes |
 | --- | --- | --- | --- |
-| `microzone_candidates` | Geospatial normalization / implementation owner | Tool implemented; scoring use blocked by edge warning | `tools/processing/yunusobod_h3_candidates.py` produced 324 H3 res 9 candidates in real smoke. It assigned 219 of 228 inside-boundary capped Yandex business points; 9 edge points are unassigned under the center-inside H3 rule. |
+| `microzone_candidates` | Geospatial normalization / implementation owner | Tool implemented for Phase 0 candidate plumbing | `tools/processing/yunusobod_h3_candidates.py` now uses `boundary_overlap_positive_area`; real smoke produced 389 H3 res 9 candidates and assigned 228/228 inside-boundary capped Yandex business points. Scoring must explicitly handle 119 boundary-edge/low clipped-area candidates. |
 
 ## Shared Rules
 

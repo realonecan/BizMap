@@ -9,7 +9,12 @@ import pandas as pd
 import pyarrow.parquet as pq
 from shapely.geometry import Point, Polygon, mapping
 
-from tools.processing.yunusobod_h3_candidates import build_candidate_layer, parse_args
+from tools.processing.yunusobod_h3_candidates import (
+    assign_business_points_to_candidates,
+    build_candidate_layer,
+    h3_cell_polygon,
+    parse_args,
+)
 
 
 def write_geojson(path: Path, geometry: Polygon) -> None:
@@ -126,9 +131,14 @@ def test_builds_geoparquet_candidates_with_capped_density(tmp_path: Path) -> Non
     assert set(candidates["business_density_signal_semantics"]) == {
         "capped_search_output_density_prototype_not_exhaustive_competitor_density"
     }
+    assert set(candidates["candidate_inclusion_rule"]) == {"boundary_overlap_positive_area"}
+    assert set(candidates["edge_assignment_policy_version"]) == {"h3_edge_assignment_policy.v0.1"}
+    assert {"anchor_inside_boundary_flag", "full_cell_intersects_boundary_flag"}.issubset(candidates.columns)
     assert {"zone_id", "h3_index", "anchor_lon", "anchor_lat", "cell_geometry_wkt", "cell_geometry_clipped_wkt"}.issubset(
         candidates.columns
     )
+    assert validation["gates"]["all_inside_businesses_assigned_to_candidates"] is True
+    assert validation["gates"]["candidate_inclusion_rule"] == "boundary_overlap_positive_area"
 
 
 def test_manifest_uses_sanitized_refs_not_absolute_paths(tmp_path: Path) -> None:
@@ -171,3 +181,88 @@ def test_rejects_unlabeled_non_capped_business_parquet(tmp_path: Path) -> None:
         assert "is_capped_export" in str(exc)
     else:
         raise AssertionError("Expected missing capped semantics to block candidate layer generation")
+
+
+def test_boundary_overlap_includes_cell_with_center_outside_and_assigns_inside_point(tmp_path: Path) -> None:
+    target_cell = h3.latlng_to_cell(41.33, 69.25, 9)
+    target_polygon = h3_cell_polygon(target_cell)
+    target_center_lat, target_center_lon = h3.cell_to_latlng(target_cell)
+    target_center = Point(target_center_lon, target_center_lat)
+
+    boundary = None
+    point = None
+    for lon, lat, *_ in target_polygon.exterior.coords[:-1]:
+        candidate_boundary = Point(lon, lat).buffer(0.00012, cap_style=3)
+        clipped = target_polygon.intersection(candidate_boundary)
+        if not clipped.is_empty and clipped.area > 0 and not candidate_boundary.covers(target_center):
+            candidate_point = clipped.representative_point()
+            if candidate_boundary.covers(candidate_point) and target_polygon.covers(candidate_point):
+                boundary = candidate_boundary
+                point = candidate_point
+                break
+
+    assert boundary is not None
+    assert point is not None
+
+    boundary_path = tmp_path / "boundary.geojson"
+    businesses_path = tmp_path / "raw_businesses.parquet"
+    output_dir = tmp_path / "out"
+    write_geojson(boundary_path, boundary)
+    pd.DataFrame(
+        [
+            {
+                "business_id": "inside-sliced-edge",
+                "lon": point.x,
+                "lat": point.y,
+                "is_capped_export": True,
+            }
+        ]
+    ).to_parquet(businesses_path, index=False)
+
+    args = parse_args(
+        [
+            "--boundary-geojson",
+            str(boundary_path),
+            "--businesses-parquet",
+            str(businesses_path),
+            "--output-dir",
+            str(output_dir),
+            "--h3-resolution",
+            "9",
+        ]
+    )
+    result = build_candidate_layer(args)
+    assert result["ok"] is True
+
+    manifest = json.loads((output_dir / "manifest.json").read_text(encoding="utf-8"))
+    validation = json.loads((output_dir / "validation.json").read_text(encoding="utf-8"))
+    candidates = gpd.read_parquet(output_dir / "yunusobod_h3_res9_candidates.geoparquet")
+    assigned = candidates.loc[candidates["capped_business_count"] == 1]
+
+    assert manifest["record_counts"]["inside_business_rows"] == 1
+    assert manifest["record_counts"]["assigned_inside_business_rows"] == 1
+    assert manifest["record_counts"]["unassigned_inside_business_rows"] == 0
+    assert validation["gates"]["all_inside_businesses_assigned_to_candidates"] is True
+    assert target_cell in set(candidates["h3_index"])
+    assert assigned.iloc[0]["h3_index"] == target_cell
+    assert bool(assigned.iloc[0]["anchor_inside_boundary_flag"]) is False
+    assert bool(assigned.iloc[0]["boundary_edge_flag"]) is True
+
+
+def test_exact_coverage_tie_assigns_lexicographically_smallest_candidate_once() -> None:
+    rows = [
+        {"h3_index": "b-cell", "area_m2_projected": 1_000_000.0},
+        {"h3_index": "a-cell", "area_m2_projected": 1_000_000.0},
+    ]
+    geometries = [
+        Polygon([(0, 0), (2, 0), (2, 2), (0, 2)]),
+        Polygon([(1, 0), (3, 0), (3, 2), (1, 2)]),
+    ]
+
+    assignment = assign_business_points_to_candidates(rows, geometries, [Point(1.5, 1)])
+
+    assert assignment["assigned_inside_business_count"] == 1
+    assert assignment["unassigned_inside_business_count"] == 0
+    assert assignment["candidate_assignment_tie_count"] == 1
+    assert rows[0]["capped_business_count"] == 0
+    assert rows[1]["capped_business_count"] == 1

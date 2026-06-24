@@ -28,6 +28,8 @@ The wrapper does not run the scraper, browser, or network. It only reads existin
 
 `yunusobod_h3_candidates.py` creates the Phase 0 H3 resolution 9 candidate layer for the Yunusobod pilot boundary and joins only capped inside-boundary Yandex business points as a prototype density signal.
 
+Candidate inclusion uses the accepted geospatial owner policy `boundary_overlap_positive_area`: an H3 cell is included when its full cell polygon intersects the accepted boundary with positive projected area in `EPSG:32642`. The persisted anchor remains the real H3 center even when it is outside the district; clipped candidate geometry is used for inside-boundary business assignment.
+
 Required local Python packages: `h3`, `geopandas`, `shapely`, `pandas`, and `pyarrow`.
 
 Outputs:
@@ -50,4 +52,4 @@ python tools/processing/yunusobod_h3_candidates.py \
 
 The tool writes canonical geometry-bearing output as GeoParquet and refuses to call the output GeoParquet if geospatial metadata is missing. Business density fields are labeled as capped prototype signals, not exhaustive competitor density, scoring, or production ranking.
 
-The current center-inside H3 rule can leave inside-boundary edge points unassigned when their H3 cell center falls outside the accepted boundary. Treat `unassigned_inside_business_rows` in `validation.json` as a scoring blocker until a parent/geospatial edge-assignment policy is accepted.
+Validation blocks empty candidate output, included candidates with non-positive clipped projected area, unlabeled non-capped business rows, manifest path leaks, and any inside-boundary business point left unassigned after clipped-geometry assignment. Exact H3-edge coverage ties are assigned once to the lexicographically smallest `h3_index` and recorded as `candidate_assignment_tie_count`.

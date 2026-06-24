@@ -30,6 +30,7 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/yandex-wrapped-handoff-data-qa-report.md`: Data QA acceptance report for wrapped Yandex Parquet/manifest outputs; Gate A passed for raw handoff and limited capped prototype use.
 - `data/yandex-business-polygon-filter-qa.md`: geospatial owner QA report for filtering wrapped Yandex business points against the accepted Yunusobod pilot boundary.
 - `data/yunusobod-h3-candidate-layer-qa.md`: implementation QA report for the H3 resolution 9 Yunusobod candidate layer and capped prototype business-density join.
+- `data/h3-edge-assignment-policy.md`: geospatial owner decision replacing center-inside H3 candidate inclusion with boundary-overlap positive-area inclusion before scoring.
 - `data/yandex-controlled-run-plan.md`: controlled retry plan for producing a fresh 42-query Yunusobod restaurants export without weakening validation requirements.
 - `data/official-geo-social-inventory.md`: official geo/social owner inventory and QA note for Yunusobod/Tashkent CERR and district-boundary files.
 - `data/official-geo-social-preprocessing-contract.md`: raw-layer contract for `raw_mahallas`, `raw_social_mahalla_stats`, STIR joins, and source-level QA.

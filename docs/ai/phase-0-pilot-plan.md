@@ -150,9 +150,10 @@ Current candidate-layer status:
 
 - Tool: `tools/processing/yunusobod_h3_candidates.py`.
 - QA report: `docs/ai/data/yunusobod-h3-candidate-layer-qa.md`.
-- Real smoke produced 324 H3 resolution 9 candidate rows.
-- Only 219 of the 228 inside-boundary capped Yandex business points are assigned under the center-inside H3 rule; 9 edge points remain unassigned.
-- Do not start scorecard scoring until parent/geospatial ownership resolves whether the 9 unassigned edge points are accepted as a prototype limitation or require an explicit edge assignment/overlap-cell rule.
+- Edge policy: `docs/ai/data/h3-edge-assignment-policy.md`.
+- Current rule is `boundary_overlap_positive_area`, not center-inside only.
+- Current real smoke produced 389 H3 resolution 9 candidate rows and assigned 228/228 inside-boundary capped Yandex business points.
+- 119 candidates are boundary-edge/low clipped-area candidates; the normalized feature layer and later scoring must handle these explicitly instead of overinterpreting tiny clipped slivers.
 
 ### Phase 0F: Quick-Service Scorecard V0
 
