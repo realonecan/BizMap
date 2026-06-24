@@ -98,6 +98,8 @@ Current data collaboration docs:
 - `data/yandex-parser-logic-validation.md`
 - `data/yandex-current-export-validation-report.md`
 - `data/yandex-fresh-export-validation-report.md`
+- `data/yandex-fresh-export-schema-check.md`
+- `data/yandex-raw-handoff-provenance-contract.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -201,6 +203,7 @@ Fresh capped Yandex export handoff validated on 2026-06-24:
 
 - Report: `data/yandex-fresh-export-validation-report.md`
 - Schema check: `data/yandex-fresh-export-schema-check.md`
+- Raw-handoff/provenance contract: `data/yandex-raw-handoff-provenance-contract.md`
 - Sanitized selected artifacts: `local_yandex_scraper/scraper/runs/yandex/yandex_maps_yunusobod_bizmap_yunusobod_food_20260624_capped01*.json`
 - Validator verdict: `ready_with_warnings`.
 - Query gate passed: 42 total, 42 completed, 0 failed, 0 pending.
@@ -210,7 +213,9 @@ Fresh capped Yandex export handoff validated on 2026-06-24:
 - This is a fresh controlled capped export, not proof of exhaustive district coverage.
 - Warnings remain: missing `source_signature`, missing `raw_record_ref`, source-shaped review dates, absolute local paths inside export metadata, no attendance/activity payload.
 - Schema owner found the business/review/export shape stable enough for parser planning after raw-handoff blockers are handled.
-- Raw-handoff blockers: add `source_signature`, add artifact-relative `raw_record_ref`, sanitize local paths, preserve all cap settings including reviewed-business cap, and keep capped-run status explicit.
+- Raw-handoff contract now requires artifact-level `source_family`, `source_signature`, run/query/cap metadata, sanitized input artifact refs, `is_capped_export=true`, `coverage_semantics`, `boundary_mode=export_bbox_only`, and `district_membership_status=not_determined_in_raw_layer`.
+- Record-level handoff must add `source_signature`, artifact-relative `raw_record_ref`, `raw_artifact_ref`, `raw_record_index`, deterministic `raw_record_hash`, cap context, collection scope, and date helper fields while preserving raw source fields.
+- Raw-handoff blockers: implement the wrapper/sanitizer, choose canonical hash method, add reviewed-business cap metadata missing from source JSON, sanitize paths, and rerun validation against wrapped artifacts.
 - Scoring blockers/warnings: bbox is not district membership, review dates are not normalized, review pain coverage is sparse/capped, Yandex attendance/activity is absent, chain hints are weak, and takeaway is not an explicit field.
 
 Process note:
@@ -253,9 +258,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Keep Phase 0C order: after the fresh export schema check, route the Yandex raw-handoff/provenance gaps to Yandex data/Data QA ownership, then decide whether capped coverage is enough for prototype feature work or whether a fuller export is required before scoring.
-3. Run OSM/POI/access source-owner passes.
-4. Decide the shared local processing format/runtime for source parsers.
+2. Decide the shared local processing format/runtime for source parser outputs before implementing the Yandex wrapper as code, so it does not become a one-off artifact shape.
+3. Assign an implementation agent to build the Yandex raw-handoff wrapper/sanitizer against `data/yandex-raw-handoff-provenance-contract.md`.
+4. Run OSM/POI/access source-owner passes.
 5. Design the normalized feature layer for H3 micro-zones.
 6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report.
 

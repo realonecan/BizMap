@@ -77,7 +77,7 @@ Decision:
 
 ### Phase 0C: Yandex Business And Review Source
 
-Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, and fresh capped export schema check complete; raw-handoff wrapper and capped-coverage decision still pending.
+Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, fresh capped export schema check, and raw-handoff/provenance contract complete; wrapper implementation, shared format/runtime decision, and capped-coverage decision still pending.
 
 Purpose:
 
@@ -91,6 +91,7 @@ Expected outputs:
 - Existing-export validation report: `docs/ai/data/yandex-current-export-validation-report.md`.
 - Fresh capped export validation report: `docs/ai/data/yandex-fresh-export-validation-report.md`.
 - Fresh capped export schema check: `docs/ai/data/yandex-fresh-export-schema-check.md`.
+- Raw-handoff/provenance contract: `docs/ai/data/yandex-raw-handoff-provenance-contract.md`.
 - Controlled retry plan: `docs/ai/data/yandex-controlled-run-plan.md`.
 - Source-backed output validation research: `docs/ai/research/2026-06-23-yandex-parser-output-validation.md`.
 - Parser/preprocessing contract draft for `raw_businesses`.
@@ -102,7 +103,8 @@ Expected outputs:
 
 Remaining outputs before code/scoring:
 
-- Yandex data/Data QA sanitizer and raw-handoff wrapper for the fresh capped export.
+- Shared processing/runtime decision for source parser outputs, so the Yandex wrapper does not create a one-off artifact shape.
+- Implementation of the Yandex sanitizer/raw-handoff wrapper for the fresh capped export.
 - Explicit decision on whether capped 42-query coverage is acceptable for prototype feature work, or whether a fuller export is required before scoring.
 - Confirm review coverage/freshness fields are usable after date normalization and cap-aware metadata are designed.
 - Confirm attendance/activity payload shape and coverage if this signal will be used.
