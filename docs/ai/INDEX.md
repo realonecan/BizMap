@@ -27,6 +27,7 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/yandex-fresh-export-validation-report.md`: fresh capped 42-query Yunusobod restaurants/eatery export validation report; current verdict is `ready_with_warnings`.
 - `data/yandex-fresh-export-schema-check.md`: owner schema check for the fresh capped export against Yandex source contract/parser expectations.
 - `data/yandex-raw-handoff-provenance-contract.md`: Yandex/Data QA contract for provenance fields, path sanitization, cap semantics, date helpers, and raw-handoff gates.
+- `data/yandex-wrapped-handoff-data-qa-report.md`: Data QA acceptance report for wrapped Yandex Parquet/manifest outputs; Gate A passed for raw handoff and limited capped prototype use.
 - `data/yandex-controlled-run-plan.md`: controlled retry plan for producing a fresh 42-query Yunusobod restaurants export without weakening validation requirements.
 - `data/official-geo-social-inventory.md`: official geo/social owner inventory and QA note for Yunusobod/Tashkent CERR and district-boundary files.
 - `data/official-geo-social-preprocessing-contract.md`: raw-layer contract for `raw_mahallas`, `raw_social_mahalla_stats`, STIR joins, and source-level QA.

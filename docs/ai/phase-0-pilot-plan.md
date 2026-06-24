@@ -77,7 +77,7 @@ Decision:
 
 ### Phase 0C: Yandex Business And Review Source
 
-Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, fresh capped export schema check, raw-handoff/provenance contract, shared local processing format/runtime decision, and Yandex raw-handoff wrapper implementation complete; capped-coverage decision still pending.
+Status: owner draft, static parser validation, source-backed QA research, validator tool, controlled retry plan, fresh capped 42-query validation, fresh capped export schema check, raw-handoff/provenance contract, shared local processing format/runtime decision, Yandex raw-handoff wrapper implementation, and wrapped handoff Data QA Gate A acceptance complete. Capped coverage is accepted only for raw handoff and limited business point-density prototype after polygon filtering, not final scoring.
 
 Purpose:
 
@@ -92,6 +92,7 @@ Expected outputs:
 - Fresh capped export validation report: `docs/ai/data/yandex-fresh-export-validation-report.md`.
 - Fresh capped export schema check: `docs/ai/data/yandex-fresh-export-schema-check.md`.
 - Raw-handoff/provenance contract: `docs/ai/data/yandex-raw-handoff-provenance-contract.md`.
+- Wrapped handoff Data QA report: `docs/ai/data/yandex-wrapped-handoff-data-qa-report.md`.
 - Controlled retry plan: `docs/ai/data/yandex-controlled-run-plan.md`.
 - Raw-handoff wrapper: `tools/processing/yandex_raw_handoff.py`.
 - Wrapper tests: `tests/test_yandex_raw_handoff.py`.
@@ -103,14 +104,13 @@ Expected outputs:
 - Chain-detection candidates.
 - Review coverage and freshness requirements.
 
-Remaining outputs before code/scoring:
+Remaining outputs before feature/scoring use:
 
-- Data QA acceptance pass on wrapped Yandex Parquet/manifest outputs.
-- Explicit decision on whether capped 42-query coverage is acceptable for prototype feature work, or whether a fuller export is required before scoring.
-- Confirm review coverage/freshness fields are usable after date normalization and cap-aware metadata are designed.
-- Confirm attendance/activity payload shape and coverage if this signal will be used.
-- Sanitize absolute local paths in scraper/export metadata before any raw handoff.
-- Do not implement Yandex parser until shared processing/runtime decision is made.
+- Geospatial normalization owner must polygon-filter wrapped Yandex business points against the accepted Yunusobod pilot boundary before H3/business-density prototype use.
+- Fuller Yandex coverage or an explicit parent/Data QA waiver is still required before final scoring or competitor saturation claims.
+- Review pain/freshness scoring remains disabled for this handoff; the 60 reviews are only parser/join evidence.
+- Attendance/activity remains disabled for this handoff because it was not collected.
+- Chain-pressure and takeaway features remain disabled until separate validated taxonomy/source-owner work exists.
 
 ### Phase 0D: OSM/POI/Access Source
 

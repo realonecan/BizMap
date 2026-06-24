@@ -103,6 +103,7 @@ Current data collaboration docs:
 - `data/yandex-fresh-export-validation-report.md`
 - `data/yandex-fresh-export-schema-check.md`
 - `data/yandex-raw-handoff-provenance-contract.md`
+- `data/yandex-wrapped-handoff-data-qa-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -245,6 +246,19 @@ Yandex raw-handoff wrapper implemented on 2026-06-24:
 - Real capped export smoke run succeeded outside the repo with 604 business rows, 60 review rows, no wrapper issues, no path leaks in inspected manifest/Parquet rows, and cap metadata `10/3/20`.
 - Current wrapper target is non-spatial Yandex business/review raw handoff; GeoParquet validation remains for geometry-bearing source wrappers later.
 
+Yandex wrapped handoff Data QA accepted on 2026-06-24:
+
+- Report: `data/yandex-wrapped-handoff-data-qa-report.md`
+- Gate A verdict: `pass`.
+- Accepted uses: raw-handoff archival/inspection, parser/schema QA, provenance/path-hygiene validation, and limited business point-density prototype work after downstream polygon filtering.
+- Blocked uses: final scoring, review pain/freshness scoring, Yandex attendance/activity features, and production/user-facing claims.
+- Checked wrapped outputs had 604 business rows, 60 review rows, 60/60 joined reviews, 0 wrapper blockers, 0 wrapper warnings, and 0 absolute local path hits in inspected manifest/validation/Parquet rows.
+- Capped coverage must remain visible: the output is capped search-output density, not exhaustive competitor density.
+- Reviews are parser/join test evidence only; they must not drive customer-pain, sentiment, freshness, or zone confidence conclusions.
+- Attendance/activity remains disabled because it was not collected.
+- Next data step is geospatial normalization owner work: polygon-filter wrapped Yandex business points against the accepted Yunusobod pilot boundary before H3/business-density prototype use.
+- Parent follow-up fixed the test harness import path with `tests/conftest.py`; both `pytest -q` and `python -m pytest -q` pass.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -287,11 +301,11 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Run a Data QA acceptance pass on the wrapped Yandex Parquet/manifest outputs and decide whether capped Yandex coverage is enough for prototype feature work.
+2. Assign geospatial normalization to polygon-filter the accepted wrapped Yandex business points against the Yunusobod pilot boundary before H3/business-density prototype use.
 3. Run OSM/POI/access source-owner passes.
 4. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
 5. Design the normalized feature layer for H3 micro-zones.
-6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report.
+6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
 
 ## Active Risks
 
