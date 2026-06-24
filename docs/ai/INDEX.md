@@ -39,6 +39,7 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/yandex-controlled-run-plan.md`: controlled retry plan for producing a fresh 42-query Yunusobod restaurants export without weakening validation requirements.
 - `data/official-geo-social-inventory.md`: official geo/social owner inventory and QA note for Yunusobod/Tashkent CERR and district-boundary files.
 - `data/official-geo-social-preprocessing-contract.md`: raw-layer contract for `raw_mahallas`, `raw_social_mahalla_stats`, STIR joins, and source-level QA.
+- `data/official-geo-social-wrapped-handoff-data-qa-report.md`: Data QA report accepting the official geo/social raw handoff artifacts with restrictions.
 - `data/geospatial-normalization-plan.md`: geospatial normalization strategy for Yunusobod pilot boundaries, H3 candidates, 500m catchments, and top-5 deduplication.
 
 Processing/validation tooling:
@@ -48,6 +49,7 @@ Processing/validation tooling:
 - `tools/processing/yunusobod_h3_candidates.py`: generates the Yunusobod H3 resolution 9 candidate GeoParquet layer and capped prototype density manifest.
 - `tools/processing/osm_raw_handoff.py`: wrapper/sanitizer that converts discovered local OSM road/building GeoJSON outputs into GeoParquet raw artifacts plus JSON manifest, with simplified-tag limitations explicit.
 - `tools/processing/osm_missing_layers_handoff.py`: wrapper/sanitizer that converts six extracted full-tag OSM GeoJSON layers into ADR-0004 GeoParquet raw artifacts plus JSON manifest.
+- `tools/processing/official_geo_social_handoff.py`: wrapper/sanitizer that converts Yunusobod CERR geo/social files into ADR-0004 raw artifacts plus quarantine/context sidecars.
 
 Use `owners/` for lightweight role contracts:
 

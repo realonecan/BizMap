@@ -116,6 +116,7 @@ Current data collaboration docs:
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
+- `data/official-geo-social-wrapped-handoff-data-qa-report.md`
 - `data/geospatial-normalization-plan.md`
 - `owners/INDEX.md`
 
@@ -160,6 +161,18 @@ Key contract decisions:
 Process note:
 
 - Parent initially drafted the official geo/social preprocessing contract directly and updated shared memory before owner critique. Owner-agent critique found the draft acceptable only as a planning draft, not a parser-ready contract. The contract has since been tightened to address the critique.
+
+Official geo/social wrapper and Data QA completed on 2026-06-25:
+
+- Tool: `tools/processing/official_geo_social_handoff.py`
+- Tests: `tests/test_official_geo_social_handoff.py`
+- Data QA report: `data/official-geo-social-wrapped-handoff-data-qa-report.md`
+- Wrapped canonical outputs: `raw_mahallas.geoparquet`, `raw_social_mahalla_stats.parquet`, `district_context.json`, `ai_insights_quarantine.json`, `manifest.json`, and `validation.json`.
+- Parent smoke run against the local Yunusobod CERR files succeeded with 64 `raw_mahallas`, 64 `raw_social_mahalla_stats`, and 64 AI-insight quarantine records; wrapper validation had 0 blockers and 2 expected warnings.
+- Data QA verdicts: canonical raw handoff `pass_with_restrictions`, limited normalized feature-layer dry-run `allowed_as_context_and_social_enrichment_with_caveats`, final scoring `blocked_until_normalized_feature_layer_and_source_use_decision`, user-facing claims `blocked`.
+- Data QA independently confirmed GeoParquet metadata, EPSG:4326 CRS, 0 invalid/empty/non-polygonal mahalla geometries, 0 mahalla geometry repairs, unique/non-null STIRs in both raw datasets, 64/64 STIR join coverage in both directions, unique raw hashes, and path hygiene across manifest, validation, sidecars, and string columns.
+- `ai_insights` generated text is preserved only in `ai_insights_quarantine.json`; `raw_social_mahalla_stats.parquet` keeps metadata/ref/flags and excludes generated text from scoring/evidence/report inputs.
+- Remaining restrictions: production source-use is unresolved, selected district boundary source remains a pilot caveat, mahalla-level social stats are contextual proxies for 500m catchments, and null-heavy fields must remain null/unknown rather than zero.
 
 Yandex source owner pass produced `data/yandex-source-inventory-and-preprocessing-contract.md` on 2026-06-23.
 
@@ -412,11 +425,10 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Start official geo/social wrapper implementation against ADR-0004 if the source-owner contract is still accepted.
-3. Define the normalized feature-layer dry run with OSM layers enabled only as proxy inputs under the new Data QA restrictions.
-4. Before feature metrics are used, define geometry/filtering/null rules for OSM road polygons, non-polygon building rows, parking `nan` helpers, and intersection proxy semantics.
-5. Preserve capped Yandex caveats, OSM proxy/source-use caveats, geometry-exception caveats, OSM POI/Yandex duplicate caveats, and explicit low clipped-area edge-candidate handling in the dry run.
-6. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
+2. Define the normalized feature-layer dry run using accepted raw handoff inputs: H3 candidates, inside-boundary capped Yandex businesses, OSM proxy layers, and official geo/social context.
+3. Before feature metrics are used, define geometry/filtering/null rules for OSM road polygons, non-polygon building rows, parking `nan` helpers, intersection proxy semantics, mahalla area-weighting, and source coverage/confidence.
+4. Preserve capped Yandex caveats, OSM proxy/source-use caveats, official geo/social source-use and null caveats, OSM POI/Yandex duplicate caveats, and explicit low clipped-area edge-candidate handling in the dry run.
+5. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
 
 ## Active Risks
 

@@ -53,7 +53,7 @@ Outputs:
 
 ### Phase 0B: Geo/Social Foundation
 
-Status: contract tightened after owner critique; parser implementation not started.
+Status: inventory, geospatial plan, preprocessing contract, ADR-0004 wrapper, and Data QA are complete. Canonical official geo/social raw handoff is accepted with restrictions for downstream normalized feature-layer work.
 
 Purpose:
 
@@ -64,15 +64,35 @@ Current outputs:
 - `docs/ai/data/official-geo-social-inventory.md`
 - `docs/ai/data/geospatial-normalization-plan.md`
 - `docs/ai/data/official-geo-social-preprocessing-contract.md`
+- `tools/processing/official_geo_social_handoff.py`
+- `tests/test_official_geo_social_handoff.py`
+- `docs/ai/data/official-geo-social-wrapped-handoff-data-qa-report.md`
 
-Remaining outputs before code/scoring:
+Current canonical outputs:
 
-- Shared processing/runtime decision for source parsers.
-- Implementation of official geo/social preprocessing after source contracts are aligned.
+- `raw_mahallas.geoparquet`
+- `raw_social_mahalla_stats.parquet`
+- `district_context.json`
+- `ai_insights_quarantine.json`
+- `manifest.json`
+- `validation.json`
+
+Data QA result:
+
+- 64 `raw_mahallas`, 64 `raw_social_mahalla_stats`, and 64 AI quarantine records.
+- STIR join coverage: 64/64 both directions.
+- 0 invalid/empty/non-polygonal mahalla geometries and 0 mahalla geometry repairs.
+- Final scoring and user-facing claims remain blocked until normalized feature layer and source-use decisions.
+
+Remaining outputs before scoring:
+
+- Normalized feature-layer rules for mahalla context and area-weighted social-stat enrichment.
+- Source-use decision for production.
+- Boundary-source caveat handling in confidence and edge-candidate flags.
 
 Decision:
 
-- Do not implement the official geo/social parser yet. Move to Yandex source-owner contract next, then decide shared processing format/runtime across source families. This avoids one-off parser code that bakes Yunusobod/CERR assumptions directly into scoring.
+- Use the accepted wrapper outputs as canonical raw official geo/social inputs for Phase 0 normalized feature-layer dry runs, not as direct score evidence.
 - Parent-agent drafted the first preprocessing contract too early. Owner-agent critique required stricter Phase 0 gates and more precise source-fidelity rules; the contract has been tightened before moving on.
 
 ### Phase 0C: Yandex Business And Review Source
@@ -170,7 +190,7 @@ First dry-run rule:
 
 ### Phase 0E: Normalized Feature Layer
 
-Status: H3 resolution 9 candidate-layer tool and QA smoke complete; normalized multi-source feature table pending. First dry run may include OSM/access signals only as Data-QA-restricted proxies from the wrapped missing-layer GeoParquet artifacts.
+Status: H3 resolution 9 candidate-layer tool and QA smoke complete; normalized multi-source feature table pending. First dry run may include OSM/access signals as Data-QA-restricted proxies and official geo/social context from accepted raw handoff artifacts.
 
 Purpose:
 
