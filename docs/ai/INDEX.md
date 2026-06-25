@@ -84,6 +84,7 @@ Use `reporting/` for structured report contracts, prompt guardrails, and report-
 - `reporting/yunusobod-structured-review-data-qa-report.md`: Data QA/report-stage QA acceptance report for the implemented internal structured-review artifact and procedural validator; verdict `pass_with_restrictions`, with report generation and user-facing output still blocked.
 - `reporting/yunusobod-report-stage-renderer-prompt-plan.md`: report-owner draft plan for the next renderer/prompt/report-stage layer; it keeps LLM calls, report prose, public rendering, recommendation labels, exact public scores, and user-facing claims blocked pending critique, implementation, and report-stage QA.
 - `reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md`: critique/review owner note for the report-stage plan; verdict `pass_with_required_fixes_before_implementation`, requiring a preflight-only implementation scope, explicit blocked-claim/denylist propagation, expanded negative fixtures, and fail-closed behavior while report/prose/public flags remain false.
+- `reporting/yunusobod-report-stage-preflight-data-qa-report.md`: Data QA/report-stage QA acceptance report for the implemented deterministic fail-closed report-stage preflight artifact; verdict `pass_with_restrictions`, with prompt envelope, LLM calls, report prose, public rendering, recommendation labels, exact public scores, production/source-use-safe claims, user-facing claims, and confidence upgrades still blocked.
 
 ## Research
 

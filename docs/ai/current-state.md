@@ -136,6 +136,7 @@ Current reporting docs:
 - `reporting/yunusobod-structured-review-data-qa-report.md`
 - `reporting/yunusobod-report-stage-renderer-prompt-plan.md`
 - `reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md`
+- `reporting/yunusobod-report-stage-preflight-data-qa-report.md`
 
 Official geo/social owner pass completed by a bounded owner agent on 2026-06-23. The agent created `data/official-geo-social-inventory.md` and did not edit shared parent files.
 
@@ -534,9 +535,13 @@ Yunusobod structured report contract drafted on 2026-06-25:
 - The implementation consumes the accepted internal structured-review JSON plus required validation JSON, optional manifest JSON, and optional evidence-packet audit inputs. It emits `yunusobod_report_stage_preflight.json`, `manifest.json`, and `validation.json`.
 - A valid current preflight artifact remains fail-closed with `status=blocked_until_report_stage_qa`; it creates no prompt envelope, LLM output, renderer output, report prose, public output, display labels, recommendation labels, exact public scores, or user-facing claims.
 - Parent test run after owner handoff: `python -m pytest -q tests/test_yunusobod_report_stage_preflight.py` passed 42 tests; `python -m pytest -q` passed 112 tests. Scoped path/mojibake checks over the new tool and test files had no hits.
-- Data-QA/smoke review against the accepted real structured-review artifact is still pending before this layer is accepted as a Phase 0 report-stage QA artifact.
-- Next allowed step: assign Data QA/report-stage QA owner to run and review the preflight against the accepted real structured-review artifact.
-- Still blocked: LLM calls, report prose, public rendering/top-5, exact public scores, recommendation levels, production/source-use-safe claims, user-facing claims, and any confidence upgrade beyond packet ceilings.
+- Data QA/report-stage QA report: `reporting/yunusobod-report-stage-preflight-data-qa-report.md`.
+- Data QA verdict: `pass_with_restrictions`.
+- Data QA smoke run against the accepted real structured-review artifact plus accepted evidence-packet audit inputs produced `artifact_kind=report_stage_preflight_internal`, `status=blocked_until_report_stage_qa`, `validation.ok=true`, 0 blockers, and 2 expected warnings: `report_stage_preflight_internal_only` and `later_stage_generation_not_created`.
+- Data QA independently confirmed 5 locked zone refs preserve structured-review and evidence-packet order, false report/public/prose/LLM/recommendation/exact-public/user-facing flags remain false, blocked claims and risk/confidence/eligibility/report-stage codes propagate non-empty, the forbidden-transform denylist is explicit and non-empty, display metadata remains unavailable, public rendering stays blocked, and no score, local-path, URL, or mojibake leakage was found in inspected outputs.
+- Allowed use: internal/offline report-stage preflight QA and regression only.
+- Next allowed step: resolve or explicitly preserve blocks for Q-0044 access sub-counts, Q-0045 recommendation labels, and Q-0046 display metadata before any prompt envelope, report prose, public rendering, or user-facing claims.
+- Still blocked: prompt-envelope generation, LLM calls, report prose, public rendering/top-5, exact public scores, recommendation levels, production/source-use-safe claims, user-facing claims, and any confidence upgrade beyond packet ceilings.
 
 Process note:
 
@@ -581,10 +586,10 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign Data QA/report-stage QA owner to run `tools/processing/yunusobod_report_stage_preflight.py` against the accepted real structured-review artifact and review the generated preflight, manifest, and validation outputs.
-3. Keep current accepted inputs fail-closed for report/prose/public rendering unless a later parent/Data-QA transition explicitly changes upstream permission flags.
-4. Resolve or explicitly preserve blocks for Q-0044 access sub-counts, Q-0045 recommendation labels, and Q-0046 display metadata before any report prose or public rendering.
-5. Generate one offline Yunusobod quick-service pilot report only after report-stage preflight, prompt envelope, renderer, and report-stage QA are separately implemented and accepted.
+2. Keep current accepted inputs fail-closed for prompt-envelope generation, report/prose/public rendering, labels, confidence upgrades, and user-facing claims unless a later parent/Data-QA transition explicitly changes upstream permission flags.
+3. Resolve or explicitly preserve blocks for Q-0044 access sub-counts, Q-0045 recommendation labels, and Q-0046 display metadata before any report prose or public rendering.
+4. Assign the next report-owner task only after that decision boundary is clear; any prompt-envelope or renderer work must remain separately scoped, implemented, and QA-accepted before use.
+5. Generate one offline Yunusobod quick-service pilot report only after prompt envelope, renderer, LLM/prose output, and report-stage QA are separately implemented and accepted.
 
 ## Active Risks
 

@@ -212,10 +212,11 @@ Current Yunusobod contract:
 - `reporting/yunusobod-structured-review-data-qa-report.md` accepts the implemented structured-review layer with restrictions for internal/offline QA and regression use.
 - `reporting/yunusobod-report-stage-renderer-prompt-plan.md` is the report-owner draft for the next deterministic preflight, prompt boundary, renderer boundary, and blocked-claim policy.
 - `reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md` gives `pass_with_required_fixes_before_implementation`; first implementation must be preflight-only, preserve blocked-claim/code paths, use an explicit forbidden-transform denylist, add negative fixtures, and fail closed while upstream report/public flags remain false.
-- `tools/processing/yunusobod_report_stage_preflight.py` implements the deterministic fail-closed report-stage preflight layer; it still needs real-artifact Data QA/report-stage QA before acceptance.
+- `tools/processing/yunusobod_report_stage_preflight.py` implements the deterministic fail-closed report-stage preflight layer.
+- `reporting/yunusobod-report-stage-preflight-data-qa-report.md` accepts the implemented preflight layer with restrictions after real-artifact Data QA/report-stage QA.
 - The contract is not a generated report and does not permit report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, or user-facing claims.
 - Evidence packets are the only allowed input boundary for the report stage; the LLM must not re-rank zones or add facts outside packet evidence.
-- The allowed next step is Data QA/report-stage QA of the preflight output against the accepted structured-review artifact; the current artifacts remain internal-only.
+- The allowed next step is resolving or explicitly preserving the remaining blocks for access sub-counts, recommendation labels, and display metadata before any report prose or public rendering; the current artifacts remain internal-only.
 
 ## Invariants
 

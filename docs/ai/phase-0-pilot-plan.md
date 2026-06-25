@@ -315,7 +315,7 @@ Remaining before report work:
 
 ### Phase 0G: Offline Pilot Report
 
-Status: RF-fixed report contract passed final review, the internal structured-review schema/equivalent plus procedural guardrail validator is implemented, and Data QA/report-stage QA accepted it with restrictions. The deterministic report-stage preflight tool is implemented and unit-tested, but real-artifact Data QA/report-stage QA is still pending. Report generation and user-facing claims remain blocked.
+Status: RF-fixed report contract passed final review, the internal structured-review schema/equivalent plus procedural guardrail validator is implemented, and Data QA/report-stage QA accepted it with restrictions. The deterministic report-stage preflight tool is implemented, unit-tested, and Data-QA accepted with restrictions against the accepted real structured-review artifact plus evidence-packet audit inputs. Report generation and user-facing claims remain blocked.
 
 Purpose:
 
@@ -334,6 +334,7 @@ Current output:
 - `docs/ai/reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md`: critique/review note with required fixes before implementation.
 - `tools/processing/yunusobod_report_stage_preflight.py`: deterministic fail-closed report-stage preflight builder and validator.
 - `tests/test_yunusobod_report_stage_preflight.py`: focused tests for preflight guardrails and negative cases.
+- `docs/ai/reporting/yunusobod-report-stage-preflight-data-qa-report.md`: Data QA/report-stage QA acceptance report for deterministic preflight with verdict `pass_with_restrictions`.
 
 Expected final outputs:
 
@@ -345,8 +346,8 @@ Expected final outputs:
 
 Remaining before any report generation:
 
-- Data QA/report-stage QA smoke review of the deterministic preflight output against the accepted real structured-review artifact.
 - Decision or explicit continued block for access sub-counts, recommendation labels, and display metadata.
+- Separate prompt-envelope and renderer implementation/QA if the parent later authorizes those layers.
 - Separate QA pass for any LLM/report-prose output before it becomes accepted pilot report content.
 
 ## Owner Order
