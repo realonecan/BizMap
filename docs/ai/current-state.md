@@ -529,7 +529,13 @@ Yunusobod structured report contract drafted on 2026-06-25:
 - Critique verdict: `pass_with_required_fixes_before_implementation`.
 - Parent/critique resolution: the initial encoding concern was rechecked and is not a source-file blocker; the plan and critique pass UTF-8/mojibake marker checks when read as UTF-8.
 - Required fixes for the next implementation handoff: scope the first implementation to deterministic preflight only; do not create prompt envelope, LLM output, renderer output, public output, report prose, display labels, recommendation labels, or `*_ru` fields; require non-empty blocked-claim/code propagation and an explicit forbidden-transform denylist for current Yunusobod inputs; add negative fixtures for validation/manifest mismatch, guardrail boolean changes, true report/public flags, evidence-packet audit mismatches, copied exact/internal score fields, hard-coded display metadata, prompt/renderer/prose artifacts, unsafe claims, path leaks, URLs, and mojibake; require fail-closed output while upstream permission flags remain false.
-- Next allowed step: assign implementation only for a deterministic report-stage preflight artifact and validator tests, using the critique's required fixes as binding handoff requirements.
+- Implementation owner output: `tools/processing/yunusobod_report_stage_preflight.py`.
+- Tests: `tests/test_yunusobod_report_stage_preflight.py`.
+- The implementation consumes the accepted internal structured-review JSON plus required validation JSON, optional manifest JSON, and optional evidence-packet audit inputs. It emits `yunusobod_report_stage_preflight.json`, `manifest.json`, and `validation.json`.
+- A valid current preflight artifact remains fail-closed with `status=blocked_until_report_stage_qa`; it creates no prompt envelope, LLM output, renderer output, report prose, public output, display labels, recommendation labels, exact public scores, or user-facing claims.
+- Parent test run after owner handoff: `python -m pytest -q tests/test_yunusobod_report_stage_preflight.py` passed 42 tests; `python -m pytest -q` passed 112 tests. Scoped path/mojibake checks over the new tool and test files had no hits.
+- Data-QA/smoke review against the accepted real structured-review artifact is still pending before this layer is accepted as a Phase 0 report-stage QA artifact.
+- Next allowed step: assign Data QA/report-stage QA owner to run and review the preflight against the accepted real structured-review artifact.
 - Still blocked: LLM calls, report prose, public rendering/top-5, exact public scores, recommendation levels, production/source-use-safe claims, user-facing claims, and any confidence upgrade beyond packet ceilings.
 
 Process note:
@@ -575,7 +581,7 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign implementation only for a deterministic report-stage preflight artifact and validators first, applying the required fixes from `reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md`; keep prompt-envelope creation, LLM calls, rendering, and public output blocked.
+2. Assign Data QA/report-stage QA owner to run `tools/processing/yunusobod_report_stage_preflight.py` against the accepted real structured-review artifact and review the generated preflight, manifest, and validation outputs.
 3. Keep current accepted inputs fail-closed for report/prose/public rendering unless a later parent/Data-QA transition explicitly changes upstream permission flags.
 4. Resolve or explicitly preserve blocks for Q-0044 access sub-counts, Q-0045 recommendation labels, and Q-0046 display metadata before any report prose or public rendering.
 5. Generate one offline Yunusobod quick-service pilot report only after report-stage preflight, prompt envelope, renderer, and report-stage QA are separately implemented and accepted.

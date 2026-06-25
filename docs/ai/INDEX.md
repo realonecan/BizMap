@@ -62,6 +62,7 @@ Processing/validation tooling:
 - `tools/processing/yunusobod_scorecard_ranking_dedup.py`: consumes the Data-QA-accepted internal formula artifact and emits internal/offline deterministic ranking plus 800m geographic dedup audit rows without public top-5, evidence packets, reports, recommendation levels, exact public scores, or user-facing claims.
 - `tools/processing/yunusobod_scorecard_evidence_packets.py`: consumes Data-QA-accepted formula and ranking/dedup artifacts and emits internal/offline JSON evidence packets with guardrails; it creates no report text, LLM report, public top-5, exact public scores, recommendation levels, or user-facing claims.
 - `tools/processing/yunusobod_structured_review.py`: consumes internal evidence packet JSON and emits an internal structured-review JSON artifact plus procedural guardrail validation; it creates no LLM report, prose report, public top-5, exact public scores, recommendation levels, or user-facing claims.
+- `tools/processing/yunusobod_report_stage_preflight.py`: consumes the accepted internal structured-review artifact and emits a fail-closed internal report-stage preflight artifact plus validation; it creates no prompt envelope, LLM output, renderer output, report prose, public labels, public top-5, exact public scores, recommendation levels, or user-facing claims.
 
 Use `owners/` for lightweight role contracts:
 

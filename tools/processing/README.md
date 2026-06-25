@@ -229,3 +229,24 @@ python tools/processing/yunusobod_structured_review.py \
 ```
 
 This tool does not call an LLM, write report prose, create public top-5 recommendations, expose exact public scores, create recommendation levels, or generate user-facing claims. It validates relational guardrails that plain JSON Schema cannot enforce: global guardrail deep copy, packet-order preservation, code-family path propagation, exact-score leakage denial, free-text path denial, confidence no-upgrade, blocked-claim propagation, and failure-artifact safety.
+
+## Yunusobod Report-Stage Preflight
+
+`yunusobod_report_stage_preflight.py` consumes the accepted internal structured-review JSON artifact and emits a fail-closed internal report-stage preflight artifact plus manifest and validation JSON:
+
+- `yunusobod_report_stage_preflight.json`
+- `manifest.json`
+- `validation.json`
+
+Sanitized example:
+
+```bash
+python tools/processing/yunusobod_report_stage_preflight.py \
+  --structured-review-json "<outside-repo-temp-output>/yunusobod_structured_review.json" \
+  --structured-review-manifest-json "<outside-repo-temp-output>/manifest.json" \
+  --structured-review-validation-json "<outside-repo-temp-output>/validation.json" \
+  --output-dir "<outside-repo-output-dir>/yunusobod_report_stage_preflight" \
+  --print-json
+```
+
+Optional evidence-packet audit inputs may be supplied to verify zone order, IDs, H3 IDs, guardrails, and blocked-claim propagation against the upstream evidence packet artifact. This tool creates no prompt envelope, LLM output, renderer output, report prose, public top-5, exact public score, recommendation label, display label, or user-facing claim. A valid current run remains fail-closed with `status=blocked_until_report_stage_qa`.

@@ -315,7 +315,7 @@ Remaining before report work:
 
 ### Phase 0G: Offline Pilot Report
 
-Status: RF-fixed report contract passed final review, the internal structured-review schema/equivalent plus procedural guardrail validator is implemented, and Data QA/report-stage QA accepted it with restrictions. A report-owner draft plan and critique now exist for the next renderer/prompt/report-stage layer. The critique verdict is `pass_with_required_fixes_before_implementation`; report generation and user-facing claims remain blocked.
+Status: RF-fixed report contract passed final review, the internal structured-review schema/equivalent plus procedural guardrail validator is implemented, and Data QA/report-stage QA accepted it with restrictions. The deterministic report-stage preflight tool is implemented and unit-tested, but real-artifact Data QA/report-stage QA is still pending. Report generation and user-facing claims remain blocked.
 
 Purpose:
 
@@ -332,6 +332,8 @@ Current output:
 - `docs/ai/reporting/yunusobod-structured-review-data-qa-report.md`: Data QA/report-stage QA acceptance report with verdict `pass_with_restrictions`.
 - `docs/ai/reporting/yunusobod-report-stage-renderer-prompt-plan.md`: report-owner draft plan for deterministic report-stage preflight, prompt boundary, renderer boundary, and continued blocks for unsafe claims.
 - `docs/ai/reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md`: critique/review note with required fixes before implementation.
+- `tools/processing/yunusobod_report_stage_preflight.py`: deterministic fail-closed report-stage preflight builder and validator.
+- `tests/test_yunusobod_report_stage_preflight.py`: focused tests for preflight guardrails and negative cases.
 
 Expected final outputs:
 
@@ -343,8 +345,7 @@ Expected final outputs:
 
 Remaining before any report generation:
 
-- Deterministic report-stage preflight implementation and QA, with implementation scope limited to preflight only.
-- Required fixes from the report-stage plan critique: explicit blocked-claim/code propagation, explicit forbidden-transform denylist, expanded negative fixtures, and fail-closed behavior while upstream permission flags remain false.
+- Data QA/report-stage QA smoke review of the deterministic preflight output against the accepted real structured-review artifact.
 - Decision or explicit continued block for access sub-counts, recommendation labels, and display metadata.
 - Separate QA pass for any LLM/report-prose output before it becomes accepted pilot report content.
 
