@@ -60,6 +60,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
 - CSV/GeoJSON/GeoPackage are allowed as inspection or exchange outputs only; PostGIS is deferred until production or multi-user serving needs justify it.
 - The first normalized feature-layer dry run may use OSM/POI/access fields only as Data-QA-restricted proxy signals from accepted local artifacts. They remain blocked for final scoring and user-facing access/parking/walkability/commercial-frontage claims until scorecard gates are accepted.
+- Phase 0F scorecard gates are accepted in ADR-0005. The next implementation must create a gate/classification artifact first; formulas, ranking, top-5, evidence packets, and report generation remain separate later steps.
 
 ## Current V1 Workflow
 
@@ -114,6 +115,7 @@ Current data collaboration docs:
 - `data/osm-missing-layers-extraction-report.md`
 - `data/osm-missing-layers-wrapped-handoff-data-qa-report.md`
 - `data/yunusobod-feature-layer-dry-run-data-qa-report.md`
+- `data/yunusobod-scorecard-gates-design-critique.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -398,6 +400,19 @@ Yunusobod normalized feature-layer dry run implemented and Data-QA accepted on 2
 - Official geo/social context is area-weighted mahalla-level proxy enrichment: 64 mahallas, 64 social-stat rows, social nulls preserved, field coverage recorded, 128 low-social-coverage rows flagged, and CERR AI insight text not read.
 - Remaining restrictions before scorecard: handle 119 edge candidates, 128 low-social-coverage candidates, OSM/Yandex duplicate policy, source-use status, scorecard eligibility thresholds, confidence labels, and final top-5 geographic deduplication.
 
+Phase 0F scorecard gates accepted on 2026-06-25:
+
+- ADR: `decisions/ADR-0005-scorecard-gates-before-ranking.md`
+- Critique report: `data/yunusobod-scorecard-gates-design-critique.md`
+- The gate stage must run before formulas or ranking and must emit eligibility, top-5 eligibility, confidence ceiling, component status, risk reason codes, and blocked-claim fields.
+- Artifact-level gates block scoring if validation, row grain, CRS/measurement metadata, path hygiene, required caveat flags, social null-preservation flags, AI-insight exclusion, or score/rank-column absence fail.
+- Top-5 eligibility requires `candidate_clipped_area_ratio >= 0.50`, valid geometry, computable 500m catchment, no artifact blocker, and at least one local demand/activity proxy family from capped Yandex candidate-covered businesses or OSM POI/anchor context. Official geo/social context alone is not enough.
+- Edge candidates with `candidate_clipped_area_ratio < 0.80`, low social coverage, boundary disagreement, capped Yandex, OSM proxy-only, OSM/Yandex duplicate unresolved, and source-use unresolved all lower confidence or block claims rather than silently becoming suitability evidence.
+- Current component status for Phase 0F: demand/activity `restricted_proxy`, competition balance `restricted_proxy`, access/convenience `restricted_proxy`, commercial environment `restricted_proxy`, customer pain opportunity `disabled`, confidence `enabled`.
+- True direct saturation, chain pressure, competitor quality, Yandex attendance/activity, review pain/freshness/sentiment, and OSM/Yandex merged food counts remain disabled until separate owner/Data QA decisions accept those inputs.
+- Weight handling must record enabled, restricted-proxy, disabled, and rank-countable weight shares separately. Restricted proxy weight can count only for internal/offline Phase 0 ranking, not as validated evidence completeness.
+- No Phase 0F row can receive `high` confidence under the current capped/proxy evidence stack.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -428,6 +443,7 @@ Accepted quick-service v0 starting weights:
 - `decisions/ADR-0002-quick-service-pilot-scorecard.md`
 - `decisions/ADR-0003-data-ownership-and-codex-collaboration.md`
 - `decisions/ADR-0004-shared-local-processing-format-and-runtime.md`
+- `decisions/ADR-0005-scorecard-gates-before-ranking.md`
 
 ## Relevant Research
 
@@ -440,9 +456,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Define the deterministic quick-service scorecard v0 gates against the accepted dry-run feature layer before computing any rank: eligibility floors, confidence labels, edge-candidate handling, low-social-coverage handling, OSM proxy use, Yandex capped-density use, and OSM/Yandex duplicate policy.
-3. Add scorecard formulas only after the gates make missing/proxy data semantics explicit; do not turn nulls, missing coverage, or source absence into opportunity.
-4. Run Data QA or critique on the scorecard design before generating top-5 zones.
+2. Implement the Phase 0F scorecard gate artifact/script from ADR-0005 against the accepted dry-run feature layer. It must emit gate/classification fields only, not formula scores, ranks, recommendation levels, top-5, or report prose.
+3. Run Data QA or critique on the gate output before implementing score formulas.
+4. Add deterministic scorecard formulas only after gate output passes; do not turn nulls, missing coverage, source absence, or restricted proxies into opportunity.
 5. Generate one offline Yunusobod quick-service pilot report only after deterministic scoring, geographic deduplication, evidence packet schema, and report guardrails pass checks.
 
 ## Active Risks

@@ -37,6 +37,7 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/osm-missing-layers-extraction-report.md`: OSM owner extraction report for full-tag roads/buildings, POI/anchors, pedestrian infrastructure, parking, and derived road intersections.
 - `data/osm-missing-layers-wrapped-handoff-data-qa-report.md`: Data QA report accepting the six wrapped OSM missing-layer GeoParquet raw handoff artifacts with proxy-use restrictions.
 - `data/yunusobod-feature-layer-dry-run-data-qa-report.md`: Data QA report accepting the Yunusobod normalized feature-layer dry run with restrictions; scoring and user-facing claims remain blocked.
+- `data/yunusobod-scorecard-gates-design-critique.md`: critique/Data QA review of ADR-0005 scorecard gates; required fixes were addressed before acceptance.
 - `data/yandex-controlled-run-plan.md`: controlled retry plan for producing a fresh 42-query Yunusobod restaurants export without weakening validation requirements.
 - `data/official-geo-social-inventory.md`: official geo/social owner inventory and QA note for Yunusobod/Tashkent CERR and district-boundary files.
 - `data/official-geo-social-preprocessing-contract.md`: raw-layer contract for `raw_mahallas`, `raw_social_mahalla_stats`, STIR joins, and source-level QA.
@@ -91,6 +92,7 @@ Current ADRs:
 - `decisions/ADR-0002-quick-service-pilot-scorecard.md`: accepted Yunusobod pilot assumptions, hybrid geography, scorecard v0, starting weights, and cluster/saturation rule.
 - `decisions/ADR-0003-data-ownership-and-codex-collaboration.md`: accepted lightweight source-owner docs and Codex collaboration model.
 - `decisions/ADR-0004-shared-local-processing-format-and-runtime.md`: accepted Parquet/GeoParquet artifacts, JSON manifests, and DuckDB + Python local runtime for Phase 0.
+- `decisions/ADR-0005-scorecard-gates-before-ranking.md`: accepted Phase 0F scorecard gate policy before formulas, ranking, top-5, and user-facing report work.
 
 Expected format:
 

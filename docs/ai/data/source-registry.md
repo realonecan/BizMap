@@ -39,6 +39,7 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 | --- | --- | --- | --- |
 | `microzone_candidates` | Geospatial normalization / implementation owner | Tool implemented for Phase 0 candidate plumbing | `tools/processing/yunusobod_h3_candidates.py` now uses `boundary_overlap_positive_area`; real smoke produced 389 H3 res 9 candidates and assigned 228/228 inside-boundary capped Yandex business points. Scoring must explicitly handle 119 boundary-edge/low clipped-area candidates. |
 | `yunusobod_feature_layer_dry_run` | Parent / implementation owner / data QA | Data-QA accepted with restrictions for Phase 0E plumbing only | `tools/processing/yunusobod_feature_layer_dry_run.py` writes 389 feature rows, one per H3 candidate. It joins accepted capped Yandex, OSM/access proxy, and official geo/social artifacts, preserves dry-run/scoring-blocked flags, and has 0 Data QA blockers. Final scoring, ranking/top-5, and user-facing claims remain blocked. |
+| `yunusobod_scorecard_gates` | Parent/scoring owner / implementation owner / data QA | Design accepted, implementation pending | ADR-0005 defines required gate fields and blocked claims before formulas. Next artifact must classify candidates and components only; it must not emit suitability scores, ranks, recommendation levels, top-5 rows, or report prose. |
 
 ## Shared Rules
 

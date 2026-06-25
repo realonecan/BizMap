@@ -228,15 +228,13 @@ Current normalized feature-layer status:
 
 Remaining outputs before scoring:
 
-- Scorecard eligibility gates for 119 edge candidates and 128 low-social-coverage rows.
-- Explicit policy for whether and how OSM proxy fields can influence scorecard components.
-- OSM/Yandex duplicate/taxonomy policy before OSM food POIs influence competition or demand logic.
-- Confidence rules for capped Yandex coverage, source-use unresolved status, proxy OSM fields, and low social coverage.
-- A scorecard-design critique/Data QA pass before top-5 generation.
+- Scorecard gate implementation from `docs/ai/decisions/ADR-0005-scorecard-gates-before-ranking.md`.
+- Gate output QA/critique before formula implementation.
+- OSM/Yandex duplicate/taxonomy policy before OSM food POIs influence competition or demand logic beyond restricted proxy context.
 
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: next active phase; not yet implemented.
+Status: scorecard gates accepted in ADR-0005; gate implementation is the next active task. Deterministic formulas and top-5 generation are not yet implemented.
 
 Purpose:
 
@@ -256,6 +254,15 @@ Rules:
 - confidence is separate,
 - exact public numeric score is not shown,
 - LLM does not rank zones.
+
+Accepted gate policy before formulas:
+
+- A scorecard gate artifact/script must run before any formula or rank.
+- Gate output must include artifact status, candidate score eligibility, top-5 eligibility, confidence ceiling, component status, reason codes, and blocked claims.
+- The gate output must not include suitability scores, ranks, recommendation levels, top-5 selection, or user-facing claims.
+- Top-5 eligibility requires a meaningful clipped candidate (`candidate_clipped_area_ratio >= 0.50`) and at least one local demand/activity proxy family from capped Yandex candidate-covered businesses or OSM POI/anchor context; official geo/social context alone is not enough.
+- Current broad component statuses are restricted or disabled: demand/activity `restricted_proxy`, competition `restricted_proxy`, access/convenience `restricted_proxy`, commercial environment `restricted_proxy`, customer pain `disabled`, confidence `enabled`.
+- No current row can receive `high` confidence because the evidence stack is capped/proxy.
 
 ### Phase 0G: Offline Pilot Report
 

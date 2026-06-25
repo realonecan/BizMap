@@ -16,6 +16,7 @@ source data
   -> normalized analytical entities
   -> geospatial enrichment
   -> micro-zone feature layer
+  -> scorecard gates
   -> deterministic scorecard
   -> evidence packet
   -> structured LLM report
@@ -33,6 +34,7 @@ source data
 | Normalized analytical entities | Convert raw source-specific shapes into shared BizMap concepts. | Parent/geospatial/taxonomy owners |
 | Geospatial enrichment | Geometry validation, point-in-polygon, H3/grid, catchments, spatial joins. | Geospatial normalization owner |
 | Micro-zone feature layer | Compute zone-level features for scoring. | Parent + geospatial + data QA |
+| Scorecard gates | Classify artifact readiness, candidate eligibility, component availability, confidence ceilings, and blocked claims before formulas. | Parent/scoring owner + data QA |
 | Scorecard | Deterministic suitability ranking and confidence. | Parent/scoring owner, not source owners |
 | Evidence packet | Compact structured facts passed to the LLM. | Parent/scoring/report owner |
 | Structured report | LLM-generated JSON grounded in evidence packet. | Report owner |
@@ -67,6 +69,9 @@ All source wrappers should target this pattern before the normalized analytical 
 - output artifacts: `yunusobod_feature_layer_dry_run.geoparquet`, `manifest.json`, and `validation.json`;
 - row grain: one row per H3 candidate, currently 389 rows;
 - status: Data-QA accepted with restrictions for plumbing/QA only;
-- blocked next layers: deterministic scorecard, ranking/top-5, evidence packet, LLM report, and user-facing claims.
+- next layer: scorecard gate artifact from ADR-0005;
+- blocked later layers until gates pass: deterministic formulas, ranking/top-5, evidence packet, LLM report, and user-facing claims.
 
-The next pipeline transition is not automatic. A parent/scoring owner must define eligibility gates, confidence handling, proxy-field semantics, and deterministic formulas before any feature value can become a score.
+The next pipeline transition is not automatic. A parent/scoring owner must implement and QA the accepted gates before any feature value can become a formula score.
+
+ADR-0005 now defines the gate policy. The next pipeline task is to implement and QA the gate artifact only; formulas and ranks remain later stages.
