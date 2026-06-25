@@ -76,6 +76,7 @@ Use `owners/` for lightweight role contracts:
 Use `reporting/` for structured report contracts, prompt guardrails, and report-stage QA notes. These files must not contain generated report prose unless a later accepted phase explicitly allows it.
 
 - `reporting/yunusobod-structured-report-contract.md`: draft internal structured report JSON contract and vendor-agnostic LLM guardrails for the Yunusobod quick-service pilot; report generation and user-facing output remain blocked.
+- `reporting/yunusobod-structured-report-contract-critique.md`: critique of the draft report contract; current verdict is `block_until_revised`, so schema/validator implementation must wait for contract revision and re-review.
 
 ## Research
 

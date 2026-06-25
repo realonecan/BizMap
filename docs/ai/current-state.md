@@ -130,6 +130,7 @@ Current data collaboration docs:
 Current reporting docs:
 
 - `reporting/yunusobod-structured-report-contract.md`
+- `reporting/yunusobod-structured-report-contract-critique.md`
 
 Official geo/social owner pass completed by a bounded owner agent on 2026-06-23. The agent created `data/official-geo-social-inventory.md` and did not edit shared parent files.
 
@@ -498,7 +499,11 @@ Yunusobod structured report contract drafted on 2026-06-25:
 - Public/display fields must not expose exact internal scores, exact component scores, exact weighted contributions, or exact rank-countable weight shares.
 - Current unresolved report-design issues: whether access/convenience raw sub-counts should be added to packets before reporting, safe coarse recommendation label mapping, final Russian UX wording for caveats/confidence, source-use status, OSM/Yandex duplicate policy, and report-stage validator implementation.
 - Still blocked: actual LLM report generation, report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, and all user-facing claims remain blocked until the report schema/validator and report-stage QA pass.
-- Next required step: critique/review the draft contract, then implement a structured report JSON schema and guardrail validator as a separate internal artifact before any LLM call.
+- Critique owner output: `reporting/yunusobod-structured-report-contract-critique.md`
+- Critique verdict: `block_until_revised`.
+- Critique blockers: the draft requires report fields not present in current evidence packets, mixes internal JSON with display/user-facing fields before report-stage QA, and leaves several validation gates too vague for safe implementation.
+- Required revision themes: define how scope/display metadata is sourced without breaking the evidence-packet boundary, split internal structured output from public/display rendering, make validation gates path-specific and testable, require lossless propagation of packet reason/block codes, forbid positive competition/access claims from restricted-proxy evidence, define exact-score leakage allow/deny paths, align report-stage status flags with upstream packet flags, and use approved caveat concepts/phrase IDs plus encoding checks for Russian text.
+- Next required step: assign a report/schema owner to revise `reporting/yunusobod-structured-report-contract.md` against the critique; rerun critique before JSON Schema or guardrail validator implementation.
 
 Process note:
 
@@ -543,10 +548,11 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Critique/review `reporting/yunusobod-structured-report-contract.md` before implementation.
-3. Implement a structured report JSON schema and guardrail validator as a separate internal artifact.
-4. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until report-stage QA passes.
-5. Generate one offline Yunusobod quick-service pilot report only after the report schema, prompt guardrails, validator, and report-stage QA pass checks.
+2. Revise `reporting/yunusobod-structured-report-contract.md` against `reporting/yunusobod-structured-report-contract-critique.md`.
+3. Rerun critique/review on the revised contract before implementation.
+4. Implement a structured report JSON schema and guardrail validator only after the revised contract passes review.
+5. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until report-stage QA passes.
+6. Generate one offline Yunusobod quick-service pilot report only after the report schema, prompt guardrails, validator, and report-stage QA pass checks.
 
 ## Active Risks
 

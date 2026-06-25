@@ -84,4 +84,6 @@ ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates
 
 `reporting/yunusobod-structured-report-contract.md` now drafts the structured report JSON contract and vendor-agnostic prompt guardrails. It is a design contract, not an implementation, prompt execution result, or generated report.
 
-The next pipeline transition is not report generation yet. The next layer is a JSON Schema or equivalent structured output contract plus a guardrail validator that can block forbidden claims, exact score leakage, new facts, confidence upgrades, reranking, missing caveats, and missing offline validation checks before any prose report or user-facing output.
+`reporting/yunusobod-structured-report-contract-critique.md` blocks implementation until the contract is revised. The critique found that the draft requires fields not present in current evidence packets, mixes internal JSON with display/user-facing fields before report-stage QA, and leaves several validation gates too vague to implement safely.
+
+The next pipeline transition is not report generation yet. First revise and re-review the report contract. Only after the revised contract passes review should the next layer become a JSON Schema or equivalent structured output contract plus a guardrail validator that can block forbidden claims, exact score leakage, new facts, confidence upgrades, reranking, missing caveats, and missing offline validation checks before any prose report or user-facing output.
