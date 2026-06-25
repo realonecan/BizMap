@@ -134,6 +134,7 @@ Current reporting docs:
 - `reporting/yunusobod-structured-report-contract-recritique.md`
 - `reporting/yunusobod-structured-report-contract-final-review.md`
 - `reporting/yunusobod-structured-review-data-qa-report.md`
+- `reporting/yunusobod-report-stage-renderer-prompt-plan.md`
 
 Official geo/social owner pass completed by a bounded owner agent on 2026-06-23. The agent created `data/official-geo-social-inventory.md` and did not edit shared parent files.
 
@@ -521,7 +522,9 @@ Yunusobod structured report contract drafted on 2026-06-25:
 - Data QA verdict: `pass_with_restrictions`.
 - Data QA smoke run against the accepted evidence packet artifact produced `yunusobod_structured_review.json`, `manifest.json`, and `validation.json` with `validation.ok=true`, 0 blockers, 2 expected warnings, `artifact_kind=structured_review_internal_dry_run`, `status=ready_for_internal_review`, 5 selected internal zones, required false report/public flags preserved, no forbidden top-level fields, no copied `internal_diagnostics`, no exact-score leakage, code-family propagation preserved, confidence not upgraded, and no real local path hits.
 - Allowed use: internal/offline structured-review QA, guardrail regression checks, and internal review of code-family propagation, blocked-claim propagation, and confidence-ceiling behavior.
-- Allowed next step: plan a separately approved renderer/prompt/report-stage layer, while resolving or explicitly preserving the blocks for Q-0044, Q-0045, and Q-0046 before any LLM/prose output.
+- Report owner draft plan: `reporting/yunusobod-report-stage-renderer-prompt-plan.md`.
+- The plan keeps LLM calls, report prose, public rendering, recommendation labels, exact public scores, and user-facing claims blocked. It proposes a deterministic report-stage preflight first, plus explicit continued blocks for Q-0044/Q-0045/Q-0046 unless later owner/Data-QA work extends accepted artifacts.
+- Next allowed step: assign a critique/review owner for the report-stage plan before any implementation.
 - Still blocked: LLM calls, report prose, public rendering/top-5, exact public scores, recommendation levels, production/source-use-safe claims, user-facing claims, and any confidence upgrade beyond packet ceilings.
 
 Process note:
@@ -567,10 +570,10 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign a report owner to design the next renderer/prompt/report-stage plan without executing LLM calls yet.
-3. Resolve or explicitly preserve blocks for Q-0044 access sub-counts, Q-0045 recommendation labels, and Q-0046 display metadata before any report prose or public rendering.
-4. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until the next report-stage plan and QA pass.
-5. Generate one offline Yunusobod quick-service pilot report only after the next renderer/prompt/report-stage plan is implemented and QA-accepted.
+2. Assign a critique/review owner for `reporting/yunusobod-report-stage-renderer-prompt-plan.md`.
+3. If the plan passes critique, assign implementation only for a deterministic report-stage preflight artifact and validators first; keep LLM calls and rendering blocked.
+4. Resolve or explicitly preserve blocks for Q-0044 access sub-counts, Q-0045 recommendation labels, and Q-0046 display metadata before any report prose or public rendering.
+5. Generate one offline Yunusobod quick-service pilot report only after report-stage preflight, prompt envelope, renderer, and report-stage QA are separately implemented and accepted.
 
 ## Active Risks
 

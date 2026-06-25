@@ -315,7 +315,7 @@ Remaining before report work:
 
 ### Phase 0G: Offline Pilot Report
 
-Status: RF-fixed report contract passed final review, the internal structured-review schema/equivalent plus procedural guardrail validator is implemented, and Data QA/report-stage QA accepted it with restrictions. Report generation and user-facing claims remain blocked.
+Status: RF-fixed report contract passed final review, the internal structured-review schema/equivalent plus procedural guardrail validator is implemented, and Data QA/report-stage QA accepted it with restrictions. A report-owner draft plan now exists for the next renderer/prompt/report-stage layer, but it still requires critique/review before implementation. Report generation and user-facing claims remain blocked.
 
 Purpose:
 
@@ -330,6 +330,7 @@ Current output:
 - `tools/processing/yunusobod_structured_review.py`: internal structured-review artifact builder plus procedural guardrail validator.
 - `tests/test_yunusobod_structured_review.py`: focused tests for successful propagation and invalid guardrail/claim/score/path cases.
 - `docs/ai/reporting/yunusobod-structured-review-data-qa-report.md`: Data QA/report-stage QA acceptance report with verdict `pass_with_restrictions`.
+- `docs/ai/reporting/yunusobod-report-stage-renderer-prompt-plan.md`: report-owner draft plan for deterministic report-stage preflight, prompt boundary, renderer boundary, and continued blocks for unsafe claims.
 
 Expected final outputs:
 
@@ -341,7 +342,8 @@ Expected final outputs:
 
 Remaining before any report generation:
 
-- Separately approved renderer/prompt/report-stage plan.
+- Critique/review pass for the report-stage renderer/prompt plan.
+- Deterministic report-stage preflight implementation and QA.
 - Decision or explicit continued block for access sub-counts, recommendation labels, and display metadata.
 - Separate QA pass for any LLM/report-prose output before it becomes accepted pilot report content.
 
