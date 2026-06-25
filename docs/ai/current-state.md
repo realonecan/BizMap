@@ -60,7 +60,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
 - CSV/GeoJSON/GeoPackage are allowed as inspection or exchange outputs only; PostGIS is deferred until production or multi-user serving needs justify it.
 - The first normalized feature-layer dry run may use OSM/POI/access fields only as Data-QA-restricted proxy signals from accepted local artifacts. They remain blocked for final scoring and user-facing access/parking/walkability/commercial-frontage claims until scorecard gates are accepted.
-- Phase 0F scorecard gates are accepted in ADR-0005. Gate/classification and formula artifacts are implemented and Data-QA accepted; ranking/dedup is implemented but not Data-QA accepted; public top-5, evidence packets, and report generation remain separate later steps.
+- Phase 0F scorecard gates are accepted in ADR-0005. Gate/classification, formula, and internal ranking/dedup artifacts are implemented and Data-QA accepted with restrictions; public top-5 recommendations, evidence packets, and report generation remain separate later steps.
 
 ## Current V1 Workflow
 
@@ -118,6 +118,7 @@ Current data collaboration docs:
 - `data/yunusobod-scorecard-gates-design-critique.md`
 - `data/yunusobod-scorecard-gates-data-qa-report.md`
 - `data/yunusobod-scorecard-formulas-data-qa-report.md`
+- `data/yunusobod-scorecard-ranking-dedup-data-qa-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -447,17 +448,21 @@ Yunusobod scorecard formula artifact implemented and Data-QA accepted on 2026-06
 - Allowed use: formula QA/regression, internal/offline Phase 0 diagnostics that preserve capped/proxy/source-use caveats, and input to later ranking design.
 - Superseded next step: deterministic ranking and 800m geographic deduplication is now implemented but still needs Data QA before any downstream use.
 
-Yunusobod ranking/dedup artifact implemented on 2026-06-25:
+Yunusobod ranking/dedup artifact implemented and Data-QA accepted on 2026-06-25:
 
 - Tool: `tools/processing/yunusobod_scorecard_ranking_dedup.py`
 - Tests: `tests/test_yunusobod_scorecard_ranking_dedup.py`
+- Data QA report: `data/yunusobod-scorecard-ranking-dedup-data-qa-report.md`
 - Output artifact: `yunusobod_scorecard_ranking_dedup.geoparquet` plus `manifest.json` and `validation.json`.
 - The tool consumes the Data-QA-accepted formula artifact, preserves all input rows, filters the ranking pool to `formula_eligible_after_gates` plus `top5_eligibility=true`, excludes all `diagnostic_score_only_not_top5_eligible` rows, sorts deterministically, and applies greedy 800m distance-constrained deduplication using `anchor_lon`/`anchor_lat` projected to EPSG:32642.
 - It creates internal ranking and internal top-zone selection audit fields only. It keeps `top5_selection_created=false`, `public_top5_selection_created=false`, `evidence_packet_created=false`, `report_created=false`, `recommendation_levels_created=false`, `exact_public_score_created=false`, and `user_facing_claims_created=false`.
 - Parent real smoke run against the accepted formula output produced 389 output rows: 317 eligible ranking-pool rows, 72 diagnostic-excluded rows, 0 blocked rows, 5 accepted internal top-zone rows, 2 suppressed near-duplicate rows, and 310 eligible-not-selected-after-limit rows.
 - Smoke selected zones are at least 1139.19714m apart under the EPSG:32642 projected anchor-distance check; 0 diagnostic rows were selected, 0 public top-5/user-facing flags were true, validation had 0 blockers and 2 expected warnings.
-- Still blocked: Data QA has not accepted the ranking/dedup output, so public top-5, ordered user recommendations, evidence packets, report generation, exact public scores, recommendation levels, and all public/user-facing claims remain blocked.
-- Next required step: assign Data QA owner to review the real ranking/dedup smoke output before evidence packet or report work.
+- Data QA verdict: `pass_with_restrictions` for internal/offline ranking/dedup QA and regression use.
+- Data QA independently confirmed readable GeoParquet/manifest/validation outputs, EPSG:4326 stored geometry, EPSG:32642 measurement metadata, 389 unique/non-null `zone_id` and `h3_index` values, manifest/validation count reconciliation, 5 selected internal zones, 72 diagnostic rows excluded, 0 diagnostic rows selected, 2 near-duplicates suppressed, minimum selected-zone distance 1139.19714m, required audit fields present, clean path hygiene, and expected non-blocking warnings.
+- Allowed use: ranking/dedup QA/regression, internal/offline selected-zone audit, internal review of ordering/suppression behavior, and input to later evidence packet design.
+- Still blocked: public top-5 recommendations, evidence packets, report generation, exact public scores, recommendation levels, production/source-use-safe claims, and all public/user-facing claims.
+- Next required step: design the evidence packet schema and guardrails as a separate internal artifact before any report generation.
 
 Process note:
 
@@ -502,9 +507,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Run Data QA on the implemented ranking/dedup artifact before top-5, evidence packets, reports, or user-facing claims.
-3. If ranking/dedup QA passes, design the evidence packet schema while keeping report prose/user-facing claims blocked until their own guardrails pass.
-4. Keep evidence packets, report generation, and user-facing claims blocked until ranking/deduplication QA passes.
+2. Design the evidence packet schema and guardrails as a separate internal artifact using the Data-QA-accepted ranking/dedup output.
+3. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until evidence packet and report guardrails pass.
+4. Run Data QA on any evidence packet artifact before LLM report generation.
 5. Generate one offline Yunusobod quick-service pilot report only after deterministic scoring, geographic deduplication, evidence packet schema, and report guardrails pass checks.
 
 ## Active Risks

@@ -70,7 +70,7 @@ All source wrappers should target this pattern before the normalized analytical 
 - row grain: one row per H3 candidate, currently 389 rows;
 - status: Data-QA accepted with restrictions for plumbing/QA only;
 - next accepted layers: scorecard gate artifact from ADR-0005 and Data-QA-accepted internal/offline scorecard formula artifact;
-- blocked later layers until ranking/deduplication QA passes: top-5 selection, evidence packet, LLM report, and user-facing claims.
+- blocked later layers until separate evidence/report guardrails pass: public top-5 selection, evidence packet, LLM report, and user-facing claims.
 
 The next pipeline transition is not automatic. The accepted gates classify eligibility and confidence only; they do not make any feature value a suitability score.
 
@@ -78,6 +78,6 @@ ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates
 
 `tools/processing/yunusobod_scorecard_formulas.py` now implements the first deterministic formula artifact from the accepted feature layer and gate output. `data/yunusobod-scorecard-formulas-data-qa-report.md` accepts that output with restrictions for formula QA/regression, internal/offline diagnostics with caveats, and input to later ranking design.
 
-`tools/processing/yunusobod_scorecard_ranking_dedup.py` now implements deterministic ranking plus 800m geographic deduplication as a separate internal/offline artifact. It preserves all formula rows, excludes `diagnostic_score_only_not_top5_eligible` rows from internal top-zone selection, and keeps public top-5, evidence packets, reports, exact public scores, recommendation levels, and user-facing claims false/blocked.
+`tools/processing/yunusobod_scorecard_ranking_dedup.py` now implements deterministic ranking plus 800m geographic deduplication as a separate internal/offline artifact. `data/yunusobod-scorecard-ranking-dedup-data-qa-report.md` accepts that output with restrictions for ranking/dedup QA/regression, internal selected-zone audit, and input to later evidence packet design. The artifact preserves all formula rows, excludes `diagnostic_score_only_not_top5_eligible` rows from internal top-zone selection, and keeps public top-5, evidence packets, reports, exact public scores, recommendation levels, and user-facing claims false/blocked.
 
-The next pipeline transition is not evidence/report generation yet. First, Data QA must accept the real ranking/dedup output; only then should evidence packet schema work begin.
+The next pipeline transition is evidence packet schema and guardrail design, not report generation. Evidence packets must be separately implemented and QA-accepted before any LLM report or user-facing language is generated.

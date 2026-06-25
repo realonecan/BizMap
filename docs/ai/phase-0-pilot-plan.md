@@ -234,7 +234,7 @@ Remaining outputs before ranking:
 
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, deterministic formula artifact implemented, formula-output Data QA passed with restrictions, and ranking/geographic deduplication artifact implemented. Ranking/dedup Data QA and public top-5 generation are not yet complete.
+Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, deterministic formula artifact implemented, formula-output Data QA passed with restrictions, and internal ranking/geographic deduplication artifact implemented and Data-QA accepted with restrictions. Public top-5 recommendations, evidence packets, reports, and user-facing claims are not yet complete.
 
 Purpose:
 
@@ -291,14 +291,17 @@ Current ranking/dedup implementation:
 
 - Tool: `tools/processing/yunusobod_scorecard_ranking_dedup.py`.
 - Tests: `tests/test_yunusobod_scorecard_ranking_dedup.py`.
+- Data QA report: `docs/ai/data/yunusobod-scorecard-ranking-dedup-data-qa-report.md`.
 - Parent smoke output produced 389 rows, 317 eligible ranking-pool rows, 72 diagnostic-excluded rows, 5 accepted internal top-zone rows, 2 suppressed near-duplicate rows, and 0 blockers.
 - The tool uses greedy 800m projected-distance deduplication on formula anchors in EPSG:32642.
 - It creates internal ranking/dedup audit fields only. Public top-5 selection, evidence packets, reports, exact public scores, recommendation levels, and user-facing claims remain false/blocked.
+- Data QA verdict: `pass_with_restrictions`; allowed use is ranking/dedup QA/regression, internal/offline selected-zone audit, and input to later evidence packet design.
 
-Remaining before evidence/report work:
+Remaining before report work:
 
-- Run Data QA on the ranking/dedup smoke output.
-- Keep evidence packets, reports, exact public scores, recommendation levels, and user-facing claims blocked until ranking/dedup QA passes.
+- Design the evidence packet schema and guardrails as a separate internal artifact.
+- Run Data QA on evidence packets before LLM report generation.
+- Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until evidence/report guardrails pass.
 
 ### Phase 0G: Offline Pilot Report
 
