@@ -1,6 +1,6 @@
 # Yunusobod Structured Report Contract
 
-Status: `revised_draft_for_recritique`
+Status: `rf_fixed_draft_for_recritique`
 
 Owner role: bounded Report/Schema Owner
 
@@ -35,11 +35,14 @@ The current accepted input is exactly one evidence packet artifact with:
 - `public_claims_allowed=false`;
 - `exact_public_scores_allowed=false`;
 - `report_generation_allowed=false`;
+- `llm_must_not_rank=true`;
+- `llm_must_not_create_new_facts=true`;
+- `llm_must_preserve_caveats=true`;
 - `packets.length=selected_zone_count=5`.
 
-The report stage may read only fields already present in that artifact:
+The structured-review stage may read only fields already present in that artifact:
 
-- top-level packet artifact fields: `schema_version`, `artifact_kind`, `packet_scope`, `generated_at`, `wrapper_run_id`, `district_code`, `profile`, `selected_zone_count`, status flags, `global_guardrails`, and `packets`;
+- top-level packet artifact fields: `schema_version`, `artifact_kind`, `packet_scope`, `generated_at`, `wrapper_run_id`, `district_code`, `profile`, `selected_zone_count`, status flags, top-level guardrail booleans, `global_guardrails`, and `packets`;
 - per-packet fields: `zone_id`, `h3_index`, `dedup_rank_internal`, `pre_dedup_rank_internal`, `anchor_lon`, `anchor_lat`, `confidence_ceiling`, `score_band_internal`, `component_evidence`, `source_proxy_snapshot`, `confidence_reason_codes`, `risk_reason_codes`, `blocked_claims`, `eligibility_reason_codes`, and `llm_instruction_guardrails`.
 
 The current contract must not require absent packet fields, including:
@@ -68,8 +71,8 @@ Required top-level shape:
 
 ```json
 {
-  "schema_version": "bizmap_internal_structured_report.v0.2",
-  "artifact_kind": "structured_report_internal_review_dry_run",
+  "schema_version": "bizmap_internal_structured_review.v0.3",
+  "artifact_kind": "structured_review_internal_dry_run",
   "status": "blocked_internal_draft|ready_for_internal_review|blocked_internal_error",
   "language_policy": "ru_phrase_ids_only_no_report_prose",
   "input_trace": {},
@@ -80,6 +83,7 @@ Required top-level shape:
   "component_issue_code_summary": {},
   "required_caveat_concepts": [],
   "offline_validation_task_ids": [],
+  "propagated_input_guardrails": {},
   "propagated_guardrails": {},
   "blocked_claims": {},
   "validation_contract": {}
@@ -108,7 +112,8 @@ The artifact must carry one exact `status_flags` object. Field names must align 
 ```json
 {
   "evidence_packet_created": true,
-  "report_created": true,
+  "structured_review_created": true,
+  "report_created": false,
   "report_text_created": false,
   "llm_report_created": false,
   "user_facing_claims_created": false,
@@ -121,15 +126,18 @@ The artifact must carry one exact `status_flags` object. Field names must align 
 
 Rules:
 
-- `report_created=true` means only this internal structured-review JSON exists.
+- `structured_review_created=true` means only this internal structured-review JSON exists.
+- `report_created=false` is mandatory because the upstream evidence packet has `report_generation_allowed=false`; this contract does not approve a report-generation transition.
 - `report_text_created=false` is mandatory; no prose report exists.
 - `llm_report_created=false` is mandatory for deterministic implementation, dry-run, blocked-error, and pre-LLM validation artifacts. A later LLM-producing stage must be separately approved before this flag may become true.
 - All public/user-facing flags must remain false.
 - The validator must reject aliases such as `report_prose_created`; only the exact flag names above are valid.
+- The validator must reject `report_created=true` unless a later parent/Data-QA decision explicitly changes the contract. No such exception is approved here.
 
 Failure artifact exception:
 
 - If packet validation fails before an internal report can be assembled, `status=blocked_internal_error` and `report_created=false`.
+- In that failure mode, `structured_review_created=false`.
 - In that failure mode, the artifact may contain only `input_trace`, `status_flags`, `blocked_claims`, and `validation_contract.errors`.
 
 ## Required Field Mapping
@@ -162,6 +170,32 @@ Required fields and sources:
 | `display_metadata_required_for_current_artifact` | constant boolean | false |
 
 No city, district, profile, or zone display labels are required or allowed in the current artifact.
+
+### `propagated_input_guardrails`
+
+Required exact object and sources:
+
+```json
+{
+  "public_claims_allowed": false,
+  "exact_public_scores_allowed": false,
+  "report_generation_allowed": false,
+  "llm_must_not_rank": true,
+  "llm_must_not_create_new_facts": true,
+  "llm_must_preserve_caveats": true
+}
+```
+
+| Field | Source | Rule |
+| --- | --- | --- |
+| `public_claims_allowed` | `$.public_claims_allowed` | exact copy; must be false |
+| `exact_public_scores_allowed` | `$.exact_public_scores_allowed` | exact copy; must be false |
+| `report_generation_allowed` | `$.report_generation_allowed` | exact copy; must be false |
+| `llm_must_not_rank` | `$.llm_must_not_rank` | exact copy; must be true |
+| `llm_must_not_create_new_facts` | `$.llm_must_not_create_new_facts` | exact copy; must be true |
+| `llm_must_preserve_caveats` | `$.llm_must_preserve_caveats` | exact copy; must be true |
+
+If any source field is missing, non-boolean, or has a value other than the required current value above, the future implementation must emit `status=blocked_internal_error`.
 
 ### `selected_internal_zones`
 
@@ -201,6 +235,100 @@ Forbidden per-zone fields:
 - any exact score field copied from `internal_diagnostics`;
 - any public/display claim string.
 
+### `comparative_issue_code_summary`
+
+This object is required and code-only. It summarizes code presence across selected zones without producing comparative prose, recommendation labels, or inferred claims.
+
+Required structure:
+
+```json
+{
+  "zone_count": 5,
+  "zone_ids_in_dedup_order": [],
+  "blocked_claim_codes": {},
+  "risk_reason_codes": {},
+  "confidence_reason_codes": {},
+  "eligibility_reason_codes": {},
+  "report_stage_block_codes": []
+}
+```
+
+Allowed keys:
+
+- exactly the keys shown above.
+- No free-text labels, no descriptions, no `*_ru`, no scores, and no component status summaries.
+
+Derivation rules:
+
+- `zone_count` is `selected_internal_zones.length` and must equal 5.
+- `zone_ids_in_dedup_order` is copied from `selected_internal_zones[*].zone_id` in `dedup_rank_internal` order.
+- `blocked_claim_codes`, `risk_reason_codes`, `confidence_reason_codes`, and `eligibility_reason_codes` are maps from code string to a sorted unique array of `zone_id` values where that exact code appears at the same path in `selected_internal_zones[*]`.
+- `report_stage_block_codes` is an exact copy of `blocked_claims.global_claims`.
+- Empty-object semantics: an empty code map is valid only if every selected zone has an empty source array for that code family. For the current Yunusobod packets, empty `blocked_claim_codes` or `risk_reason_codes` must fail because packets are expected to have non-empty blocked and risk codes.
+
+### `component_issue_code_summary`
+
+This object is required and code-only. It preserves component issue families by component and must not collapse them into generic risk or blocked-claim buckets.
+
+Required structure:
+
+```json
+{
+  "components": {
+    "demand_activity": {"statuses": {}, "reason_codes": {}, "caveat_codes": {}},
+    "competition_balance": {"statuses": {}, "reason_codes": {}, "caveat_codes": {}},
+    "access_convenience": {"statuses": {}, "reason_codes": {}, "caveat_codes": {}},
+    "commercial_environment": {"statuses": {}, "reason_codes": {}, "caveat_codes": {}},
+    "customer_pain_opportunity": {"statuses": {}, "reason_codes": {}, "caveat_codes": {}}
+  }
+}
+```
+
+Allowed component keys:
+
+- `demand_activity`;
+- `competition_balance`;
+- `access_convenience`;
+- `commercial_environment`;
+- `customer_pain_opportunity`.
+
+Derivation rules:
+
+- `statuses[status_code]` is a sorted unique array of `zone_id` values where `selected_internal_zones[*].component_statuses[component]` equals that status.
+- `reason_codes[code]` is a sorted unique array of `zone_id` values where that exact code appears in `selected_internal_zones[*].component_reason_codes[component]`.
+- `caveat_codes[code]` is a sorted unique array of `zone_id` values where that exact code appears in `selected_internal_zones[*].component_caveat_codes[component]`.
+- Empty-object semantics: an empty `reason_codes` or `caveat_codes` map is valid only when all selected zones have empty source arrays for that component and path. Current packets are expected to preserve non-empty caveat arrays for every component.
+
+### `validation_contract`
+
+This object is required and describes the later validator contract in data, not executable schema.
+
+Required structure:
+
+```json
+{
+  "validator_contract_version": "structured_review_validator_contract.v0.3",
+  "required_gate_ids": [],
+  "forbidden_top_level_fields": [],
+  "forbidden_recursive_field_patterns": [],
+  "allowed_free_text_paths": [],
+  "required_exact_false_flags": [],
+  "required_exact_true_flags": [],
+  "confidence_order": ["very_low", "low", "medium", "high"],
+  "errors": []
+}
+```
+
+Derivation and semantics:
+
+- `required_gate_ids` must include the gate family IDs from `Validation Gates For Later Implementation`.
+- `forbidden_top_level_fields` must copy the forbidden top-level section names from `Artifact Boundary`.
+- `forbidden_recursive_field_patterns` must copy the exact-score leakage denylist and display/prose field patterns.
+- `allowed_free_text_paths` must equal `["$.propagated_guardrails.global_guardrails"]` for the current contract.
+- `required_exact_false_flags` must include `report_created`, `report_text_created`, `llm_report_created`, `user_facing_claims_created`, `public_top5_selection_created`, `top5_selection_created`, `exact_public_score_created`, and `recommendation_levels_created`.
+- `required_exact_true_flags` must include `evidence_packet_created` and `structured_review_created` for successful internal-review artifacts.
+- `errors` is empty for `ready_for_internal_review` and non-empty for `blocked_internal_error`.
+
 ## Lossless Guardrail Propagation
 
 The artifact must preserve packet restrictions without narrowing them.
@@ -208,6 +336,9 @@ The artifact must preserve packet restrictions without narrowing them.
 Required propagation:
 
 - `propagated_guardrails.global_guardrails` must be a deep copy of `$.global_guardrails`.
+- This is the only current path where packet-originated free-text strings are allowed. These strings must be immutable copied audit evidence from `$.global_guardrails`, not generated, summarized, translated, rewritten, or renderer-ready text.
+- `validation_contract.allowed_free_text_paths` must list only `$.propagated_guardrails.global_guardrails` for the current artifact.
+- Any other string field that is not an ID, enum, code, boolean name, artifact kind, version, timestamp, or copied packet identifier is forbidden.
 - Each `selected_internal_zones[*]` must carry exact copies of packet:
   - `blocked_claims`;
   - `risk_reason_codes`;
@@ -235,6 +366,24 @@ Required current report-stage blocked claims:
 - `display_metadata_not_available_in_current_packets`.
 
 The validator must fail if any packet code disappears from the internal structured artifact.
+
+### Code-family propagation matrix
+
+Validators must preserve code families at their original paths. A code appearing somewhere in the output is not enough.
+
+| Code family | Input path | Required output path | Transform | Empty semantics |
+| --- | --- | --- | --- | --- |
+| Packet blocked claims | `$.packets[*].blocked_claims` | `$.selected_internal_zones[*].blocked_claims` and `$.blocked_claims.packet_claims_by_zone[zone_id]` | exact copy by zone | Current packets must be non-empty; empty source arrays require `blocked_internal_error` unless a later packet QA changes this invariant. |
+| Packet risk reasons | `$.packets[*].risk_reason_codes` | `$.selected_internal_zones[*].risk_reason_codes` | exact copy by zone | Current packets must be non-empty; do not move to `blocked_claims`. |
+| Packet confidence reasons | `$.packets[*].confidence_reason_codes` | `$.selected_internal_zones[*].confidence_reason_codes` | exact copy by zone | Empty arrays may be preserved only if present upstream; do not infer confidence wording. |
+| Packet eligibility reasons | `$.packets[*].eligibility_reason_codes` | `$.selected_internal_zones[*].eligibility_reason_codes` | exact copy by zone | Empty arrays may be preserved only if present upstream; do not convert to recommendation labels. |
+| Component statuses | `$.packets[*].component_evidence[component].status` | `$.selected_internal_zones[*].component_statuses[component]` and `$.component_issue_code_summary.components[component].statuses` | exact status copy plus code-only index | Missing component status blocks the artifact. |
+| Component reason codes | `$.packets[*].component_evidence[component].reason_codes` | `$.selected_internal_zones[*].component_reason_codes[component]` and `$.component_issue_code_summary.components[component].reason_codes` | exact copy by component and zone | Do not merge with risk reasons or blocked claims. |
+| Component caveat codes | `$.packets[*].component_evidence[component].caveats` | `$.selected_internal_zones[*].component_caveat_codes[component]` and `$.component_issue_code_summary.components[component].caveat_codes` | exact copy by component and zone | Current packets are expected to carry caveats for every component. |
+| Packet LLM instruction guardrails | `$.packets[*].llm_instruction_guardrails` | `$.selected_internal_zones[*].llm_instruction_guardrails` | exact copy by zone | Missing or weakened true guardrails block the artifact. |
+| Top-level packet guardrail booleans | root packet guardrail fields | `$.propagated_input_guardrails` | exact copy with required current values | Missing or changed booleans block the artifact. |
+| Global guardrails | `$.global_guardrails` | `$.propagated_guardrails.global_guardrails` | immutable deep copy audit path | Free-text allowed only at this copied path. |
+| Report-stage blocks | contract constants | `$.blocked_claims.global_claims` and `$.comparative_issue_code_summary.report_stage_block_codes` | add as additional blocks | Must not replace, remove, or rename packet blocked claims. |
 
 ## Required Caveat Concepts
 
@@ -327,7 +476,9 @@ Allowed score-related paths:
 
 Text/string leakage rule:
 
-- Any free text field is forbidden in the current artifact.
+- Any free text field is forbidden in the current artifact except immutable copied packet-originated strings under `$.propagated_guardrails.global_guardrails`.
+- The validator must reject free text at any other path, including generated summaries, paraphrased caveats, display labels, claim text, report prose, or translated guardrails.
+- The validator must reject `$.propagated_guardrails.global_guardrails` if it is not byte-for-byte equivalent after JSON parse/serialization to the input `$.global_guardrails` object.
 - Future text validators must reject score-like wording that combines numeric values with score/rank/recommendation terms, including decimal score values, exact component scores, weighted contributions, or exact weight shares.
 
 ## Confidence Aggregation
@@ -373,14 +524,18 @@ Reject if any forbidden top-level or per-zone field appears, including:
 
 ### Required-code propagation gates
 
-Reject if any of these are missing or changed:
+Reject if any code family is missing, changed, moved to a different family, or only present in an aggregate summary. The future validator must enforce the `Code-family propagation matrix` above.
 
-- packet `blocked_claims`;
-- packet `risk_reason_codes`;
-- packet `confidence_reason_codes`;
-- packet `eligibility_reason_codes`;
-- packet component caveat codes;
-- top-level `global_guardrails`.
+Minimum path checks:
+
+- packet `blocked_claims` stay at `selected_internal_zones[*].blocked_claims` and `blocked_claims.packet_claims_by_zone[zone_id]`;
+- packet `risk_reason_codes` stay at `selected_internal_zones[*].risk_reason_codes`;
+- packet `confidence_reason_codes` stay at `selected_internal_zones[*].confidence_reason_codes`;
+- packet `eligibility_reason_codes` stay at `selected_internal_zones[*].eligibility_reason_codes`;
+- component caveat codes stay under `selected_internal_zones[*].component_caveat_codes[component]`;
+- top-level packet guardrail booleans stay under `propagated_input_guardrails`;
+- top-level `global_guardrails` stays under `propagated_guardrails.global_guardrails`;
+- report-stage blocks are added only under `blocked_claims.global_claims` and `comparative_issue_code_summary.report_stage_block_codes`.
 
 Reject if required current codes/concepts are absent when present in packets or global guardrails:
 
@@ -421,7 +576,9 @@ Reject any claim category, phrase ID, or future text that implies:
 ### Status and confidence gates
 
 - Exact `status_flags` names and booleans must match this contract.
-- `report_text_created`, `user_facing_claims_created`, `public_top5_selection_created`, `top5_selection_created`, `exact_public_score_created`, and `recommendation_levels_created` must be false.
+- `structured_review_created` must be true only for successful internal-review artifacts.
+- `report_created`, `report_text_created`, `llm_report_created`, `user_facing_claims_created`, `public_top5_selection_created`, `top5_selection_created`, `exact_public_score_created`, and `recommendation_levels_created` must be false.
+- `propagated_input_guardrails.report_generation_allowed` must be false and must not be interpreted as permission to create report text or a public report artifact.
 - `overall_confidence_ceiling` must be no higher than the lowest packet confidence ceiling.
 - `score_band_internal` must not be converted into a recommendation level or public display score.
 
@@ -452,8 +609,8 @@ This skeleton is illustrative only and is not report prose.
 
 ```json
 {
-  "schema_version": "bizmap_internal_structured_report.v0.2",
-  "artifact_kind": "structured_report_internal_review_dry_run",
+  "schema_version": "bizmap_internal_structured_review.v0.3",
+  "artifact_kind": "structured_review_internal_dry_run",
   "status": "ready_for_internal_review",
   "language_policy": "ru_phrase_ids_only_no_report_prose",
   "input_trace": {
@@ -467,7 +624,8 @@ This skeleton is illustrative only and is not report prose.
   },
   "status_flags": {
     "evidence_packet_created": true,
-    "report_created": true,
+    "structured_review_created": true,
+    "report_created": false,
     "report_text_created": false,
     "llm_report_created": false,
     "user_facing_claims_created": false,
@@ -481,6 +639,14 @@ This skeleton is illustrative only and is not report prose.
     "profile": "quick_service_eatery_phase0",
     "scope_display_metadata_source": "not_available_in_current_packets",
     "display_metadata_required_for_current_artifact": false
+  },
+  "propagated_input_guardrails": {
+    "public_claims_allowed": false,
+    "exact_public_scores_allowed": false,
+    "report_generation_allowed": false,
+    "llm_must_not_rank": true,
+    "llm_must_not_create_new_facts": true,
+    "llm_must_preserve_caveats": true
   },
   "selected_internal_zones": [
     {
@@ -501,6 +667,24 @@ This skeleton is illustrative only and is not report prose.
       "eligibility_reason_codes": ["<exact-packet-eligibility-codes>"]
     }
   ],
+  "comparative_issue_code_summary": {
+    "zone_count": 5,
+    "zone_ids_in_dedup_order": ["<packet-zone-id>"],
+    "blocked_claim_codes": {"<exact-packet-blocked-claim>": ["<packet-zone-id>"]},
+    "risk_reason_codes": {"<exact-packet-risk-code>": ["<packet-zone-id>"]},
+    "confidence_reason_codes": {"<exact-packet-confidence-code>": ["<packet-zone-id>"]},
+    "eligibility_reason_codes": {"<exact-packet-eligibility-code>": ["<packet-zone-id>"]},
+    "report_stage_block_codes": ["report_text_not_created", "public_renderer_blocked"]
+  },
+  "component_issue_code_summary": {
+    "components": {
+      "demand_activity": {"statuses": {"restricted_proxy": ["<packet-zone-id>"]}, "reason_codes": {}, "caveat_codes": {}},
+      "competition_balance": {"statuses": {"restricted_proxy": ["<packet-zone-id>"]}, "reason_codes": {"<exact-component-reason-code>": ["<packet-zone-id>"]}, "caveat_codes": {"<exact-component-caveat-code>": ["<packet-zone-id>"]}},
+      "access_convenience": {"statuses": {"restricted_proxy": ["<packet-zone-id>"]}, "reason_codes": {}, "caveat_codes": {}},
+      "commercial_environment": {"statuses": {"restricted_proxy": ["<packet-zone-id>"]}, "reason_codes": {}, "caveat_codes": {}},
+      "customer_pain_opportunity": {"statuses": {"disabled": ["<packet-zone-id>"]}, "reason_codes": {}, "caveat_codes": {}}
+    }
+  },
   "required_caveat_concepts": [
     "CAVEAT_LIMITED_PROXY_EVIDENCE",
     "CAVEAT_SOURCE_USE_UNRESOLVED",
@@ -512,17 +696,35 @@ This skeleton is illustrative only and is not report prose.
     "packet_claims_by_zone": {
       "<packet-zone-id>": ["<exact-packet-blocked-claims>"]
     }
+  },
+  "validation_contract": {
+    "validator_contract_version": "structured_review_validator_contract.v0.3",
+    "allowed_free_text_paths": ["$.propagated_guardrails.global_guardrails"],
+    "required_exact_false_flags": [
+      "report_created",
+      "report_text_created",
+      "llm_report_created",
+      "user_facing_claims_created",
+      "public_top5_selection_created",
+      "top5_selection_created",
+      "exact_public_score_created",
+      "recommendation_levels_created"
+    ],
+    "required_exact_true_flags": ["evidence_packet_created", "structured_review_created"],
+    "confidence_order": ["very_low", "low", "medium", "high"],
+    "errors": []
   }
 }
 ```
 
 ## Failure Behavior
 
-If required packet fields are missing, malformed, contradictory, or fail guardrail validation, the future implementation must emit a blocked internal error instead of a partial report-like artifact.
+If required packet fields are missing, malformed, contradictory, or fail guardrail validation, the future implementation must emit a blocked internal error instead of a partial review-like artifact.
 
 Required failure behavior:
 
 - `status=blocked_internal_error`;
+- `structured_review_created=false`;
 - `report_created=false`;
 - `report_text_created=false`;
 - `llm_report_created=false`;
@@ -551,6 +753,6 @@ Partial user-facing reports are forbidden because they can silently omit caveats
 
 ## Handoff Verdict
 
-Verdict: `revised_draft_for_recritique`
+Verdict: `rf_fixed_draft_for_recritique`
 
 Recommended next step: rerun bounded critique/review on this revised contract before any JSON Schema, validator, prompt, LLM call, report prose, public rendering, recommendation labels, or report-stage QA implementation.
