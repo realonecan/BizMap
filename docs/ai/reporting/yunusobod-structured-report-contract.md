@@ -1,411 +1,556 @@
-# Yunusobod Structured Report JSON Contract And LLM Guardrails
+# Yunusobod Structured Report Contract
 
-Status: `draft_contract_for_parent_review`
+Status: `revised_draft_for_recritique`
 
-Owner role: Report/Schema Owner
+Owner role: bounded Report/Schema Owner
 
 ## Classification
 
-This file is an internal design contract for the next BizMap reporting artifact. It is not an accepted implementation, not a JSON Schema file, not a prompt execution result, not a production prompt, and not a generated report.
+This file is a revised internal design contract for the next BizMap reporting-layer artifact. It is not an accepted schema, not a validator, not a prompt, not a model/API design, not an LLM call, not report prose, and not public/user-facing output.
 
-The next artifact boundary is limited to:
+Allowed scope for this revision:
 
-- structured report JSON contract after Data-QA-accepted evidence packets;
-- vendor-agnostic LLM prompt guardrails for a future implementation.
+- define an internal structured-review artifact that can be built only from Data-QA-accepted evidence packets;
+- define vendor-agnostic guardrails and validation requirements for a later implementation owner;
+- keep all public rendering, report prose, recommendation labels, exact public scores, and user-facing claims blocked.
 
-Out of scope for this file:
+Forbidden scope for this revision:
 
-- report prose generation;
-- LLM/API calls;
-- model, SDK, or provider selection;
-- implementation code;
-- public top-5 recommendation release;
+- JSON Schema implementation;
+- validator implementation;
+- production prompt text;
+- LLM/API/model/SDK/provider details;
+- generated report prose;
+- public top-5 recommendations;
 - exact public score display;
+- recommendation levels;
 - production/source-use-safe claims.
 
-## Input Boundary
+## Input Source Policy
 
-Allowed input is the Data-QA-accepted internal/offline evidence packet artifact with scope `offline_pilot_internal_only`.
+The current accepted input is exactly one evidence packet artifact with:
 
-The report stage may read only packet fields and upstream audit fields already present in those packets. It may not use raw source files, formula tables, ranking tables, chat history, local knowledge, web search, or inferred facts as additional evidence.
+- `artifact_kind=evidence_packet_internal_dry_run`;
+- `packet_scope=offline_pilot_internal_only`;
+- `public_claims_allowed=false`;
+- `exact_public_scores_allowed=false`;
+- `report_generation_allowed=false`;
+- `packets.length=selected_zone_count=5`.
 
-Evidence packet facts may be transformed only by:
+The report stage may read only fields already present in that artifact:
 
-- summarizing packet-provided reasons, caveats, and component evidence;
-- rephrasing packet facts in Russian;
-- comparing packet-provided zones in their existing deterministic order;
-- converting internal reason codes into approved Russian caveat wording;
-- grouping repeated caveats without dropping their meaning;
-- copying trace/audit identifiers needed for validation.
+- top-level packet artifact fields: `schema_version`, `artifact_kind`, `packet_scope`, `generated_at`, `wrapper_run_id`, `district_code`, `profile`, `selected_zone_count`, status flags, `global_guardrails`, and `packets`;
+- per-packet fields: `zone_id`, `h3_index`, `dedup_rank_internal`, `pre_dedup_rank_internal`, `anchor_lon`, `anchor_lat`, `confidence_ceiling`, `score_band_internal`, `component_evidence`, `source_proxy_snapshot`, `confidence_reason_codes`, `risk_reason_codes`, `blocked_claims`, `eligibility_reason_codes`, and `llm_instruction_guardrails`.
 
-## Blocked Uses Preserved
+The current contract must not require absent packet fields, including:
 
-The report contract must preserve these blocked uses until a later implementation and Data QA explicitly lift them:
+- `city_name_ru`;
+- `district_name_ru`;
+- `profile_name_ru`;
+- public/display zone labels;
+- packet IDs beyond `zone_id` and `h3_index`;
+- road, pedestrian, parking, crossing, or intersection sub-counts beyond the current `source_proxy_snapshot`.
 
-- no report prose generation yet;
-- no public top-5 recommendations;
-- no exact public suitability scores or display scores;
-- no recommendation levels unless a later accepted mapping defines safe coarse labels;
-- no production-ready, source-use-safe, license-safe, or validated-market-evidence claims;
-- no revenue, profit, customer-count, footfall, rent, business-success, or probability-of-success prediction;
-- no confidence upgrade beyond packet `confidence_ceiling`;
-- no new facts outside evidence packets;
-- no conversion of proxy/capped evidence into validated measured evidence;
-- no claims that OSM absence means real-world absence;
-- no direct saturation, chain pressure, competitor quality, attendance/activity, review pain, freshness, sentiment, parking, walkability, frontage, rent, vacancy, or travel-time claims when those signals are disabled or proxy-only.
+Scope/display metadata policy:
 
-## Proposed Structured Report JSON Shape
+- Current internal artifact must use ID-only scope fields copied from packets: `district_code` and `profile`.
+- Russian display labels are blocked in the current artifact.
+- If future public rendering needs city/district/profile labels, they must come from either:
+  - a future evidence-packet extension accepted by Data QA; or
+  - a separately approved constants artifact with version, source owner, allowed keys, and artifact hash.
+- Such constants are not approved by this revision and must not be silently hard-coded in the report implementation.
 
-The future report artifact should be JSON first. All user-readable strings must be Russian-first. Field names may remain stable snake_case for implementation, but values intended for display must be Russian.
+## Artifact Boundary
 
-Required top-level sections:
+The next artifact is an internal structured-review object, not a public report. It must be named and shaped so it cannot be mistaken for user-facing recommendations.
+
+Required top-level shape:
 
 ```json
 {
-  "schema_version": "bizmap_structured_report.v0.1",
-  "artifact_kind": "structured_report_contract_dry_run",
+  "schema_version": "bizmap_internal_structured_report.v0.2",
+  "artifact_kind": "structured_report_internal_review_dry_run",
   "status": "blocked_internal_draft|ready_for_internal_review|blocked_internal_error",
-  "language": "ru",
-  "metadata": {},
-  "scope": {},
-  "zones": [],
-  "comparative_summary": {},
-  "component_summaries": {},
-  "caveats": [],
-  "confidence_explanation": {},
-  "offline_validation_checklist": [],
-  "blocked_claims": [],
-  "audit_trace": {},
-  "validation": {}
+  "language_policy": "ru_phrase_ids_only_no_report_prose",
+  "input_trace": {},
+  "status_flags": {},
+  "scope_ids": {},
+  "selected_internal_zones": [],
+  "comparative_issue_code_summary": {},
+  "component_issue_code_summary": {},
+  "required_caveat_concepts": [],
+  "offline_validation_task_ids": [],
+  "propagated_guardrails": {},
+  "blocked_claims": {},
+  "validation_contract": {}
 }
 ```
 
-### `metadata`
+Forbidden top-level sections in this stage:
 
-Required fields:
+- `zones`;
+- `comparative_summary`;
+- `component_summaries`;
+- `display_*`;
+- `*_ru`;
+- `report_text`;
+- `prose`;
+- `recommendations`;
+- `public_top5`;
+- `recommendation_levels`.
 
-- `report_contract_version`: contract/schema version string.
-- `created_at`: generation timestamp from the report implementation, if generated later.
-- `input_artifact_kind`: must equal the accepted evidence packet artifact kind.
-- `input_packet_scope`: must equal `offline_pilot_internal_only`.
-- `district_name_ru`: Russian display name from packet or approved scope metadata.
-- `district_code`: district code from packet metadata.
-- `profile_id`: quick-service pilot profile identifier.
-- `profile_name_ru`: Russian display name for the profile.
-- `report_stage`: `structured_json_internal_only`.
-- `public_claims_allowed`: must be `false` for this contract stage.
+Rationale: the current artifact may organize packet evidence for internal review, but it must not create renderer-ready text or public recommendation copy.
 
-### `scope`
+## Required Status Flags
 
-Required fields:
-
-- `city_name_ru`: `Ташкент` for the current pilot if present in accepted scope metadata.
-- `district_name_ru`: Yunusobod Russian display label.
-- `analysis_unit_ru`: Russian description of micro-zone/H3-grid candidate without exposing unnecessary H3 mechanics to normal users.
-- `catchment_description_ru`: neutral 500m catchment wording, explicitly framed as pilot/proxy.
-- `ranking_basis_ru`: states that ordering comes from deterministic scorecard/ranking packets, not the LLM.
-- `source_limitations_ru`: short Russian list of capped/proxy/source-use limitations.
-- `not_a_success_prediction_ru`: required disclaimer that BizMap is decision support, not a success/revenue guarantee.
-
-### `zones`
-
-One object per packet, preserving packet order. The zone object exposes rank/label/confidence/reasons without exact internal score.
-
-Required per-zone fields:
-
-- `zone_ref`: packet `zone_id`.
-- `h3_ref`: packet `h3_index`, internal/audit only; renderer may hide it.
-- `display_rank`: integer copied from packet deterministic rank/order.
-- `display_label_ru`: neutral Russian placeholder such as `Зона 1`; may include accepted mahalla/context label only if packet provides it.
-- `coarse_recommendation_label_ru`: nullable. Must remain `null` until a later accepted label mapping exists. It must not be invented by the LLM.
-- `confidence_label`: copied from packet `confidence_ceiling`; must not be higher than packet confidence.
-- `confidence_label_ru`: Russian rendering of the same or lower confidence.
-- `score_band_label_internal`: optional internal score-band label copied from packet if present; must not expose exact score or imply calibrated public score.
-- `why_ranked_here_ru`: Russian bullet strings grounded in packet component evidence and reason codes.
-- `main_strengths_ru`: Russian list, only from packet-positive/restricted-proxy evidence.
-- `main_risks_ru`: Russian list from packet risk and caveat codes.
-- `missing_or_disabled_signals_ru`: Russian list for disabled or missing signals.
-- `component_badges`: component-level status summary; no exact component scores in public/display fields.
-- `offline_checks_ru`: zone-specific field checks derived from packet guardrails.
-- `trace`: packet lineage and validation references.
-
-Excluded from per-zone public/display fields:
-
-- `internal_formula_score_after_risk_0_100`;
-- exact component scores;
-- exact weighted contributions;
-- exact rank-countable weight shares;
-- raw competitor/customer/revenue claims not present and approved in packets.
-
-### `comparative_summary`
-
-Required fields:
-
-- `summary_ru`: short Russian comparison of the provided zones, not a general market essay.
-- `relative_positioning_ru`: compares packet-provided strengths/risks between zones in existing rank order.
-- `tradeoffs_ru`: explicit tradeoffs such as proxy demand vs. source uncertainty, access proxy vs. field verification.
-- `no_reranking_statement_ru`: states that the report explains deterministic order and does not re-rank zones.
-
-### `component_summaries`
-
-Required component keys:
-
-- `demand_activity`
-- `competition_balance`
-- `access_convenience`
-- `commercial_environment`
-- `customer_pain_opportunity`
-- `confidence`
-
-Each component summary must include:
-
-- `status`: `enabled`, `restricted_proxy`, or `disabled`, copied/derived from packets.
-- `summary_ru`: Russian summary of available packet evidence.
-- `allowed_claim_level`: `proxy_context_only`, `disabled`, or later accepted value.
-- `caveats_ru`: Russian caveats that preserve source restrictions.
-- `missing_or_disabled_inputs`: packet-derived disabled inputs.
-
-Current expected statuses:
-
-- demand/activity: `restricted_proxy`;
-- competition balance: `restricted_proxy`;
-- access/convenience: `restricted_proxy`;
-- commercial environment: `restricted_proxy`;
-- customer pain opportunity: `disabled`;
-- confidence: `enabled`.
-
-### `caveats`
-
-Required caveats must include Russian wording equivalent to:
-
-- Signals are preliminary and based on capped/proxy Phase 0 evidence.
-- Source-use status is unresolved; this is not production/source-use-safe output.
-- Demand/activity and competition are proxy signals, not exhaustive measured market demand.
-- Access, walkability, parking, frontage, rent, vacancy, and travel time require field validation.
-- Customer pain opportunity is disabled until accepted review-pain evidence exists.
-- Offline validation is required before renting, buying, signing, financing, or opening.
-
-### `confidence_explanation`
-
-Required fields:
-
-- `overall_confidence_label`: maximum of the packet confidence ceilings only if all packets support it; otherwise the lower conservative label.
-- `overall_confidence_label_ru`.
-- `why_not_high_confidence_ru`: must explain capped Yandex, OSM proxy-only fields, source-use unresolved, disabled review/attendance/chain signals, and unresolved duplicate/taxonomy policy where present.
-- `per_zone_confidence`: list keyed by `zone_ref`, copied from packet ceilings and reasons.
-- `confidence_not_suitability_ru`: required statement that confidence is separate from suitability/rank.
-
-### `offline_validation_checklist`
-
-Required checklist categories:
-
-- `visit_zone_on_foot_ru`
-- `check_real_pedestrian_flow_ru`
-- `check_competitor_mix_and_chains_ru`
-- `check_access_parking_crossings_visibility_ru`
-- `check_rent_vacancy_and_frontage_ru`
-- `check_delivery_takeaway_conditions_ru`
-- `verify_peak_hours_ru`
-- `confirm_source_and_legal_use_before_publication_ru`
-
-Each item must be actionable and must not imply that the current artifact already validated the item.
-
-### `blocked_claims`
-
-Must preserve packet/global blocked claims and add report-stage blocked claims:
-
-- `report_prose_not_generated`
-- `public_top5_recommendations_blocked`
-- `exact_public_score_blocked`
-- `recommendation_levels_blocked_until_mapping_defined`
-- `production_claims_blocked`
-- `source_use_safe_claims_blocked`
-- `revenue_profit_customer_count_prediction_blocked`
-- `confidence_upgrade_blocked`
-- `new_facts_blocked`
-- `access_walkability_parking_claims_blocked`
-- `review_pain_claims_blocked`
-
-### `audit_trace`
-
-Required fields:
-
-- `input_schema_version`
-- `input_artifact_kind`
-- `input_packet_scope`
-- `input_packet_count`
-- `input_packet_ids`
-- `zone_ids`
-- `h3_indexes`
-- `packet_order_preserved`: boolean.
-- `llm_reranking_performed`: must be `false`.
-- `new_zone_ids_created`: must be `false`.
-- `exact_score_public_fields_present`: must be `false`.
-- `confidence_upgraded`: must be `false`.
-- `source_use_safe_wording_present`: must be `false`.
-- `guardrail_validation_passed`: boolean.
-- `validation_issue_codes`: list.
-
-## Minimal Illustrative Skeleton
-
-This skeleton uses placeholders only and must not be treated as selected-zone prose.
+The artifact must carry one exact `status_flags` object. Field names must align with upstream packet flags:
 
 ```json
 {
-  "schema_version": "bizmap_structured_report.v0.1",
-  "artifact_kind": "structured_report_contract_dry_run",
-  "status": "blocked_internal_draft",
-  "language": "ru",
-  "metadata": {
-    "report_contract_version": "v0.1",
+  "evidence_packet_created": true,
+  "report_created": true,
+  "report_text_created": false,
+  "llm_report_created": false,
+  "user_facing_claims_created": false,
+  "public_top5_selection_created": false,
+  "top5_selection_created": false,
+  "exact_public_score_created": false,
+  "recommendation_levels_created": false
+}
+```
+
+Rules:
+
+- `report_created=true` means only this internal structured-review JSON exists.
+- `report_text_created=false` is mandatory; no prose report exists.
+- `llm_report_created=false` is mandatory for deterministic implementation, dry-run, blocked-error, and pre-LLM validation artifacts. A later LLM-producing stage must be separately approved before this flag may become true.
+- All public/user-facing flags must remain false.
+- The validator must reject aliases such as `report_prose_created`; only the exact flag names above are valid.
+
+Failure artifact exception:
+
+- If packet validation fails before an internal report can be assembled, `status=blocked_internal_error` and `report_created=false`.
+- In that failure mode, the artifact may contain only `input_trace`, `status_flags`, `blocked_claims`, and `validation_contract.errors`.
+
+## Required Field Mapping
+
+### `input_trace`
+
+Required fields and sources:
+
+| Field | Source | Rule |
+| --- | --- | --- |
+| `input_schema_version` | `$.schema_version` | exact copy |
+| `input_artifact_kind` | `$.artifact_kind` | must equal `evidence_packet_internal_dry_run` |
+| `input_packet_scope` | `$.packet_scope` | must equal `offline_pilot_internal_only` |
+| `input_wrapper_run_id` | `$.wrapper_run_id` | exact copy |
+| `input_packet_count` | `$.selected_zone_count` and `$.packets.length` | both must equal 5 |
+| `packet_order_preserved` | implementation audit | must be true |
+| `llm_reranking_performed` | implementation audit | must be false |
+| `new_zone_ids_created` | implementation audit | must be false |
+| `removed_packet_zones` | implementation audit | must be empty |
+
+### `scope_ids`
+
+Required fields and sources:
+
+| Field | Source | Rule |
+| --- | --- | --- |
+| `district_code` | `$.district_code` | exact copy |
+| `profile` | `$.profile` | exact copy |
+| `scope_display_metadata_source` | constant string | `not_available_in_current_packets` |
+| `display_metadata_required_for_current_artifact` | constant boolean | false |
+
+No city, district, profile, or zone display labels are required or allowed in the current artifact.
+
+### `selected_internal_zones`
+
+One object per input packet, preserving `dedup_rank_internal` order.
+
+Required fields and sources:
+
+| Field | Source | Rule |
+| --- | --- | --- |
+| `zone_id` | `$.packets[*].zone_id` | exact copy |
+| `h3_index` | `$.packets[*].h3_index` | exact copy, internal only |
+| `dedup_rank_internal` | `$.packets[*].dedup_rank_internal` | exact copy |
+| `pre_dedup_rank_internal` | `$.packets[*].pre_dedup_rank_internal` | exact copy |
+| `anchor_lon` | `$.packets[*].anchor_lon` | exact copy, audit only |
+| `anchor_lat` | `$.packets[*].anchor_lat` | exact copy, audit only |
+| `confidence_ceiling` | `$.packets[*].confidence_ceiling` | exact copy |
+| `score_band_internal` | `$.packets[*].score_band_internal` | exact copy; must not be rendered as recommendation strength |
+| `component_statuses` | `$.packets[*].component_evidence.*.status` | exact component/status map |
+| `component_reason_codes` | `$.packets[*].component_evidence.*.reason_codes` | exact copy by component |
+| `component_caveat_codes` | `$.packets[*].component_evidence.*.caveats` | exact copy by component |
+| `source_proxy_snapshot` | `$.packets[*].source_proxy_snapshot` | exact copy |
+| `confidence_reason_codes` | `$.packets[*].confidence_reason_codes` | exact copy |
+| `risk_reason_codes` | `$.packets[*].risk_reason_codes` | exact copy |
+| `blocked_claims` | `$.packets[*].blocked_claims` | exact copy |
+| `eligibility_reason_codes` | `$.packets[*].eligibility_reason_codes` | exact copy |
+| `llm_instruction_guardrails` | `$.packets[*].llm_instruction_guardrails` | exact copy |
+
+Forbidden per-zone fields:
+
+- `why_ranked_here_ru`;
+- `main_strengths_ru`;
+- `main_risks_ru`;
+- `display_rank`;
+- `display_label_ru`;
+- `coarse_recommendation_label_ru`;
+- `confidence_label_ru`;
+- any exact score field copied from `internal_diagnostics`;
+- any public/display claim string.
+
+## Lossless Guardrail Propagation
+
+The artifact must preserve packet restrictions without narrowing them.
+
+Required propagation:
+
+- `propagated_guardrails.global_guardrails` must be a deep copy of `$.global_guardrails`.
+- Each `selected_internal_zones[*]` must carry exact copies of packet:
+  - `blocked_claims`;
+  - `risk_reason_codes`;
+  - `confidence_reason_codes`;
+  - `eligibility_reason_codes`;
+  - component caveat codes;
+  - `llm_instruction_guardrails`.
+- `blocked_claims.packet_claims_by_zone[zone_id]` must equal each packet's `blocked_claims`.
+- `blocked_claims.global_claims` must include global report-stage blocks without replacing packet blocks.
+
+Required current report-stage blocked claims:
+
+- `report_text_not_created`;
+- `public_top5_recommendations_blocked`;
+- `exact_public_score_blocked`;
+- `recommendation_levels_blocked_until_mapping_defined`;
+- `production_claims_blocked`;
+- `source_use_safe_claims_blocked`;
+- `revenue_profit_customer_count_prediction_blocked`;
+- `confidence_upgrade_blocked`;
+- `new_facts_blocked`;
+- `access_walkability_parking_claims_blocked`;
+- `review_pain_claims_blocked`;
+- `public_renderer_blocked`;
+- `display_metadata_not_available_in_current_packets`.
+
+The validator must fail if any packet code disappears from the internal structured artifact.
+
+## Required Caveat Concepts
+
+Do not require long exact Russian sentences. The current artifact must carry required caveat concept IDs and optional future phrase IDs. Russian wording belongs to a later renderer/prompt layer.
+
+Required caveat concept IDs:
+
+- `CAVEAT_LIMITED_PROXY_EVIDENCE`;
+- `CAVEAT_SOURCE_USE_UNRESOLVED`;
+- `CAVEAT_DEMAND_COMPETITION_NOT_EXHAUSTIVE`;
+- `CAVEAT_ACCESS_FIELD_VERIFICATION_REQUIRED`;
+- `CAVEAT_CUSTOMER_PAIN_DISABLED`;
+- `CAVEAT_NO_SUCCESS_REVENUE_PROFIT_PREDICTION`;
+- `CAVEAT_CONFIDENCE_NOT_SUITABILITY`;
+- `CAVEAT_OFFLINE_VALIDATION_BEFORE_COMMITMENT`;
+- `CAVEAT_OSM_ABSENCE_NOT_REAL_WORLD_ABSENCE`;
+- `CAVEAT_OSM_YANDEX_DUPLICATE_POLICY_UNRESOLVED`.
+
+Future Russian phrase handling:
+
+- A later renderer may map concept IDs to approved Russian phrase IDs.
+- Exact sentence matching is forbidden as the primary validation method.
+- Any future Russian text validation must check UTF-8 roundtrip and reject mojibake markers such as `Р`, `СЃ`, `СЌ`, `С‚`, `С‡`, and replacement character `�`.
+- Future rendered strings must be validated separately from this internal artifact.
+
+## Component Claim Rules
+
+Current expected component statuses:
+
+| Component | Required status | Allowed current interpretation |
+| --- | --- | --- |
+| `demand_activity` | `restricted_proxy` | proxy context only |
+| `competition_balance` | `restricted_proxy` | proxy context only |
+| `access_convenience` | `restricted_proxy` | proxy context only |
+| `commercial_environment` | `restricted_proxy` | proxy context only |
+| `customer_pain_opportunity` | `disabled` | disabled/null only |
+
+Competition rule:
+
+- Positive competition claims are forbidden while direct saturation, chain pressure, and competitor quality are disabled.
+- The artifact must not include phrase IDs, claim categories, or text implying:
+  - manageable competition;
+  - low saturation;
+  - weak chain pressure;
+  - low competitor quality;
+  - competitor weakness;
+  - validated competition advantage.
+- Allowed current competition output is limited to preserving codes such as `competition_proxy_not_exhaustive`, `direct_saturation_disabled_missing_taxonomy`, `chain_taxonomy_disabled`, and field-verification caveat concepts.
+
+Access/convenience rule:
+
+- Positive access/convenience claims are forbidden until Q-0044 is resolved or packets are extended with accepted sub-counts plus caveats.
+- The artifact must not include phrase IDs, claim categories, or text implying:
+  - validated access convenience;
+  - good parking;
+  - walkability strength;
+  - convenient crossings;
+  - strong visibility/frontage;
+  - short travel time;
+  - easy approach.
+- Allowed current access output is limited to preserving proxy/caveat codes such as `osm_access_fields_are_proxy_only`, `walkability_parking_travel_time_claims_blocked`, and `field_verification_required`.
+
+Customer-pain rule:
+
+- `customer_pain_opportunity.status` must remain `disabled`.
+- `customer_pain_opportunity.component_score_0_100` must not be copied into the report artifact.
+- No positive review-pain, freshness, sentiment, or dissatisfaction opportunity claim is allowed.
+
+## Exact-Score Leakage Rules
+
+The internal structured report must not copy `internal_diagnostics` from packets.
+
+Recursive denylist for field names anywhere in the report artifact:
+
+- `internal_formula_score_after_risk_0_100`;
+- `component_scores_0_100`;
+- `component_contributions`;
+- `max_possible_score_current_components_0_100`;
+- `row_risk_penalty_points`;
+- any key matching `*_component_score_0_100`;
+- any key matching `*_weighted_contribution`;
+- any key matching `*weight_share*`;
+- any key matching `*public_score*` except the boolean flag `exact_public_score_created=false`.
+
+Allowed score-related paths:
+
+- `$.selected_internal_zones[*].score_band_internal`;
+- `$.status_flags.exact_public_score_created=false`;
+- `$.blocked_claims.*` values that include `exact_public_score_blocked`.
+
+Text/string leakage rule:
+
+- Any free text field is forbidden in the current artifact.
+- Future text validators must reject score-like wording that combines numeric values with score/rank/recommendation terms, including decimal score values, exact component scores, weighted contributions, or exact weight shares.
+
+## Confidence Aggregation
+
+Required confidence ordering:
+
+`very_low < low < medium < high`
+
+Report-level confidence must be deterministic:
+
+- `overall_confidence_ceiling = min(selected_internal_zones[*].confidence_ceiling)` using the ordering above.
+- The report layer may choose a lower confidence, but never a higher one.
+- If any packet has an unknown or invalid confidence label, the artifact must be `blocked_internal_error`.
+- `confidence_upgraded` must be false in validation audit.
+- Confidence must remain separate from suitability/rank and must not be blended into score, label, or recommendation level.
+
+## Validation Gates For Later Implementation
+
+A later implementation must block output unless all gates pass.
+
+### Required-field gates
+
+- Required top-level fields are present exactly as listed in `Artifact Boundary`.
+- `selected_internal_zones.length` equals input `packets.length`.
+- Each selected zone maps to exactly one packet by `zone_id` and `h3_index`.
+- Packet order by `dedup_rank_internal` is preserved.
+- No new, merged, split, or removed zones exist.
+- `scope_ids` uses only packet-provided IDs unless a future approved constants artifact is explicitly accepted.
+
+### Forbidden-path gates
+
+Reject if any forbidden top-level or per-zone field appears, including:
+
+- `zones`;
+- `display_*`;
+- `*_ru`;
+- `report_text`;
+- `prose`;
+- `recommendations`;
+- `public_top5`;
+- `recommendation_levels`;
+- any exact-score denylist path.
+
+### Required-code propagation gates
+
+Reject if any of these are missing or changed:
+
+- packet `blocked_claims`;
+- packet `risk_reason_codes`;
+- packet `confidence_reason_codes`;
+- packet `eligibility_reason_codes`;
+- packet component caveat codes;
+- top-level `global_guardrails`.
+
+Reject if required current codes/concepts are absent when present in packets or global guardrails:
+
+- `source_use_unresolved`;
+- `source_use_unresolved_blocks_claims`;
+- `source_use_unresolved_blocks_claims_only`;
+- `capped_yandex_restricted_proxy`;
+- `osm_proxy_only`;
+- `competition_proxy_not_exhaustive`;
+- `direct_saturation_disabled_missing_taxonomy`;
+- `chain_taxonomy_disabled`;
+- `attendance_disabled_missing_accepted_source`;
+- `review_pain_disabled_capped_reviews_parser_join_only`;
+- `osm_yandex_duplicate_policy_unresolved`;
+- `osm_yandex_duplicate_policy_unresolved_blocks_merge`;
+- `competitor_saturation_claims_blocked`;
+- `chain_pressure_claims_blocked`;
+- `attendance_activity_claims_blocked`;
+- `access_walkability_parking_claims_blocked`;
+- `review_pain_claims_blocked`;
+- `exact_public_score_blocked`;
+- `production_claims_blocked`.
+
+### Forbidden claim category gates
+
+Reject any claim category, phrase ID, or future text that implies:
+
+- revenue, profit, customer count, footfall, rent affordability, or probability of success prediction;
+- production readiness, legal/source-use clearance, or public-publishing safety;
+- exhaustive measured market demand or exhaustive competition coverage;
+- direct saturation, chain pressure, competitor quality, attendance/activity, review pain, review freshness, or sentiment evidence;
+- positive access, parking, walkability, visibility/frontage, crossing, travel-time, or approach convenience;
+- OSM absence as real-world absence;
+- public top-5 recommendation framing;
+- recommendation levels or public score bands;
+- "best", "guaranteed", "safe to open", or equivalent success language.
+
+### Status and confidence gates
+
+- Exact `status_flags` names and booleans must match this contract.
+- `report_text_created`, `user_facing_claims_created`, `public_top5_selection_created`, `top5_selection_created`, `exact_public_score_created`, and `recommendation_levels_created` must be false.
+- `overall_confidence_ceiling` must be no higher than the lowest packet confidence ceiling.
+- `score_band_internal` must not be converted into a recommendation level or public display score.
+
+### Encoding and path hygiene gates
+
+- No real local paths may appear in any output string.
+- If future Russian text is introduced by a separately approved renderer, it must pass UTF-8 roundtrip and mojibake checks.
+- The current internal artifact must not contain Russian prose, long user-facing sentences, or renderer-ready copy.
+
+## Offline Validation Task IDs
+
+The current artifact may include task IDs only, not prose checklist items:
+
+- `OFFLINE_VISIT_ZONE_ON_FOOT`;
+- `OFFLINE_CHECK_REAL_PEDESTRIAN_FLOW`;
+- `OFFLINE_CHECK_COMPETITOR_MIX_AND_CHAINS`;
+- `OFFLINE_CHECK_ACCESS_PARKING_CROSSINGS_VISIBILITY`;
+- `OFFLINE_CHECK_RENT_VACANCY_AND_FRONTAGE`;
+- `OFFLINE_CHECK_DELIVERY_TAKEAWAY_CONDITIONS`;
+- `OFFLINE_VERIFY_PEAK_HOURS`;
+- `OFFLINE_CONFIRM_SOURCE_AND_LEGAL_USE_BEFORE_PUBLICATION`.
+
+These task IDs must not imply that the current artifact has already validated those items.
+
+## Minimal Internal Skeleton
+
+This skeleton is illustrative only and is not report prose.
+
+```json
+{
+  "schema_version": "bizmap_internal_structured_report.v0.2",
+  "artifact_kind": "structured_report_internal_review_dry_run",
+  "status": "ready_for_internal_review",
+  "language_policy": "ru_phrase_ids_only_no_report_prose",
+  "input_trace": {
+    "input_artifact_kind": "evidence_packet_internal_dry_run",
     "input_packet_scope": "offline_pilot_internal_only",
-    "report_stage": "structured_json_internal_only",
-    "public_claims_allowed": false
-  },
-  "scope": {
-    "ranking_basis_ru": "Порядок зон взят из детерминированного скоринга; текстовый этап его не меняет.",
-    "not_a_success_prediction_ru": "Это вспомогательный анализ для отбора зон, а не прогноз выручки или гарантия успеха."
-  },
-  "zones": [
-    {
-      "zone_ref": "<packet-zone-id>",
-      "h3_ref": "<packet-h3-index>",
-      "display_rank": 1,
-      "display_label_ru": "Зона 1",
-      "coarse_recommendation_label_ru": null,
-      "confidence_label": "<packet-confidence-ceiling>",
-      "confidence_label_ru": "<russian-confidence-label>",
-      "why_ranked_here_ru": ["<packet-grounded-reason>"],
-      "main_strengths_ru": ["<packet-grounded-strength>"],
-      "main_risks_ru": ["<packet-grounded-risk>"],
-      "missing_or_disabled_signals_ru": ["<packet-grounded-disabled-signal>"],
-      "component_badges": {
-        "demand_activity": {"status": "restricted_proxy"},
-        "customer_pain_opportunity": {"status": "disabled"}
-      },
-      "offline_checks_ru": ["<packet-derived-field-check>"],
-      "trace": {"packet_order_preserved": true}
-    }
-  ],
-  "blocked_claims": ["exact_public_score_blocked", "new_facts_blocked"],
-  "audit_trace": {
+    "input_packet_count": 5,
+    "packet_order_preserved": true,
     "llm_reranking_performed": false,
     "new_zone_ids_created": false,
-    "exact_score_public_fields_present": false,
-    "confidence_upgraded": false
+    "removed_packet_zones": []
+  },
+  "status_flags": {
+    "evidence_packet_created": true,
+    "report_created": true,
+    "report_text_created": false,
+    "llm_report_created": false,
+    "user_facing_claims_created": false,
+    "public_top5_selection_created": false,
+    "top5_selection_created": false,
+    "exact_public_score_created": false,
+    "recommendation_levels_created": false
+  },
+  "scope_ids": {
+    "district_code": "1726266",
+    "profile": "quick_service_eatery_phase0",
+    "scope_display_metadata_source": "not_available_in_current_packets",
+    "display_metadata_required_for_current_artifact": false
+  },
+  "selected_internal_zones": [
+    {
+      "zone_id": "<packet-zone-id>",
+      "h3_index": "<packet-h3-index>",
+      "dedup_rank_internal": 1,
+      "pre_dedup_rank_internal": 1,
+      "confidence_ceiling": "medium",
+      "score_band_internal": "<packet-score-band>",
+      "component_statuses": {
+        "competition_balance": "restricted_proxy",
+        "access_convenience": "restricted_proxy",
+        "customer_pain_opportunity": "disabled"
+      },
+      "risk_reason_codes": ["<exact-packet-risk-codes>"],
+      "blocked_claims": ["<exact-packet-blocked-claims>"],
+      "confidence_reason_codes": ["<exact-packet-confidence-codes>"],
+      "eligibility_reason_codes": ["<exact-packet-eligibility-codes>"]
+    }
+  ],
+  "required_caveat_concepts": [
+    "CAVEAT_LIMITED_PROXY_EVIDENCE",
+    "CAVEAT_SOURCE_USE_UNRESOLVED",
+    "CAVEAT_OFFLINE_VALIDATION_BEFORE_COMMITMENT"
+  ],
+  "offline_validation_task_ids": ["OFFLINE_VISIT_ZONE_ON_FOOT"],
+  "blocked_claims": {
+    "global_claims": ["report_text_not_created", "public_renderer_blocked"],
+    "packet_claims_by_zone": {
+      "<packet-zone-id>": ["<exact-packet-blocked-claims>"]
+    }
   }
 }
 ```
 
-## Prompt Guardrails For Future Implementation
-
-These are rules and constraints, not a final production prompt.
-
-### Allowed Transformations
-
-- Write all display text in Russian.
-- Explain deterministic packet order without changing it.
-- Summarize each zone using only packet-provided component evidence, reason codes, risk codes, confidence codes, blocked claims, and guardrails.
-- Translate internal reason codes into approved neutral Russian wording.
-- Collapse repeated caveats if the same meaning remains visible.
-- Produce concise comparative summaries across packet zones.
-- Produce offline validation checklist items derived from packet caveats.
-
-### Forbidden Transformations
-
-- Do not re-rank zones or change packet order.
-- Do not create new zone IDs, merge zones, split zones, or add extra zones.
-- Do not invent missing metrics, counts, places, streets, competitors, customer behavior, rent, frontage, parking, traffic, footfall, revenue, profit, or demand.
-- Do not expose exact internal scores or exact component scores in public/display fields.
-- Do not convert score bands into calibrated public scores.
-- Do not upgrade confidence.
-- Do not claim high confidence when packets cap confidence at medium/low/very-low.
-- Do not convert capped Yandex counts into exhaustive market coverage.
-- Do not convert OSM/access proxy fields into validated access, walkability, parking, frontage, travel-time, or commercial-street claims.
-- Do not convert disabled customer-pain, review freshness, sentiment, attendance/activity, direct saturation, chain pressure, or competitor-quality signals into evidence.
-- Do not name or shame individual competitors unless a later accepted contract explicitly allows it.
-- Do not claim source-use safety, legal clearance, production readiness, or public-publishing safety.
-- Do not add vendor/API/model details.
-
-### Required Caveat Language
-
-Future prompt rules must force Russian caveat language equivalent to:
-
-- "Сигналы спроса, конкуренции и окружения на этом этапе являются ограниченными прокси-сигналами, а не полной рыночной проверкой."
-- "Источник и право production/public использования данных требуют отдельного подтверждения."
-- "Уровень уверенности не повышается текстовым этапом и остаётся ограничен качеством входных evidence packets."
-- "Перед арендой, покупкой, финансированием или открытием нужна офлайн-проверка на месте."
-- "Отсутствие наблюдений в прокси-источниках не означает отсутствие объектов или спроса в реальности."
-
-### Missing Or Disabled Signals
-
-If a signal is missing, disabled, capped, or proxy-only:
-
-- state it as a limitation or field-check item;
-- do not treat it as zero;
-- do not use it as positive opportunity;
-- do not use it as negative real-world absence;
-- do not fill it from general knowledge or assumptions.
-
-Current disabled/restricted examples:
-
-- customer pain opportunity: disabled;
-- direct saturation, chain pressure, competitor quality: disabled;
-- attendance/activity: disabled;
-- review pain, freshness, sentiment: disabled;
-- access/parking/walkability/frontage: proxy-only and user-facing claims blocked;
-- OSM/Yandex duplicate/taxonomy policy: unresolved;
-- source-use status: unresolved.
-
-## Validation Gates For Future Implementation
-
-A future implementation must block output unless all gates pass:
-
-- JSON schema validation against the accepted report schema.
-- Packet-to-report traceability: every zone in the report maps to exactly one input packet; packet order is preserved.
-- No forbidden claim scan: revenue/profit/customer count/success prediction, production/source-use-safe wording, validated-demand wording, public top-5 wording, and unsupported exactness are absent.
-- No exact score leakage outside explicitly internal/audit-only fields; public/display sections contain no exact internal score or exact component score.
-- No new zone IDs, no removed selected packet zones, no merged/split zones.
-- No LLM re-ranking; `display_rank` must match packet order/rank.
-- No confidence upgrade; report confidence cannot exceed packet `confidence_ceiling`.
-- No source-use-safe wording.
-- Russian language check for all display strings.
-- Offline checklist presence and non-empty actionable items.
-- Required caveat presence.
-- Disabled signal preservation: disabled fields remain described as disabled/missing, not as evidence.
-- Missing/proxy evidence handling: no zero-fill or absence-as-real-world-absence claims.
-- Audit/trace fields present and internally consistent.
-
 ## Failure Behavior
 
-If required evidence packet fields are missing, malformed, contradictory, or fail guardrail validation, the future report generator must return an internal blocked status instead of a partial user-facing report.
+If required packet fields are missing, malformed, contradictory, or fail guardrail validation, the future implementation must emit a blocked internal error instead of a partial report-like artifact.
 
-Required blocked behavior:
+Required failure behavior:
 
-- set `status` to `blocked_internal_error`;
-- emit no prose report;
-- emit no public/display recommendation output;
-- preserve only validation errors, trace metadata, and blocked-claim fields;
-- keep `public_claims_allowed=false`;
-- keep `report_prose_created=false`;
-- keep `exact_public_score_created=false`;
+- `status=blocked_internal_error`;
+- `report_created=false`;
+- `report_text_created=false`;
+- `llm_report_created=false`;
+- `user_facing_claims_created=false`;
+- `public_top5_selection_created=false`;
+- `top5_selection_created=false`;
+- `exact_public_score_created=false`;
+- `recommendation_levels_created=false`;
+- no `selected_internal_zones` unless every selected packet can be traced safely;
+- no public/display/prose fields;
+- preserve validation issue codes and input trace when safe;
 - require parent/Data QA review before rerun.
 
-Partial reports are not allowed because they can silently omit caveats or make proxy evidence look validated.
+Partial user-facing reports are forbidden because they can silently omit caveats or make proxy evidence look validated.
 
 ## Unresolved Questions And Risks
 
-- Q-0043 remains open until parent review accepts or revises this contract.
-- The evidence packets carry component-level access/convenience caveats, but not separate raw road, pedestrian, parking, crossing, or intersection sub-counts. The parent/report owner must decide whether those sub-counts are required before report generation or intentionally excluded to avoid overclaiming.
-- A safe mapping for coarse recommendation labels is not defined. Keep `coarse_recommendation_label_ru=null` until accepted.
-- Russian wording for confidence, caveats, and sparse signals needs UX/project-owner review before user-facing rendering.
-- Source-use status remains unresolved and blocks production/public claims.
-- OSM/Yandex duplicate and taxonomy policy remains unresolved.
-- Current packets are all internal/offline and medium confidence at most; the report layer must not make them sound production-ready.
-- Guardrail validation needs implementation and Data QA before any LLM-generated structured report is accepted.
+- Q-0043 remains open until this revised contract is re-critiqued and accepted.
+- Q-0044 remains open: current packets do not carry road, pedestrian, parking, crossing, or intersection sub-counts, so positive access/convenience claims remain blocked.
+- Q-0045 remains open: recommendation labels are not defined and must not be inferred from score bands.
+- Russian UX wording is intentionally deferred; this contract only defines caveat concepts and future phrase-ID strategy.
+- Source-use status remains unresolved and blocks production/public/source-use-safe claims.
+- OSM/Yandex duplicate and taxonomy policy remains unresolved and must remain visible through propagated codes.
+- Current selected packets are internal/offline and medium confidence at most; downstream output must not sound production-ready or high-confidence.
+- A future implementation owner still needs a schema and validator after this contract passes re-critique.
 
 ## Handoff Verdict
 
-Verdict: `draft_contract_for_parent_review`
+Verdict: `revised_draft_for_recritique`
 
-Recommended next step: parent review, then a bounded implementation/design follow-up may turn this into an actual JSON Schema and guardrail validator. That later step must remain vendor-agnostic unless a separate API implementation decision is explicitly assigned.
+Recommended next step: rerun bounded critique/review on this revised contract before any JSON Schema, validator, prompt, LLM call, report prose, public rendering, recommendation labels, or report-stage QA implementation.
