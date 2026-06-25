@@ -1,6 +1,6 @@
 # Current State
 
-Last updated: 2026-06-24
+Last updated: 2026-06-25
 
 ## Compact Summary
 
@@ -59,7 +59,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - Phase 0 local processing uses Parquet for non-spatial canonical artifacts, GeoParquet for geometry-bearing canonical artifacts, JSON manifests for provenance, and Python plus DuckDB as the local analytical runtime.
 - DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
 - CSV/GeoJSON/GeoPackage are allowed as inspection or exchange outputs only; PostGIS is deferred until production or multi-user serving needs justify it.
-- For the first normalized feature-layer dry run, OSM/POI/access signals are disabled unless approved local artifacts and QA are available before implementation starts. Disabled signals must be omitted or marked unavailable; they must not be zero-filled.
+- The first normalized feature-layer dry run may use OSM/POI/access fields only as Data-QA-restricted proxy signals from accepted local artifacts. They remain blocked for final scoring and user-facing access/parking/walkability/commercial-frontage claims until scorecard gates are accepted.
 
 ## Current V1 Workflow
 
@@ -113,6 +113,7 @@ Current data collaboration docs:
 - `data/osm-road-building-wrapped-handoff-data-qa-report.md`
 - `data/osm-missing-layers-extraction-report.md`
 - `data/osm-missing-layers-wrapped-handoff-data-qa-report.md`
+- `data/yunusobod-feature-layer-dry-run-data-qa-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -383,6 +384,20 @@ OSM missing-layer wrapper and Data QA completed on 2026-06-24:
 - Source layers preserve full tags in `source_tags_json` and set `raw_tags_preserved=true`. `raw_road_intersections` is correctly marked as derived proxy data with `raw_tags_preserved=false`.
 - Remaining restrictions: road polygons, non-polygon building rows, parking `nan`/null helper values, intersection proxy semantics, OSM completeness, source-use status, and OSM POI/Yandex duplicate policy must be handled before scoring or user-facing claims.
 
+Yunusobod normalized feature-layer dry run implemented and Data-QA accepted on 2026-06-25:
+
+- Tool: `tools/processing/yunusobod_feature_layer_dry_run.py`
+- Tests: `tests/test_yunusobod_feature_layer_dry_run.py`
+- Data QA report: `data/yunusobod-feature-layer-dry-run-data-qa-report.md`
+- Output artifact: `yunusobod_feature_layer_dry_run.geoparquet` plus `manifest.json` and `validation.json`.
+- Parent smoke run joined the accepted H3 candidate layer, wrapped capped Yandex businesses, six wrapped OSM/access layers, and wrapped official geo/social artifacts into 389 feature rows, one per H3 candidate.
+- Data QA verdicts: normalized feature-layer dry run `pass_with_restrictions`, final scoring `blocked`, user-facing claims `blocked`.
+- Data QA independently confirmed GeoParquet metadata, EPSG:4326 stored geometry, 389 valid geometries, unique/non-null `zone_id` and `h3_index`, 0 blockers, 7 expected warnings, 0 real local path hits, no score/rank/recommendation columns, `feature_layer_status=dry_run_not_scoring`, and `scorecard_ready=false`.
+- Yandex feature counts remain capped/prototype/non-exhaustive: 604 input rows, 604 valid coordinate rows, 228 candidate-covered rows, and 376 outside-candidate-or-invalid rows. The 500m Yandex catchment counts are computed from candidate-covered points, not raw bbox rows.
+- OSM/access fields are proxy-only and preserve caveats: 39,384 roads, 289,536 buildings, 21,025 POIs, 42,700 pedestrian infrastructure rows, 4,611 parking rows, and 40,331 derived intersections. Known exception counts remain visible: 3 road polygons skipped for road-length metrics, 146 non-polygon building rows skipped for footprint metrics, and 44 parking unknown-category helpers.
+- Official geo/social context is area-weighted mahalla-level proxy enrichment: 64 mahallas, 64 social-stat rows, social nulls preserved, field coverage recorded, 128 low-social-coverage rows flagged, and CERR AI insight text not read.
+- Remaining restrictions before scorecard: handle 119 edge candidates, 128 low-social-coverage candidates, OSM/Yandex duplicate policy, source-use status, scorecard eligibility thresholds, confidence labels, and final top-5 geographic deduplication.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -425,10 +440,10 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Define the normalized feature-layer dry run using accepted raw handoff inputs: H3 candidates, inside-boundary capped Yandex businesses, OSM proxy layers, and official geo/social context.
-3. Before feature metrics are used, define geometry/filtering/null rules for OSM road polygons, non-polygon building rows, parking `nan` helpers, intersection proxy semantics, mahalla area-weighting, and source coverage/confidence.
-4. Preserve capped Yandex caveats, OSM proxy/source-use caveats, official geo/social source-use and null caveats, OSM POI/Yandex duplicate caveats, and explicit low clipped-area edge-candidate handling in the dry run.
-5. Build scorecard v0 and generate one offline Yunusobod quick-service pilot report only after scoring-critical source gaps are accepted or disabled.
+2. Define the deterministic quick-service scorecard v0 gates against the accepted dry-run feature layer before computing any rank: eligibility floors, confidence labels, edge-candidate handling, low-social-coverage handling, OSM proxy use, Yandex capped-density use, and OSM/Yandex duplicate policy.
+3. Add scorecard formulas only after the gates make missing/proxy data semantics explicit; do not turn nulls, missing coverage, or source absence into opportunity.
+4. Run Data QA or critique on the scorecard design before generating top-5 zones.
+5. Generate one offline Yunusobod quick-service pilot report only after deterministic scoring, geographic deduplication, evidence packet schema, and report guardrails pass checks.
 
 ## Active Risks
 

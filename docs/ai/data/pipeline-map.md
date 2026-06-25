@@ -1,6 +1,6 @@
 # Data Pipeline Map
 
-Last updated: 2026-06-24
+Last updated: 2026-06-25
 
 ## Purpose
 
@@ -58,3 +58,15 @@ Accepted in `decisions/ADR-0004-shared-local-processing-format-and-runtime.md`:
 - PostGIS is deferred until production or multi-user serving needs justify it.
 
 All source wrappers should target this pattern before the normalized analytical layer consumes their outputs.
+
+## Current Phase 0E Status
+
+`tools/processing/yunusobod_feature_layer_dry_run.py` now produces the first normalized micro-zone feature-layer dry run for Yunusobod:
+
+- input families: H3 candidates, wrapped capped Yandex businesses, wrapped OSM/access proxy layers, and wrapped official geo/social context;
+- output artifacts: `yunusobod_feature_layer_dry_run.geoparquet`, `manifest.json`, and `validation.json`;
+- row grain: one row per H3 candidate, currently 389 rows;
+- status: Data-QA accepted with restrictions for plumbing/QA only;
+- blocked next layers: deterministic scorecard, ranking/top-5, evidence packet, LLM report, and user-facing claims.
+
+The next pipeline transition is not automatic. A parent/scoring owner must define eligibility gates, confidence handling, proxy-field semantics, and deterministic formulas before any feature value can become a score.

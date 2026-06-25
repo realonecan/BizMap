@@ -1,6 +1,6 @@
 # Phase 0 Pilot Plan
 
-Last updated: 2026-06-24
+Last updated: 2026-06-25
 
 ## Objective
 
@@ -190,7 +190,7 @@ First dry-run rule:
 
 ### Phase 0E: Normalized Feature Layer
 
-Status: H3 resolution 9 candidate-layer tool and QA smoke complete; normalized multi-source feature table pending. First dry run may include OSM/access signals as Data-QA-restricted proxies and official geo/social context from accepted raw handoff artifacts.
+Status: normalized multi-source feature-layer dry run implemented and Data-QA accepted with restrictions. It is accepted for Phase 0E plumbing/QA only; final scoring, ranking/top-5, recommendation levels, and user-facing claims remain blocked.
 
 Purpose:
 
@@ -215,9 +215,28 @@ Current candidate-layer status:
 - Current real smoke produced 389 H3 resolution 9 candidate rows and assigned 228/228 inside-boundary capped Yandex business points.
 - 119 candidates are boundary-edge/low clipped-area candidates; the normalized feature layer and later scoring must handle these explicitly instead of overinterpreting tiny clipped slivers.
 
+Current normalized feature-layer status:
+
+- Tool: `tools/processing/yunusobod_feature_layer_dry_run.py`.
+- Tests: `tests/test_yunusobod_feature_layer_dry_run.py`.
+- Data QA report: `docs/ai/data/yunusobod-feature-layer-dry-run-data-qa-report.md`.
+- Parent smoke output produced 389 rows, one per H3 candidate, with GeoParquet metadata and WGS84 stored geometry.
+- Yandex signals are capped/prototype/non-exhaustive and use 228 candidate-covered rows from 604 capped input rows.
+- OSM/access signals are proxy-only, with road polygon, non-polygon building, parking unknown-helper, intersection proxy, and duplicate-policy caveats visible.
+- Official geo/social context is area-weighted mahalla-level proxy enrichment; nulls are preserved and CERR AI insight text is not read.
+- Data QA found 0 blockers and 7 expected warnings.
+
+Remaining outputs before scoring:
+
+- Scorecard eligibility gates for 119 edge candidates and 128 low-social-coverage rows.
+- Explicit policy for whether and how OSM proxy fields can influence scorecard components.
+- OSM/Yandex duplicate/taxonomy policy before OSM food POIs influence competition or demand logic.
+- Confidence rules for capped Yandex coverage, source-use unresolved status, proxy OSM fields, and low social coverage.
+- A scorecard-design critique/Data QA pass before top-5 generation.
+
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: pending.
+Status: next active phase; not yet implemented.
 
 Purpose:
 
