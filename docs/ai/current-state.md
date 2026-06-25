@@ -60,7 +60,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
 - CSV/GeoJSON/GeoPackage are allowed as inspection or exchange outputs only; PostGIS is deferred until production or multi-user serving needs justify it.
 - The first normalized feature-layer dry run may use OSM/POI/access fields only as Data-QA-restricted proxy signals from accepted local artifacts. They remain blocked for final scoring and user-facing access/parking/walkability/commercial-frontage claims until scorecard gates are accepted.
-- Phase 0F scorecard gates are accepted in ADR-0005. Gate/classification, formula, and internal ranking/dedup artifacts are implemented and Data-QA accepted with restrictions. Evidence packets are implemented but not Data-QA accepted. Public top-5 recommendations and report generation remain separate later steps.
+- Phase 0F scorecard gates are accepted in ADR-0005. Gate/classification, formula, internal ranking/dedup, and internal evidence packet artifacts are implemented and Data-QA accepted with restrictions. Public top-5 recommendations, structured/prose report generation, exact public scores, recommendation levels, production/source-use-safe claims, and user-facing claims remain separate blocked later steps.
 
 ## Current V1 Workflow
 
@@ -119,6 +119,7 @@ Current data collaboration docs:
 - `data/yunusobod-scorecard-gates-data-qa-report.md`
 - `data/yunusobod-scorecard-formulas-data-qa-report.md`
 - `data/yunusobod-scorecard-ranking-dedup-data-qa-report.md`
+- `data/yunusobod-scorecard-evidence-packets-data-qa-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -429,7 +430,7 @@ Yunusobod scorecard gate artifact implemented and Data-QA accepted on 2026-06-25
 - Data QA independently confirmed all three output files are readable, row counts and manifest/validation counts match, `zone_id` and `h3_index` are unique/non-null, required blocked-claim and disabled-reason codes are present, and warning codes are expected/non-blocking.
 - Component weight shares are explicit: `enabled_weight_share=0.0`, `restricted_proxy_weight_share=0.9`, `disabled_weight_share=0.1`, and `rank_countable_weight_share=0.9` for internal/offline Phase 0 only.
 - Allowed use: gate QA, regression checks, and formula precondition checks only.
-- Superseded next step: deterministic formula implementation is now complete, but formula output still needs Data QA/critique before ranking.
+- Superseded next step: deterministic formula, ranking/dedup, and evidence packet artifacts are now implemented and Data-QA accepted with restrictions; report schema/prompt guardrails are the next blocked layer.
 
 Yunusobod scorecard formula artifact implemented and Data-QA accepted on 2026-06-25:
 
@@ -446,7 +447,7 @@ Yunusobod scorecard formula artifact implemented and Data-QA accepted on 2026-06
 - Data QA verdict: `pass_with_restrictions` for internal/offline formula QA and regression use.
 - Data QA independently confirmed readable GeoParquet/manifest/validation outputs, EPSG:4326 geometry metadata, 389 unique/non-null `zone_id` and `h3_index` values, 317 formula-eligible rows, 72 diagnostic score-only/not-top5 rows, 0 blocked rows, expected score range 0.0/42.582745/86.141544, disabled customer-pain weight not redistributed, disabled direct saturation/chain/review/attendance sub-signals absent, confidence separate from suitability, gate continuity preserved, edge/no-demand safeguards preserved, clean path hygiene, and expected non-blocking warnings.
 - Allowed use: formula QA/regression, internal/offline Phase 0 diagnostics that preserve capped/proxy/source-use caveats, and input to later ranking design.
-- Superseded next step: deterministic ranking and 800m geographic deduplication is now implemented but still needs Data QA before any downstream use.
+- Superseded next step: deterministic ranking/dedup and evidence packet artifacts are now implemented and Data-QA accepted with restrictions; report schema/prompt guardrails are the next blocked layer.
 
 Yunusobod ranking/dedup artifact implemented and Data-QA accepted on 2026-06-25:
 
@@ -461,12 +462,13 @@ Yunusobod ranking/dedup artifact implemented and Data-QA accepted on 2026-06-25:
 - Data QA verdict: `pass_with_restrictions` for internal/offline ranking/dedup QA and regression use.
 - Data QA independently confirmed readable GeoParquet/manifest/validation outputs, EPSG:4326 stored geometry, EPSG:32642 measurement metadata, 389 unique/non-null `zone_id` and `h3_index` values, manifest/validation count reconciliation, 5 selected internal zones, 72 diagnostic rows excluded, 0 diagnostic rows selected, 2 near-duplicates suppressed, minimum selected-zone distance 1139.19714m, required audit fields present, clean path hygiene, and expected non-blocking warnings.
 - Allowed use: ranking/dedup QA/regression, internal/offline selected-zone audit, internal review of ordering/suppression behavior, and input to later evidence packet design.
-- Superseded next step: evidence packet schema and guardrails are now implemented but still need Data QA before LLM/report work.
+- Superseded next step: evidence packet schema and guardrails are now implemented and Data-QA accepted with restrictions; report schema/prompt guardrails are the next blocked layer.
 
-Yunusobod evidence packet artifact implemented on 2026-06-25:
+Yunusobod evidence packet artifact implemented and Data-QA accepted on 2026-06-25:
 
 - Tool: `tools/processing/yunusobod_scorecard_evidence_packets.py`
 - Tests: `tests/test_yunusobod_scorecard_evidence_packets.py`
+- Data QA report: `data/yunusobod-scorecard-evidence-packets-data-qa-report.md`
 - Output artifact: `yunusobod_scorecard_evidence_packets.json` plus `manifest.json` and `validation.json`.
 - The tool consumes the Data-QA-accepted formula artifact and Data-QA-accepted ranking/dedup artifact, joins the 5 selected internal zones back to formula component evidence by `zone_id`/`h3_index`, and emits compact internal/offline JSON packets.
 - It creates `evidence_packet_created=true` only for this internal artifact. It keeps `report_created=false`, `report_text_created=false`, `llm_report_created=false`, `user_facing_claims_created=false`, `public_top5_selection_created=false`, `exact_public_score_created=false`, and `recommendation_levels_created=false`.
@@ -475,8 +477,11 @@ Yunusobod evidence packet artifact implemented on 2026-06-25:
 - Customer pain remains disabled/null and is not converted into a positive evidence claim.
 - Parent real smoke run against accepted formula and ranking/dedup outputs produced 5 packets from 389 formula rows and 389 ranking rows, with 0 blockers and 2 expected warnings: `evidence_packet_internal_only` and `report_generation_not_created`.
 - Smoke validation confirmed packet count, public/report/user-facing flags false, exact score placement, non-empty blocked/risk codes, offline verification guardrails, customer pain disabled, and output path hygiene.
-- Still blocked: Data QA has not accepted the evidence packet output, so LLM report generation, report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, and all public/user-facing claims remain blocked.
-- Next required step: assign Data QA owner to review the real evidence packet smoke output before any LLM/report work.
+- Data QA verdict: `pass_with_restrictions` for internal/offline evidence packet QA and regression use.
+- Data QA independently confirmed readable JSON outputs, artifact kind `evidence_packet_internal_dry_run`, scope `offline_pilot_internal_only`, 5 packets, matching upstream counts, `validation.ok=true`, 0 blockers, 2 expected warnings, public/report/user-facing flags false, exact score placement only under `internal_diagnostics`, selected-zone ordering/alignment, blocked/risk/confidence/eligibility reasons, source/proxy snapshots, disabled customer-pain behavior, global guardrails, and clean path hygiene.
+- Allowed use: evidence-packet QA/regression, internal packet review, and input to later structured report JSON plus prompt guardrail design after parent acceptance.
+- Still blocked: LLM report generation, report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, and all public/user-facing claims remain blocked until structured report and prompt guardrail artifacts are separately designed, implemented, and QA-accepted.
+- Next required step: design the structured report JSON contract and LLM prompt guardrails as a separate internal artifact before any report prose.
 
 Process note:
 
@@ -521,10 +526,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Run Data QA on the implemented evidence packet artifact before LLM report generation.
-3. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until evidence packet and report guardrails pass.
-4. If evidence packet QA passes, design the structured report JSON and LLM prompt guardrails as a separate internal artifact.
-5. Generate one offline Yunusobod quick-service pilot report only after deterministic scoring, geographic deduplication, evidence packet schema, and report guardrails pass checks.
+2. Design the structured report JSON contract and LLM prompt guardrails as a separate internal artifact.
+3. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until report guardrails pass.
+4. Generate one offline Yunusobod quick-service pilot report only after the report schema, prompt guardrails, and report-stage QA pass checks.
 
 ## Active Risks
 

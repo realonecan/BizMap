@@ -226,15 +226,15 @@ Current normalized feature-layer status:
 - Official geo/social context is area-weighted mahalla-level proxy enrichment; nulls are preserved and CERR AI insight text is not read.
 - Data QA found 0 blockers and 7 expected warnings.
 
-Remaining outputs before ranking:
+Superseded transition status:
 
-- Ranking and 800m geographic deduplication as a separate artifact after Data-QA-accepted formula output.
-- Ranking/dedup Data QA before top-5 selection, evidence packets, or report generation.
+- Ranking, 800m geographic deduplication, and internal evidence packets are implemented and Data-QA accepted with restrictions in Phase 0F.
+- Public top-5 selection, report generation, exact public scores, recommendation levels, and user-facing claims remain blocked until report guardrails pass.
 - OSM/Yandex duplicate/taxonomy policy before OSM food POIs influence competition or demand logic beyond restricted proxy context.
 
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, deterministic formula artifact implemented, formula-output Data QA passed with restrictions, internal ranking/geographic deduplication artifact implemented and Data-QA accepted with restrictions, and evidence packet artifact implemented. Evidence-packet Data QA, reports, and user-facing claims are not yet complete.
+Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, deterministic formula artifact implemented, formula-output Data QA passed with restrictions, internal ranking/geographic deduplication artifact implemented and Data-QA accepted with restrictions, and evidence packet artifact implemented and Data-QA accepted with restrictions. Reports and user-facing claims are not yet complete.
 
 Purpose:
 
@@ -301,14 +301,16 @@ Current evidence packet implementation:
 
 - Tool: `tools/processing/yunusobod_scorecard_evidence_packets.py`.
 - Tests: `tests/test_yunusobod_scorecard_evidence_packets.py`.
+- Data QA report: `docs/ai/data/yunusobod-scorecard-evidence-packets-data-qa-report.md`.
 - Parent smoke output produced 5 internal evidence packets from accepted formula and ranking/dedup outputs, with 0 blockers and 2 expected warnings.
 - The artifact creates `evidence_packet_created=true` and keeps report text, LLM report, public top-5 selection, exact public scores, recommendation levels, and user-facing claims false/blocked.
 - Packets preserve selected-zone audit, formula component evidence, source/proxy caveats, blocked claims, confidence/risk codes, disabled customer-pain status, and offline verification guardrails.
+- Data QA verdict: `pass_with_restrictions`; allowed use is evidence-packet QA/regression, internal packet review, and input to later structured report JSON plus prompt guardrail design.
 
 Remaining before report work:
 
-- Run Data QA on the evidence packet smoke output.
-- Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until evidence-packet QA and later report guardrails pass.
+- Design and QA the structured report JSON contract and LLM prompt guardrails as a separate internal artifact.
+- Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until later report guardrails pass.
 
 ### Phase 0G: Offline Pilot Report
 

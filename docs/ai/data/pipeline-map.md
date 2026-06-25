@@ -70,7 +70,7 @@ All source wrappers should target this pattern before the normalized analytical 
 - row grain: one row per H3 candidate, currently 389 rows;
 - status: Data-QA accepted with restrictions for plumbing/QA only;
 - next accepted layers: scorecard gate artifact from ADR-0005 and Data-QA-accepted internal/offline scorecard formula artifact;
-- blocked later layers until separate evidence/report guardrails pass: public top-5 selection, evidence packet, LLM report, and user-facing claims.
+- blocked later layers until separate report guardrails pass: public top-5 selection, LLM report, report prose, and user-facing claims.
 
 The next pipeline transition is not automatic. The accepted gates classify eligibility and confidence only; they do not make any feature value a suitability score.
 
@@ -80,6 +80,6 @@ ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates
 
 `tools/processing/yunusobod_scorecard_ranking_dedup.py` implements deterministic ranking plus 800m geographic deduplication as a separate internal/offline artifact. `data/yunusobod-scorecard-ranking-dedup-data-qa-report.md` accepts that output with restrictions for ranking/dedup QA/regression, internal selected-zone audit, and input to later evidence packet design. The artifact preserves all formula rows, excludes `diagnostic_score_only_not_top5_eligible` rows from internal top-zone selection, and keeps public top-5, evidence packets, reports, exact public scores, recommendation levels, and user-facing claims false/blocked.
 
-`tools/processing/yunusobod_scorecard_evidence_packets.py` now implements the evidence packet schema and guardrails as a separate internal/offline JSON artifact. It creates evidence packets only, not report prose or LLM output, and preserves caveats, blocked claims, confidence ceilings, source/proxy restrictions, selected-zone audit fields, and offline validation guardrails.
+`tools/processing/yunusobod_scorecard_evidence_packets.py` implements the evidence packet schema and guardrails as a separate internal/offline JSON artifact. `data/yunusobod-scorecard-evidence-packets-data-qa-report.md` accepts that output with restrictions for evidence-packet QA/regression, internal packet review, and input to later structured report JSON plus prompt guardrail design. It creates evidence packets only, not report prose or LLM output, and preserves caveats, blocked claims, confidence ceilings, source/proxy restrictions, selected-zone audit fields, disabled customer-pain status, exact scores only under `internal_diagnostics`, and offline validation guardrails.
 
-The next pipeline transition is not report generation yet. First, Data QA must accept the real evidence packet output; only then should structured report JSON and LLM prompt guardrails be designed.
+The next pipeline transition is not report generation yet. The next layer is a structured report JSON contract plus LLM prompt guardrails, as a separate internal artifact before any prose report or user-facing output.
