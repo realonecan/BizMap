@@ -234,7 +234,7 @@ Remaining outputs before ranking:
 
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, deterministic formula artifact implemented, and formula-output Data QA passed with restrictions. Ranking, geographic deduplication, and top-5 generation are not yet complete.
+Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, deterministic formula artifact implemented, formula-output Data QA passed with restrictions, and ranking/geographic deduplication artifact implemented. Ranking/dedup Data QA and public top-5 generation are not yet complete.
 
 Purpose:
 
@@ -287,10 +287,17 @@ Current formula implementation:
 - Confidence ceilings are inherited from gates but not blended into suitability.
 - Data QA verdict: `pass_with_restrictions`; allowed use is formula QA/regression, internal/offline diagnostics with caveats, and input to later ranking design.
 
-Remaining before ranking:
+Current ranking/dedup implementation:
 
-- Implement deterministic ranking and 800m geographic deduplication as a separate stage.
-- Exclude all `diagnostic_score_only_not_top5_eligible` rows from final recommendations.
+- Tool: `tools/processing/yunusobod_scorecard_ranking_dedup.py`.
+- Tests: `tests/test_yunusobod_scorecard_ranking_dedup.py`.
+- Parent smoke output produced 389 rows, 317 eligible ranking-pool rows, 72 diagnostic-excluded rows, 5 accepted internal top-zone rows, 2 suppressed near-duplicate rows, and 0 blockers.
+- The tool uses greedy 800m projected-distance deduplication on formula anchors in EPSG:32642.
+- It creates internal ranking/dedup audit fields only. Public top-5 selection, evidence packets, reports, exact public scores, recommendation levels, and user-facing claims remain false/blocked.
+
+Remaining before evidence/report work:
+
+- Run Data QA on the ranking/dedup smoke output.
 - Keep evidence packets, reports, exact public scores, recommendation levels, and user-facing claims blocked until ranking/dedup QA passes.
 
 ### Phase 0G: Offline Pilot Report

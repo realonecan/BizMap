@@ -78,4 +78,6 @@ ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates
 
 `tools/processing/yunusobod_scorecard_formulas.py` now implements the first deterministic formula artifact from the accepted feature layer and gate output. `data/yunusobod-scorecard-formulas-data-qa-report.md` accepts that output with restrictions for formula QA/regression, internal/offline diagnostics with caveats, and input to later ranking design.
 
-The next pipeline transition is deterministic ranking plus 800m geographic deduplication as a separate artifact. Ranking must exclude `diagnostic_score_only_not_top5_eligible` rows from final recommendations. Top-5 selection, evidence packets, reports, exact public scores, recommendation levels, and user-facing claims remain blocked until ranking/deduplication implementation and Data QA acceptance.
+`tools/processing/yunusobod_scorecard_ranking_dedup.py` now implements deterministic ranking plus 800m geographic deduplication as a separate internal/offline artifact. It preserves all formula rows, excludes `diagnostic_score_only_not_top5_eligible` rows from internal top-zone selection, and keeps public top-5, evidence packets, reports, exact public scores, recommendation levels, and user-facing claims false/blocked.
+
+The next pipeline transition is not evidence/report generation yet. First, Data QA must accept the real ranking/dedup output; only then should evidence packet schema work begin.

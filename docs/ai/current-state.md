@@ -60,7 +60,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
 - CSV/GeoJSON/GeoPackage are allowed as inspection or exchange outputs only; PostGIS is deferred until production or multi-user serving needs justify it.
 - The first normalized feature-layer dry run may use OSM/POI/access fields only as Data-QA-restricted proxy signals from accepted local artifacts. They remain blocked for final scoring and user-facing access/parking/walkability/commercial-frontage claims until scorecard gates are accepted.
-- Phase 0F scorecard gates are accepted in ADR-0005. The gate/classification artifact is implemented and Data-QA accepted; formulas, ranking, top-5, evidence packets, and report generation remain separate later steps.
+- Phase 0F scorecard gates are accepted in ADR-0005. Gate/classification and formula artifacts are implemented and Data-QA accepted; ranking/dedup is implemented but not Data-QA accepted; public top-5, evidence packets, and report generation remain separate later steps.
 
 ## Current V1 Workflow
 
@@ -445,8 +445,19 @@ Yunusobod scorecard formula artifact implemented and Data-QA accepted on 2026-06
 - Data QA verdict: `pass_with_restrictions` for internal/offline formula QA and regression use.
 - Data QA independently confirmed readable GeoParquet/manifest/validation outputs, EPSG:4326 geometry metadata, 389 unique/non-null `zone_id` and `h3_index` values, 317 formula-eligible rows, 72 diagnostic score-only/not-top5 rows, 0 blocked rows, expected score range 0.0/42.582745/86.141544, disabled customer-pain weight not redistributed, disabled direct saturation/chain/review/attendance sub-signals absent, confidence separate from suitability, gate continuity preserved, edge/no-demand safeguards preserved, clean path hygiene, and expected non-blocking warnings.
 - Allowed use: formula QA/regression, internal/offline Phase 0 diagnostics that preserve capped/proxy/source-use caveats, and input to later ranking design.
-- Still blocked: ranking, ordered recommendations, 800m geographic deduplication, top-5 selection, evidence packets, report generation, exact public scores, recommendation levels, and all public/user-facing claims.
-- Next required step: implement deterministic ranking and 800m geographic deduplication as a separate artifact that excludes `diagnostic_score_only_not_top5_eligible` rows from final recommendations.
+- Superseded next step: deterministic ranking and 800m geographic deduplication is now implemented but still needs Data QA before any downstream use.
+
+Yunusobod ranking/dedup artifact implemented on 2026-06-25:
+
+- Tool: `tools/processing/yunusobod_scorecard_ranking_dedup.py`
+- Tests: `tests/test_yunusobod_scorecard_ranking_dedup.py`
+- Output artifact: `yunusobod_scorecard_ranking_dedup.geoparquet` plus `manifest.json` and `validation.json`.
+- The tool consumes the Data-QA-accepted formula artifact, preserves all input rows, filters the ranking pool to `formula_eligible_after_gates` plus `top5_eligibility=true`, excludes all `diagnostic_score_only_not_top5_eligible` rows, sorts deterministically, and applies greedy 800m distance-constrained deduplication using `anchor_lon`/`anchor_lat` projected to EPSG:32642.
+- It creates internal ranking and internal top-zone selection audit fields only. It keeps `top5_selection_created=false`, `public_top5_selection_created=false`, `evidence_packet_created=false`, `report_created=false`, `recommendation_levels_created=false`, `exact_public_score_created=false`, and `user_facing_claims_created=false`.
+- Parent real smoke run against the accepted formula output produced 389 output rows: 317 eligible ranking-pool rows, 72 diagnostic-excluded rows, 0 blocked rows, 5 accepted internal top-zone rows, 2 suppressed near-duplicate rows, and 310 eligible-not-selected-after-limit rows.
+- Smoke selected zones are at least 1139.19714m apart under the EPSG:32642 projected anchor-distance check; 0 diagnostic rows were selected, 0 public top-5/user-facing flags were true, validation had 0 blockers and 2 expected warnings.
+- Still blocked: Data QA has not accepted the ranking/dedup output, so public top-5, ordered user recommendations, evidence packets, report generation, exact public scores, recommendation levels, and all public/user-facing claims remain blocked.
+- Next required step: assign Data QA owner to review the real ranking/dedup smoke output before evidence packet or report work.
 
 Process note:
 
@@ -491,8 +502,8 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Implement deterministic ranking and 800m geographic deduplication without allowing score-only/not-top5 rows into final recommendations.
-3. Run Data QA on the ranking/dedup artifact before top-5, evidence packets, reports, or user-facing claims.
+2. Run Data QA on the implemented ranking/dedup artifact before top-5, evidence packets, reports, or user-facing claims.
+3. If ranking/dedup QA passes, design the evidence packet schema while keeping report prose/user-facing claims blocked until their own guardrails pass.
 4. Keep evidence packets, report generation, and user-facing claims blocked until ranking/deduplication QA passes.
 5. Generate one offline Yunusobod quick-service pilot report only after deterministic scoring, geographic deduplication, evidence packet schema, and report guardrails pass checks.
 
