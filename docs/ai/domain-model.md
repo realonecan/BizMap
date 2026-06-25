@@ -204,12 +204,13 @@ The LLM should return structured JSON first and rendered prose second. Required 
 - Offline validation checklist before renting.
 - Caveats/disclaimers.
 
-Current Yunusobod draft:
+Current Yunusobod contract:
 
-- `reporting/yunusobod-structured-report-contract.md` defines the internal structured report JSON contract and vendor-agnostic prompt guardrails for the next phase.
-- The draft is not a generated report and does not permit report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, or user-facing claims.
+- `reporting/yunusobod-structured-report-contract.md` defines the RF-fixed internal structured-review JSON contract and vendor-agnostic prompt guardrails for the next phase.
+- `reporting/yunusobod-structured-report-contract-final-review.md` gives `pass_for_schema_validator_implementation`.
+- The contract is not a generated report and does not permit report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, or user-facing claims.
 - Evidence packets are the only allowed input boundary for the report stage; the LLM must not re-rank zones or add facts outside packet evidence.
-- `reporting/yunusobod-structured-report-contract-critique.md` currently blocks implementation until the contract is revised to match actual packet fields, separate internal output from display rendering, and define machine-testable validation gates.
+- The allowed next step is schema/equivalent shape validation plus procedural guardrail validation for an internal structured-review artifact only.
 
 ## Invariants
 

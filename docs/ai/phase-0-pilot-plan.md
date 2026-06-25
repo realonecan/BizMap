@@ -309,14 +309,13 @@ Current evidence packet implementation:
 
 Remaining before report work:
 
-- Apply the remaining RF fixes from the report-contract recritique.
-- Rerun critique/review after those fixes.
-- Implement a structured report JSON schema and guardrail validator as a separate internal artifact only after the fixed contract passes review.
+- Implement a structured report JSON schema/equivalent contract and procedural guardrail validator as a separate internal artifact from the RF-fixed contract and final review.
+- Run implementation tests and Data QA/report-stage QA on the schema and validator.
 - Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until later report guardrails and report-stage QA pass.
 
 ### Phase 0G: Offline Pilot Report
 
-Status: report/schema owner revised draft exists, but recritique verdict is `pass_with_required_fixes_before_implementation`; schema/validator implementation, report generation, and user-facing claims remain blocked.
+Status: RF-fixed report contract passed final review for schema/validator implementation only. Report generation and user-facing claims remain blocked.
 
 Purpose:
 
@@ -324,9 +323,10 @@ Generate one offline report package for Yunusobod quick-service.
 
 Current output:
 
-- `docs/ai/reporting/yunusobod-structured-report-contract.md`: draft internal structured report JSON contract and vendor-agnostic prompt guardrails.
-- `docs/ai/reporting/yunusobod-structured-report-contract-critique.md`: critique report blocking implementation until the contract is revised.
-- `docs/ai/reporting/yunusobod-structured-report-contract-recritique.md`: recritique report allowing progress only after remaining required fixes are applied.
+- `docs/ai/reporting/yunusobod-structured-report-contract.md`: RF-fixed internal structured-review JSON contract and vendor-agnostic prompt guardrails.
+- `docs/ai/reporting/yunusobod-structured-report-contract-critique.md`: first critique report, retained as revision context.
+- `docs/ai/reporting/yunusobod-structured-report-contract-recritique.md`: recritique report whose required fixes were applied.
+- `docs/ai/reporting/yunusobod-structured-report-contract-final-review.md`: final review with verdict `pass_for_schema_validator_implementation`.
 
 Expected final outputs:
 
@@ -338,11 +338,9 @@ Expected final outputs:
 
 Remaining before any report generation:
 
-- Report/schema owner applies remaining RF fixes from the recritique.
-- Repeat critique/review of the fixed contract.
-- JSON Schema or equivalent structured output contract.
+- JSON Schema or equivalent structured output contract implementation.
 - Guardrail validator that blocks forbidden claims, exact score leakage, new facts, confidence upgrades, reranking, missing caveats, and missing offline checklist.
-- Data QA/report-stage QA on the schema and validator.
+- Implementation tests plus Data QA/report-stage QA on the schema and validator.
 
 ## Owner Order
 

@@ -75,9 +75,10 @@ Use `owners/` for lightweight role contracts:
 
 Use `reporting/` for structured report contracts, prompt guardrails, and report-stage QA notes. These files must not contain generated report prose unless a later accepted phase explicitly allows it.
 
-- `reporting/yunusobod-structured-report-contract.md`: draft internal structured report JSON contract and vendor-agnostic LLM guardrails for the Yunusobod quick-service pilot; report generation and user-facing output remain blocked.
-- `reporting/yunusobod-structured-report-contract-critique.md`: critique of the draft report contract; current verdict is `block_until_revised`, so schema/validator implementation must wait for contract revision and re-review.
-- `reporting/yunusobod-structured-report-contract-recritique.md`: recritique of the revised report contract; verdict is `pass_with_required_fixes_before_implementation`, so schema/validator implementation remains blocked until the remaining RF fixes are applied.
+- `reporting/yunusobod-structured-report-contract.md`: RF-fixed internal structured-review JSON contract and vendor-agnostic guardrails for the Yunusobod quick-service pilot; ready only for schema/validator implementation, not report generation or user-facing output.
+- `reporting/yunusobod-structured-report-contract-critique.md`: first critique of the draft report contract; historical verdict `block_until_revised`, retained as context for the revisions.
+- `reporting/yunusobod-structured-report-contract-recritique.md`: recritique of the revised report contract; historical verdict `pass_with_required_fixes_before_implementation`, with RF fixes applied in the current contract.
+- `reporting/yunusobod-structured-report-contract-final-review.md`: final review of the RF-fixed report contract; verdict `pass_for_schema_validator_implementation`, enabling only JSON Schema/equivalent contract plus procedural guardrail validator implementation for the internal structured-review artifact.
 
 ## Research
 
