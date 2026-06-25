@@ -228,13 +228,13 @@ Current normalized feature-layer status:
 
 Remaining outputs before scoring:
 
-- Scorecard gate implementation from `docs/ai/decisions/ADR-0005-scorecard-gates-before-ranking.md`.
-- Gate output QA/critique before formula implementation.
+- Deterministic scorecard formula implementation using the Data-QA-accepted scorecard gate artifact.
+- Formula QA/critique before ranking, top-5 selection, evidence packets, or report generation.
 - OSM/Yandex duplicate/taxonomy policy before OSM food POIs influence competition or demand logic beyond restricted proxy context.
 
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: scorecard gates accepted in ADR-0005 and gate artifact implemented. Gate-output Data QA/critique, deterministic formulas, and top-5 generation are not yet complete.
+Status: scorecard gates accepted in ADR-0005, gate artifact implemented, and gate-output Data QA passed with restrictions. Deterministic formulas, formula QA, and top-5 generation are not yet complete.
 
 Purpose:
 
@@ -268,13 +268,19 @@ Current gate implementation:
 
 - Tool: `tools/processing/yunusobod_scorecard_gates.py`.
 - Tests: `tests/test_yunusobod_scorecard_gates.py`.
+- Data QA report: `docs/ai/data/yunusobod-scorecard-gates-data-qa-report.md`.
 - Parent smoke output produced 389 gate rows, 317 top-5-eligible rows, 72 score-only/not-top5 rows, and 0 blocked rows.
+- Data QA verdict: `pass_with_restrictions`.
 - The output has no formula scores, ranks, recommendation levels, top-5 selection, or user-facing claims.
+- Allowed use: gate QA, regression checks, and formula precondition checks.
+- Blocked use: deterministic formulas until implemented, ranking, 800m-deduped top-5 selection, evidence packets, reports, and public/user-facing claims.
 
 Remaining before formulas:
 
-- Data QA or critique of the gate output.
-- Parent acceptance or fixes for any gate-output findings.
+- Implement deterministic formulas from the accepted gate output.
+- Keep disabled signals disabled unless separate owner/Data QA decisions accept them.
+- Preserve confidence ceilings, restricted-proxy labels, edge-candidate handling, and source-use caveats in formula outputs.
+- Run formula QA/critique before ranking or top-5 selection.
 
 ### Phase 0G: Offline Pilot Report
 

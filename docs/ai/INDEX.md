@@ -38,6 +38,7 @@ Use `data/` for shared data-source and pipeline contracts:
 - `data/osm-missing-layers-wrapped-handoff-data-qa-report.md`: Data QA report accepting the six wrapped OSM missing-layer GeoParquet raw handoff artifacts with proxy-use restrictions.
 - `data/yunusobod-feature-layer-dry-run-data-qa-report.md`: Data QA report accepting the Yunusobod normalized feature-layer dry run with restrictions; scoring and user-facing claims remain blocked.
 - `data/yunusobod-scorecard-gates-design-critique.md`: critique/Data QA review of ADR-0005 scorecard gates; required fixes were addressed before acceptance.
+- `data/yunusobod-scorecard-gates-data-qa-report.md`: Data QA report accepting the implemented Yunusobod scorecard gate artifact with restrictions; formulas, ranking, top-5 selection, evidence packets, reports, and user-facing claims remain blocked.
 - `data/yandex-controlled-run-plan.md`: controlled retry plan for producing a fresh 42-query Yunusobod restaurants export without weakening validation requirements.
 - `data/official-geo-social-inventory.md`: official geo/social owner inventory and QA note for Yunusobod/Tashkent CERR and district-boundary files.
 - `data/official-geo-social-preprocessing-contract.md`: raw-layer contract for `raw_mahallas`, `raw_social_mahalla_stats`, STIR joins, and source-level QA.

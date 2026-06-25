@@ -60,7 +60,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
 - CSV/GeoJSON/GeoPackage are allowed as inspection or exchange outputs only; PostGIS is deferred until production or multi-user serving needs justify it.
 - The first normalized feature-layer dry run may use OSM/POI/access fields only as Data-QA-restricted proxy signals from accepted local artifacts. They remain blocked for final scoring and user-facing access/parking/walkability/commercial-frontage claims until scorecard gates are accepted.
-- Phase 0F scorecard gates are accepted in ADR-0005. The next implementation must create a gate/classification artifact first; formulas, ranking, top-5, evidence packets, and report generation remain separate later steps.
+- Phase 0F scorecard gates are accepted in ADR-0005. The gate/classification artifact is implemented and Data-QA accepted; formulas, ranking, top-5, evidence packets, and report generation remain separate later steps.
 
 ## Current V1 Workflow
 
@@ -116,6 +116,7 @@ Current data collaboration docs:
 - `data/osm-missing-layers-wrapped-handoff-data-qa-report.md`
 - `data/yunusobod-feature-layer-dry-run-data-qa-report.md`
 - `data/yunusobod-scorecard-gates-design-critique.md`
+- `data/yunusobod-scorecard-gates-data-qa-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -413,17 +414,21 @@ Phase 0F scorecard gates accepted on 2026-06-25:
 - Weight handling must record enabled, restricted-proxy, disabled, and rank-countable weight shares separately. Restricted proxy weight can count only for internal/offline Phase 0 ranking, not as validated evidence completeness.
 - No Phase 0F row can receive `high` confidence under the current capped/proxy evidence stack.
 
-Yunusobod scorecard gate artifact implemented on 2026-06-25:
+Yunusobod scorecard gate artifact implemented and Data-QA accepted on 2026-06-25:
 
 - Tool: `tools/processing/yunusobod_scorecard_gates.py`
 - Tests: `tests/test_yunusobod_scorecard_gates.py`
+- Data QA report: `data/yunusobod-scorecard-gates-data-qa-report.md`
 - Output artifact: `yunusobod_scorecard_gates.geoparquet` plus `manifest.json` and `validation.json`.
 - The tool consumes the accepted feature-layer GeoParquet plus its manifest/validation and writes gate/classification fields only. It does not create suitability scores, formula outputs, ranks, recommendation levels, top-5 selection, or user-facing claims.
 - Parent smoke run against the accepted feature-layer output produced 389 gate rows, 0 blockers, and 4 expected warnings.
 - Smoke summary: 317 `score_eligible`/top-5-eligible rows, 72 `score_only_not_top5_eligible` rows, 0 blocked rows, 292 medium confidence ceilings, 25 low confidence ceilings, and 72 very-low confidence ceilings.
 - Guard checks passed: 0 high-confidence rows, 0 social-context-only top-5 rows, 0 forbidden score/rank columns, 0 formula/ranking/top-5/user-facing claim flags, GeoParquet metadata present, EPSG:4326 stored geometry, and 0 real local path hits in manifest/validation/output string columns.
+- Data QA independently confirmed all three output files are readable, row counts and manifest/validation counts match, `zone_id` and `h3_index` are unique/non-null, required blocked-claim and disabled-reason codes are present, and warning codes are expected/non-blocking.
 - Component weight shares are explicit: `enabled_weight_share=0.0`, `restricted_proxy_weight_share=0.9`, `disabled_weight_share=0.1`, and `rank_countable_weight_share=0.9` for internal/offline Phase 0 only.
-- Next required step: Data QA or critique of the gate output before implementing deterministic score formulas.
+- Allowed use: gate QA, regression checks, and formula precondition checks only.
+- Still blocked: deterministic formulas until implemented, ranking, geographic top-5 selection, evidence packets, report generation, and public/user-facing claims.
+- Next required step: implement deterministic scorecard formulas using the accepted gates while preserving confidence ceilings, restricted-proxy caveats, and edge-candidate safeguards.
 
 Process note:
 
@@ -468,8 +473,8 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Run Data QA or critique on the implemented scorecard gate output before implementing score formulas.
-3. Add deterministic scorecard formulas only after gate output passes; do not turn nulls, missing coverage, source absence, or restricted proxies into opportunity.
+2. Implement deterministic scorecard formulas using the accepted scorecard gate output; do not turn nulls, missing coverage, source absence, or restricted proxies into opportunity.
+3. Run formula QA before any ranking or top-5 selection.
 4. After formula QA, apply 800m geographic deduplication before top-zone selection.
 5. Generate one offline Yunusobod quick-service pilot report only after deterministic scoring, geographic deduplication, evidence packet schema, and report guardrails pass checks.
 

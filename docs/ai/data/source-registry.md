@@ -15,7 +15,7 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 | Official/local geo-social source | `../owners/official-geo-social-owner.md` | Tashkent/Yunusobod boundaries, mahalla boundaries, mahalla social stats, STIR joins. | Inventory, contract, ADR-0004 wrapper, and Data QA complete; raw handoff accepted with restrictions for normalized feature-layer context/enrichment, scoring/user-facing claims blocked |
 | Custom/enriched source | Parent plus specialist owners as needed | Chain detection, subtype mapping, POI anchor taxonomy, review pain taxonomy. | Planned |
 | Geospatial normalization | `../owners/geospatial-normalization-owner.md` | Geometry validation, coordinate systems, spatial joins, H3/grid generation, catchments. | H3 candidate layer tool and edge-assignment policy complete for Yunusobod; low clipped-area handling remains before scoring |
-| Data QA/provenance | `../owners/data-qa-owner.md` | Coverage, freshness, duplicates, source confidence, provenance, low-confidence flags. | Yandex, OSM, official geo/social, H3 candidate-layer, and Yunusobod feature-layer dry-run QA complete with restrictions; scorecard/user-facing claims remain blocked |
+| Data QA/provenance | `../owners/data-qa-owner.md` | Coverage, freshness, duplicates, source confidence, provenance, low-confidence flags. | Yandex, OSM, official geo/social, H3 candidate-layer, feature-layer dry-run, and scorecard gate QA complete with restrictions; formulas, ranking, top-5, report generation, and user-facing claims remain blocked |
 
 ## Raw Dataset Inventory
 
@@ -39,7 +39,7 @@ Track BizMap data source families, ownership, raw dataset expectations, preproce
 | --- | --- | --- | --- |
 | `microzone_candidates` | Geospatial normalization / implementation owner | Tool implemented for Phase 0 candidate plumbing | `tools/processing/yunusobod_h3_candidates.py` now uses `boundary_overlap_positive_area`; real smoke produced 389 H3 res 9 candidates and assigned 228/228 inside-boundary capped Yandex business points. Scoring must explicitly handle 119 boundary-edge/low clipped-area candidates. |
 | `yunusobod_feature_layer_dry_run` | Parent / implementation owner / data QA | Data-QA accepted with restrictions for Phase 0E plumbing only | `tools/processing/yunusobod_feature_layer_dry_run.py` writes 389 feature rows, one per H3 candidate. It joins accepted capped Yandex, OSM/access proxy, and official geo/social artifacts, preserves dry-run/scoring-blocked flags, and has 0 Data QA blockers. Final scoring, ranking/top-5, and user-facing claims remain blocked. |
-| `yunusobod_scorecard_gates` | Parent/scoring owner / implementation owner / data QA | Implemented; gate-output QA pending | `tools/processing/yunusobod_scorecard_gates.py` classifies candidates and components only. Parent smoke produced 389 rows with 317 top-5-eligible, 72 score-only/not-top5, and 0 blocked rows. It emits no suitability scores, ranks, recommendation levels, top-5 selection, or report prose. |
+| `yunusobod_scorecard_gates` | Parent/scoring owner / implementation owner / data QA | Data-QA accepted with restrictions | `tools/processing/yunusobod_scorecard_gates.py` classifies candidates and components only. Data QA accepted 389 rows with 317 top-5-eligible, 72 score-only/not-top5, 0 blocked rows, 0 high-confidence rows, 0 social-only top-5 rows, clean path hygiene, and no suitability scores, ranks, recommendation levels, top-5 selection, or report prose. Use only as gate QA/regression and formula precondition input. |
 
 ## Shared Rules
 
