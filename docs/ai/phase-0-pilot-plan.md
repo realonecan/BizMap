@@ -234,7 +234,7 @@ Remaining outputs before ranking:
 
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, deterministic formula artifact implemented, formula-output Data QA passed with restrictions, and internal ranking/geographic deduplication artifact implemented and Data-QA accepted with restrictions. Public top-5 recommendations, evidence packets, reports, and user-facing claims are not yet complete.
+Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, deterministic formula artifact implemented, formula-output Data QA passed with restrictions, internal ranking/geographic deduplication artifact implemented and Data-QA accepted with restrictions, and evidence packet artifact implemented. Evidence-packet Data QA, reports, and user-facing claims are not yet complete.
 
 Purpose:
 
@@ -297,11 +297,18 @@ Current ranking/dedup implementation:
 - It creates internal ranking/dedup audit fields only. Public top-5 selection, evidence packets, reports, exact public scores, recommendation levels, and user-facing claims remain false/blocked.
 - Data QA verdict: `pass_with_restrictions`; allowed use is ranking/dedup QA/regression, internal/offline selected-zone audit, and input to later evidence packet design.
 
+Current evidence packet implementation:
+
+- Tool: `tools/processing/yunusobod_scorecard_evidence_packets.py`.
+- Tests: `tests/test_yunusobod_scorecard_evidence_packets.py`.
+- Parent smoke output produced 5 internal evidence packets from accepted formula and ranking/dedup outputs, with 0 blockers and 2 expected warnings.
+- The artifact creates `evidence_packet_created=true` and keeps report text, LLM report, public top-5 selection, exact public scores, recommendation levels, and user-facing claims false/blocked.
+- Packets preserve selected-zone audit, formula component evidence, source/proxy caveats, blocked claims, confidence/risk codes, disabled customer-pain status, and offline verification guardrails.
+
 Remaining before report work:
 
-- Design the evidence packet schema and guardrails as a separate internal artifact.
-- Run Data QA on evidence packets before LLM report generation.
-- Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until evidence/report guardrails pass.
+- Run Data QA on the evidence packet smoke output.
+- Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until evidence-packet QA and later report guardrails pass.
 
 ### Phase 0G: Offline Pilot Report
 

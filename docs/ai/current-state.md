@@ -60,7 +60,7 @@ BizMap is a location intelligence product for helping users compare micro-zones 
 - DuckDB `.duckdb` files are disposable query workspaces/caches, not canonical source-of-truth artifacts.
 - CSV/GeoJSON/GeoPackage are allowed as inspection or exchange outputs only; PostGIS is deferred until production or multi-user serving needs justify it.
 - The first normalized feature-layer dry run may use OSM/POI/access fields only as Data-QA-restricted proxy signals from accepted local artifacts. They remain blocked for final scoring and user-facing access/parking/walkability/commercial-frontage claims until scorecard gates are accepted.
-- Phase 0F scorecard gates are accepted in ADR-0005. Gate/classification, formula, and internal ranking/dedup artifacts are implemented and Data-QA accepted with restrictions; public top-5 recommendations, evidence packets, and report generation remain separate later steps.
+- Phase 0F scorecard gates are accepted in ADR-0005. Gate/classification, formula, and internal ranking/dedup artifacts are implemented and Data-QA accepted with restrictions. Evidence packets are implemented but not Data-QA accepted. Public top-5 recommendations and report generation remain separate later steps.
 
 ## Current V1 Workflow
 
@@ -461,8 +461,22 @@ Yunusobod ranking/dedup artifact implemented and Data-QA accepted on 2026-06-25:
 - Data QA verdict: `pass_with_restrictions` for internal/offline ranking/dedup QA and regression use.
 - Data QA independently confirmed readable GeoParquet/manifest/validation outputs, EPSG:4326 stored geometry, EPSG:32642 measurement metadata, 389 unique/non-null `zone_id` and `h3_index` values, manifest/validation count reconciliation, 5 selected internal zones, 72 diagnostic rows excluded, 0 diagnostic rows selected, 2 near-duplicates suppressed, minimum selected-zone distance 1139.19714m, required audit fields present, clean path hygiene, and expected non-blocking warnings.
 - Allowed use: ranking/dedup QA/regression, internal/offline selected-zone audit, internal review of ordering/suppression behavior, and input to later evidence packet design.
-- Still blocked: public top-5 recommendations, evidence packets, report generation, exact public scores, recommendation levels, production/source-use-safe claims, and all public/user-facing claims.
-- Next required step: design the evidence packet schema and guardrails as a separate internal artifact before any report generation.
+- Superseded next step: evidence packet schema and guardrails are now implemented but still need Data QA before LLM/report work.
+
+Yunusobod evidence packet artifact implemented on 2026-06-25:
+
+- Tool: `tools/processing/yunusobod_scorecard_evidence_packets.py`
+- Tests: `tests/test_yunusobod_scorecard_evidence_packets.py`
+- Output artifact: `yunusobod_scorecard_evidence_packets.json` plus `manifest.json` and `validation.json`.
+- The tool consumes the Data-QA-accepted formula artifact and Data-QA-accepted ranking/dedup artifact, joins the 5 selected internal zones back to formula component evidence by `zone_id`/`h3_index`, and emits compact internal/offline JSON packets.
+- It creates `evidence_packet_created=true` only for this internal artifact. It keeps `report_created=false`, `report_text_created=false`, `llm_report_created=false`, `user_facing_claims_created=false`, `public_top5_selection_created=false`, `exact_public_score_created=false`, and `recommendation_levels_created=false`.
+- Packets include selected-zone identity, internal dedup rank, anchor, confidence ceiling, score band, internal diagnostics, component evidence, source/proxy snapshot, confidence/risk/blocked/eligibility reason codes, and per-packet LLM guardrails.
+- Exact internal formula score is allowed only under `internal_diagnostics`; no exact public score/display score is emitted.
+- Customer pain remains disabled/null and is not converted into a positive evidence claim.
+- Parent real smoke run against accepted formula and ranking/dedup outputs produced 5 packets from 389 formula rows and 389 ranking rows, with 0 blockers and 2 expected warnings: `evidence_packet_internal_only` and `report_generation_not_created`.
+- Smoke validation confirmed packet count, public/report/user-facing flags false, exact score placement, non-empty blocked/risk codes, offline verification guardrails, customer pain disabled, and output path hygiene.
+- Still blocked: Data QA has not accepted the evidence packet output, so LLM report generation, report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, and all public/user-facing claims remain blocked.
+- Next required step: assign Data QA owner to review the real evidence packet smoke output before any LLM/report work.
 
 Process note:
 
@@ -507,9 +521,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Design the evidence packet schema and guardrails as a separate internal artifact using the Data-QA-accepted ranking/dedup output.
+2. Run Data QA on the implemented evidence packet artifact before LLM report generation.
 3. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until evidence packet and report guardrails pass.
-4. Run Data QA on any evidence packet artifact before LLM report generation.
+4. If evidence packet QA passes, design the structured report JSON and LLM prompt guardrails as a separate internal artifact.
 5. Generate one offline Yunusobod quick-service pilot report only after deterministic scoring, geographic deduplication, evidence packet schema, and report guardrails pass checks.
 
 ## Active Risks
