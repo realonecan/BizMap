@@ -77,6 +77,7 @@ Use `reporting/` for structured report contracts, prompt guardrails, and report-
 
 - `reporting/yunusobod-structured-report-contract.md`: draft internal structured report JSON contract and vendor-agnostic LLM guardrails for the Yunusobod quick-service pilot; report generation and user-facing output remain blocked.
 - `reporting/yunusobod-structured-report-contract-critique.md`: critique of the draft report contract; current verdict is `block_until_revised`, so schema/validator implementation must wait for contract revision and re-review.
+- `reporting/yunusobod-structured-report-contract-recritique.md`: recritique of the revised report contract; verdict is `pass_with_required_fixes_before_implementation`, so schema/validator implementation remains blocked until the remaining RF fixes are applied.
 
 ## Research
 

@@ -309,14 +309,14 @@ Current evidence packet implementation:
 
 Remaining before report work:
 
-- Revise the drafted structured report JSON contract and prompt guardrails against the critique report.
-- Rerun critique/review after revision.
-- Implement a structured report JSON schema and guardrail validator as a separate internal artifact only after the revised contract passes review.
+- Apply the remaining RF fixes from the report-contract recritique.
+- Rerun critique/review after those fixes.
+- Implement a structured report JSON schema and guardrail validator as a separate internal artifact only after the fixed contract passes review.
 - Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until later report guardrails and report-stage QA pass.
 
 ### Phase 0G: Offline Pilot Report
 
-Status: report/schema owner draft contract exists, but critique verdict is `block_until_revised`; implementation, report generation, and user-facing claims remain blocked.
+Status: report/schema owner revised draft exists, but recritique verdict is `pass_with_required_fixes_before_implementation`; schema/validator implementation, report generation, and user-facing claims remain blocked.
 
 Purpose:
 
@@ -326,6 +326,7 @@ Current output:
 
 - `docs/ai/reporting/yunusobod-structured-report-contract.md`: draft internal structured report JSON contract and vendor-agnostic prompt guardrails.
 - `docs/ai/reporting/yunusobod-structured-report-contract-critique.md`: critique report blocking implementation until the contract is revised.
+- `docs/ai/reporting/yunusobod-structured-report-contract-recritique.md`: recritique report allowing progress only after remaining required fixes are applied.
 
 Expected final outputs:
 
@@ -337,8 +338,8 @@ Expected final outputs:
 
 Remaining before any report generation:
 
-- Report/schema owner revision of the draft report contract.
-- Repeat critique/review of the revised contract.
+- Report/schema owner applies remaining RF fixes from the recritique.
+- Repeat critique/review of the fixed contract.
 - JSON Schema or equivalent structured output contract.
 - Guardrail validator that blocks forbidden claims, exact score leakage, new facts, confidence upgrades, reranking, missing caveats, and missing offline checklist.
 - Data QA/report-stage QA on the schema and validator.

@@ -131,6 +131,7 @@ Current reporting docs:
 
 - `reporting/yunusobod-structured-report-contract.md`
 - `reporting/yunusobod-structured-report-contract-critique.md`
+- `reporting/yunusobod-structured-report-contract-recritique.md`
 
 Official geo/social owner pass completed by a bounded owner agent on 2026-06-23. The agent created `data/official-geo-social-inventory.md` and did not edit shared parent files.
 
@@ -503,7 +504,12 @@ Yunusobod structured report contract drafted on 2026-06-25:
 - Critique verdict: `block_until_revised`.
 - Critique blockers: the draft requires report fields not present in current evidence packets, mixes internal JSON with display/user-facing fields before report-stage QA, and leaves several validation gates too vague for safe implementation.
 - Required revision themes: define how scope/display metadata is sourced without breaking the evidence-packet boundary, split internal structured output from public/display rendering, make validation gates path-specific and testable, require lossless propagation of packet reason/block codes, forbid positive competition/access claims from restricted-proxy evidence, define exact-score leakage allow/deny paths, align report-stage status flags with upstream packet flags, and use approved caveat concepts/phrase IDs plus encoding checks for Russian text.
-- Next required step: assign a report/schema owner to revise `reporting/yunusobod-structured-report-contract.md` against the critique; rerun critique before JSON Schema or guardrail validator implementation.
+- Revised contract commit: `d997756 Revise Yunusobod report contract draft`.
+- Recritique owner output: `reporting/yunusobod-structured-report-contract-recritique.md`
+- Recritique verdict: `pass_with_required_fixes_before_implementation`.
+- Recritique result: the major first-critique blockers are mostly addressed, but schema/validator implementation remains blocked.
+- Remaining required fixes before implementation: resolve the `global_guardrails` deep-copy versus free-text-forbidden contradiction; define exact propagation for `report_generation_allowed=false`, `public_claims_allowed=false`, `exact_public_scores_allowed=false`, and `llm_must_*`; resolve `report_created=true` semantics while upstream report generation remains disallowed; define or remove required objects `comparative_issue_code_summary`, `component_issue_code_summary`, and `validation_contract`; add a path-specific propagation matrix for code families.
+- Next required step: assign a report/schema owner to apply these remaining RF fixes to `reporting/yunusobod-structured-report-contract.md`; rerun critique before JSON Schema or guardrail validator implementation.
 
 Process note:
 
@@ -548,9 +554,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Revise `reporting/yunusobod-structured-report-contract.md` against `reporting/yunusobod-structured-report-contract-critique.md`.
-3. Rerun critique/review on the revised contract before implementation.
-4. Implement a structured report JSON schema and guardrail validator only after the revised contract passes review.
+2. Apply the remaining RF fixes from `reporting/yunusobod-structured-report-contract-recritique.md` to the report contract.
+3. Rerun critique/review on the fixed contract before implementation.
+4. Implement a structured report JSON schema and guardrail validator only after the fixed contract passes review.
 5. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until report-stage QA passes.
 6. Generate one offline Yunusobod quick-service pilot report only after the report schema, prompt guardrails, validator, and report-stage QA pass checks.
 
