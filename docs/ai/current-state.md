@@ -135,6 +135,7 @@ Current reporting docs:
 - `reporting/yunusobod-structured-report-contract-final-review.md`
 - `reporting/yunusobod-structured-review-data-qa-report.md`
 - `reporting/yunusobod-report-stage-renderer-prompt-plan.md`
+- `reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md`
 
 Official geo/social owner pass completed by a bounded owner agent on 2026-06-23. The agent created `data/official-geo-social-inventory.md` and did not edit shared parent files.
 
@@ -524,7 +525,11 @@ Yunusobod structured report contract drafted on 2026-06-25:
 - Allowed use: internal/offline structured-review QA, guardrail regression checks, and internal review of code-family propagation, blocked-claim propagation, and confidence-ceiling behavior.
 - Report owner draft plan: `reporting/yunusobod-report-stage-renderer-prompt-plan.md`.
 - The plan keeps LLM calls, report prose, public rendering, recommendation labels, exact public scores, and user-facing claims blocked. It proposes a deterministic report-stage preflight first, plus explicit continued blocks for Q-0044/Q-0045/Q-0046 unless later owner/Data-QA work extends accepted artifacts.
-- Next allowed step: assign a critique/review owner for the report-stage plan before any implementation.
+- Critique/review owner output: `reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md`.
+- Critique verdict: `pass_with_required_fixes_before_implementation`.
+- Parent/critique resolution: the initial encoding concern was rechecked and is not a source-file blocker; the plan and critique pass UTF-8/mojibake marker checks when read as UTF-8.
+- Required fixes for the next implementation handoff: scope the first implementation to deterministic preflight only; do not create prompt envelope, LLM output, renderer output, public output, report prose, display labels, recommendation labels, or `*_ru` fields; require non-empty blocked-claim/code propagation and an explicit forbidden-transform denylist for current Yunusobod inputs; add negative fixtures for validation/manifest mismatch, guardrail boolean changes, true report/public flags, evidence-packet audit mismatches, copied exact/internal score fields, hard-coded display metadata, prompt/renderer/prose artifacts, unsafe claims, path leaks, URLs, and mojibake; require fail-closed output while upstream permission flags remain false.
+- Next allowed step: assign implementation only for a deterministic report-stage preflight artifact and validator tests, using the critique's required fixes as binding handoff requirements.
 - Still blocked: LLM calls, report prose, public rendering/top-5, exact public scores, recommendation levels, production/source-use-safe claims, user-facing claims, and any confidence upgrade beyond packet ceilings.
 
 Process note:
@@ -570,8 +575,8 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign a critique/review owner for `reporting/yunusobod-report-stage-renderer-prompt-plan.md`.
-3. If the plan passes critique, assign implementation only for a deterministic report-stage preflight artifact and validators first; keep LLM calls and rendering blocked.
+2. Assign implementation only for a deterministic report-stage preflight artifact and validators first, applying the required fixes from `reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md`; keep prompt-envelope creation, LLM calls, rendering, and public output blocked.
+3. Keep current accepted inputs fail-closed for report/prose/public rendering unless a later parent/Data-QA transition explicitly changes upstream permission flags.
 4. Resolve or explicitly preserve blocks for Q-0044 access sub-counts, Q-0045 recommendation labels, and Q-0046 display metadata before any report prose or public rendering.
 5. Generate one offline Yunusobod quick-service pilot report only after report-stage preflight, prompt envelope, renderer, and report-stage QA are separately implemented and accepted.
 

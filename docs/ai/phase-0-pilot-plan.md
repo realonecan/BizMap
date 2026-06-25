@@ -315,7 +315,7 @@ Remaining before report work:
 
 ### Phase 0G: Offline Pilot Report
 
-Status: RF-fixed report contract passed final review, the internal structured-review schema/equivalent plus procedural guardrail validator is implemented, and Data QA/report-stage QA accepted it with restrictions. A report-owner draft plan now exists for the next renderer/prompt/report-stage layer, but it still requires critique/review before implementation. Report generation and user-facing claims remain blocked.
+Status: RF-fixed report contract passed final review, the internal structured-review schema/equivalent plus procedural guardrail validator is implemented, and Data QA/report-stage QA accepted it with restrictions. A report-owner draft plan and critique now exist for the next renderer/prompt/report-stage layer. The critique verdict is `pass_with_required_fixes_before_implementation`; report generation and user-facing claims remain blocked.
 
 Purpose:
 
@@ -331,6 +331,7 @@ Current output:
 - `tests/test_yunusobod_structured_review.py`: focused tests for successful propagation and invalid guardrail/claim/score/path cases.
 - `docs/ai/reporting/yunusobod-structured-review-data-qa-report.md`: Data QA/report-stage QA acceptance report with verdict `pass_with_restrictions`.
 - `docs/ai/reporting/yunusobod-report-stage-renderer-prompt-plan.md`: report-owner draft plan for deterministic report-stage preflight, prompt boundary, renderer boundary, and continued blocks for unsafe claims.
+- `docs/ai/reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md`: critique/review note with required fixes before implementation.
 
 Expected final outputs:
 
@@ -342,8 +343,8 @@ Expected final outputs:
 
 Remaining before any report generation:
 
-- Critique/review pass for the report-stage renderer/prompt plan.
-- Deterministic report-stage preflight implementation and QA.
+- Deterministic report-stage preflight implementation and QA, with implementation scope limited to preflight only.
+- Required fixes from the report-stage plan critique: explicit blocked-claim/code propagation, explicit forbidden-transform denylist, expanded negative fixtures, and fail-closed behavior while upstream permission flags remain false.
 - Decision or explicit continued block for access sub-counts, recommendation labels, and display metadata.
 - Separate QA pass for any LLM/report-prose output before it becomes accepted pilot report content.
 

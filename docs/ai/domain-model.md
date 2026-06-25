@@ -210,10 +210,11 @@ Current Yunusobod contract:
 - `reporting/yunusobod-structured-report-contract-final-review.md` gives `pass_for_schema_validator_implementation`.
 - `tools/processing/yunusobod_structured_review.py` implements the internal structured-review artifact builder plus procedural guardrail validator.
 - `reporting/yunusobod-structured-review-data-qa-report.md` accepts the implemented structured-review layer with restrictions for internal/offline QA and regression use.
-- `reporting/yunusobod-report-stage-renderer-prompt-plan.md` is the report-owner draft for the next deterministic preflight, prompt boundary, renderer boundary, and blocked-claim policy; it still needs critique/review before implementation.
+- `reporting/yunusobod-report-stage-renderer-prompt-plan.md` is the report-owner draft for the next deterministic preflight, prompt boundary, renderer boundary, and blocked-claim policy.
+- `reporting/yunusobod-report-stage-renderer-prompt-plan-critique.md` gives `pass_with_required_fixes_before_implementation`; first implementation must be preflight-only, preserve blocked-claim/code paths, use an explicit forbidden-transform denylist, add negative fixtures, and fail closed while upstream report/public flags remain false.
 - The contract is not a generated report and does not permit report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, or user-facing claims.
 - Evidence packets are the only allowed input boundary for the report stage; the LLM must not re-rank zones or add facts outside packet evidence.
-- The allowed next step is critique/review of the report-stage plan; the current artifacts remain internal-only.
+- The allowed next step is deterministic preflight implementation only; the current artifacts remain internal-only.
 
 ## Invariants
 
