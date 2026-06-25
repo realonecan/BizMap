@@ -80,6 +80,7 @@ Use `reporting/` for structured report contracts, prompt guardrails, and report-
 - `reporting/yunusobod-structured-report-contract-critique.md`: first critique of the draft report contract; historical verdict `block_until_revised`, retained as context for the revisions.
 - `reporting/yunusobod-structured-report-contract-recritique.md`: recritique of the revised report contract; historical verdict `pass_with_required_fixes_before_implementation`, with RF fixes applied in the current contract.
 - `reporting/yunusobod-structured-report-contract-final-review.md`: final review of the RF-fixed report contract; verdict `pass_for_schema_validator_implementation`, enabling only JSON Schema/equivalent contract plus procedural guardrail validator implementation for the internal structured-review artifact.
+- `reporting/yunusobod-structured-review-data-qa-report.md`: Data QA/report-stage QA acceptance report for the implemented internal structured-review artifact and procedural validator; verdict `pass_with_restrictions`, with report generation and user-facing output still blocked.
 
 ## Research
 

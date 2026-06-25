@@ -309,12 +309,13 @@ Current evidence packet implementation:
 
 Remaining before report work:
 
-- Run Data QA/report-stage QA on the implemented structured-review schema/equivalent contract and procedural guardrail validator.
+- Design the next renderer/prompt/report-stage plan without executing LLM calls yet.
+- Resolve or explicitly preserve blocks for access sub-counts, recommendation labels, and display metadata before any report prose or public rendering.
 - Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until later report guardrails and report-stage QA pass.
 
 ### Phase 0G: Offline Pilot Report
 
-Status: RF-fixed report contract passed final review, and the internal structured-review schema/equivalent plus procedural guardrail validator is implemented. Data QA/report-stage QA is still pending. Report generation and user-facing claims remain blocked.
+Status: RF-fixed report contract passed final review, the internal structured-review schema/equivalent plus procedural guardrail validator is implemented, and Data QA/report-stage QA accepted it with restrictions. Report generation and user-facing claims remain blocked.
 
 Purpose:
 
@@ -328,6 +329,7 @@ Current output:
 - `docs/ai/reporting/yunusobod-structured-report-contract-final-review.md`: final review with verdict `pass_for_schema_validator_implementation`.
 - `tools/processing/yunusobod_structured_review.py`: internal structured-review artifact builder plus procedural guardrail validator.
 - `tests/test_yunusobod_structured_review.py`: focused tests for successful propagation and invalid guardrail/claim/score/path cases.
+- `docs/ai/reporting/yunusobod-structured-review-data-qa-report.md`: Data QA/report-stage QA acceptance report with verdict `pass_with_restrictions`.
 
 Expected final outputs:
 
@@ -339,8 +341,9 @@ Expected final outputs:
 
 Remaining before any report generation:
 
-- Data QA/report-stage QA on the structured-review implementation and generated internal artifact.
-- Later, a separately approved LLM/report-prose phase if QA accepts the guardrails.
+- Separately approved renderer/prompt/report-stage plan.
+- Decision or explicit continued block for access sub-counts, recommendation labels, and display metadata.
+- Separate QA pass for any LLM/report-prose output before it becomes accepted pilot report content.
 
 ## Owner Order
 

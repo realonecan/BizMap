@@ -92,4 +92,6 @@ ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates
 
 `tools/processing/yunusobod_structured_review.py` now implements the next internal layer as a structured-review artifact builder plus procedural guardrail validator. It consumes evidence packet JSON, emits `yunusobod_structured_review.json` plus manifest/validation JSON, and blocks forbidden claims, exact score leakage, new facts, confidence upgrades, reranking, missing caveats, and forbidden free text before any prose report or user-facing output.
 
-The next pipeline transition is not report generation yet. First run Data QA/report-stage QA on the structured-review implementation and outputs.
+`reporting/yunusobod-structured-review-data-qa-report.md` accepts the structured-review implementation and smoke output with restrictions: `validation.ok=true`, 0 blockers, 2 expected warnings, 5 selected internal zones, no forbidden public/prose fields, no exact-score leakage, confidence not upgraded, and no real local path hits.
+
+The next pipeline transition is not automatic report generation. First design a separately approved renderer/prompt/report-stage plan and resolve or explicitly preserve the blocks around access sub-counts, recommendation labels, and display metadata.

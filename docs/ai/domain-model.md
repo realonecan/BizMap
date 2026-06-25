@@ -209,9 +209,10 @@ Current Yunusobod contract:
 - `reporting/yunusobod-structured-report-contract.md` defines the RF-fixed internal structured-review JSON contract and vendor-agnostic prompt guardrails for the next phase.
 - `reporting/yunusobod-structured-report-contract-final-review.md` gives `pass_for_schema_validator_implementation`.
 - `tools/processing/yunusobod_structured_review.py` implements the internal structured-review artifact builder plus procedural guardrail validator.
+- `reporting/yunusobod-structured-review-data-qa-report.md` accepts the implemented structured-review layer with restrictions for internal/offline QA and regression use.
 - The contract is not a generated report and does not permit report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, or user-facing claims.
 - Evidence packets are the only allowed input boundary for the report stage; the LLM must not re-rank zones or add facts outside packet evidence.
-- The allowed next step is Data QA/report-stage QA for the internal structured-review artifact only.
+- The allowed next step is a separately approved renderer/prompt/report-stage plan; the current artifact itself remains internal-only.
 
 ## Invariants
 
