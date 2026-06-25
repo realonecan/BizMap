@@ -309,13 +309,12 @@ Current evidence packet implementation:
 
 Remaining before report work:
 
-- Implement a structured report JSON schema/equivalent contract and procedural guardrail validator as a separate internal artifact from the RF-fixed contract and final review.
-- Run implementation tests and Data QA/report-stage QA on the schema and validator.
+- Run Data QA/report-stage QA on the implemented structured-review schema/equivalent contract and procedural guardrail validator.
 - Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until later report guardrails and report-stage QA pass.
 
 ### Phase 0G: Offline Pilot Report
 
-Status: RF-fixed report contract passed final review for schema/validator implementation only. Report generation and user-facing claims remain blocked.
+Status: RF-fixed report contract passed final review, and the internal structured-review schema/equivalent plus procedural guardrail validator is implemented. Data QA/report-stage QA is still pending. Report generation and user-facing claims remain blocked.
 
 Purpose:
 
@@ -327,6 +326,8 @@ Current output:
 - `docs/ai/reporting/yunusobod-structured-report-contract-critique.md`: first critique report, retained as revision context.
 - `docs/ai/reporting/yunusobod-structured-report-contract-recritique.md`: recritique report whose required fixes were applied.
 - `docs/ai/reporting/yunusobod-structured-report-contract-final-review.md`: final review with verdict `pass_for_schema_validator_implementation`.
+- `tools/processing/yunusobod_structured_review.py`: internal structured-review artifact builder plus procedural guardrail validator.
+- `tests/test_yunusobod_structured_review.py`: focused tests for successful propagation and invalid guardrail/claim/score/path cases.
 
 Expected final outputs:
 
@@ -338,9 +339,8 @@ Expected final outputs:
 
 Remaining before any report generation:
 
-- JSON Schema or equivalent structured output contract implementation.
-- Guardrail validator that blocks forbidden claims, exact score leakage, new facts, confidence upgrades, reranking, missing caveats, and missing offline checklist.
-- Implementation tests plus Data QA/report-stage QA on the schema and validator.
+- Data QA/report-stage QA on the structured-review implementation and generated internal artifact.
+- Later, a separately approved LLM/report-prose phase if QA accepts the guardrails.
 
 ## Owner Order
 

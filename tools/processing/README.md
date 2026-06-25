@@ -208,3 +208,24 @@ python tools/processing/yunusobod_scorecard_formulas.py \
 ```
 
 This tool creates internal/offline deterministic formula scores only. It does not rank zones, create top-5 selection, apply 800m geographic deduplication, create recommendation levels, build evidence packets, generate reports, or create user-facing claims. Customer pain remains disabled and its 0.10 weight is not redistributed; disabled direct saturation, chain pressure, competitor quality, attendance/activity, review pain, freshness, and sentiment sub-signals are not emitted as scores. Formula output requires Data QA or critique before ranking or top-5 selection.
+
+## Yunusobod Structured Review
+
+`yunusobod_structured_review.py` consumes the internal evidence packet JSON artifact and emits an internal structured-review artifact plus manifest and validation JSON:
+
+- `yunusobod_structured_review.json`
+- `manifest.json`
+- `validation.json`
+
+Sanitized example:
+
+```bash
+python tools/processing/yunusobod_structured_review.py \
+  --evidence-packets-json "<outside-repo-temp-output>/yunusobod_scorecard_evidence_packets.json" \
+  --evidence-packets-manifest-json "<outside-repo-temp-output>/manifest.json" \
+  --evidence-packets-validation-json "<outside-repo-temp-output>/validation.json" \
+  --output-dir "<outside-repo-output-dir>/yunusobod_structured_review" \
+  --print-json
+```
+
+This tool does not call an LLM, write report prose, create public top-5 recommendations, expose exact public scores, create recommendation levels, or generate user-facing claims. It validates relational guardrails that plain JSON Schema cannot enforce: global guardrail deep copy, packet-order preservation, code-family path propagation, exact-score leakage denial, free-text path denial, confidence no-upgrade, blocked-claim propagation, and failure-artifact safety.

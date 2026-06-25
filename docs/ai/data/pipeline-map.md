@@ -90,4 +90,6 @@ ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates
 
 `reporting/yunusobod-structured-report-contract-final-review.md` gives `pass_for_schema_validator_implementation`.
 
-The next pipeline transition is not report generation yet. The next layer is a JSON Schema or equivalent structured output contract plus a procedural guardrail validator that can block forbidden claims, exact score leakage, new facts, confidence upgrades, reranking, missing caveats, and missing offline validation checks before any prose report or user-facing output.
+`tools/processing/yunusobod_structured_review.py` now implements the next internal layer as a structured-review artifact builder plus procedural guardrail validator. It consumes evidence packet JSON, emits `yunusobod_structured_review.json` plus manifest/validation JSON, and blocks forbidden claims, exact score leakage, new facts, confidence upgrades, reranking, missing caveats, and forbidden free text before any prose report or user-facing output.
+
+The next pipeline transition is not report generation yet. First run Data QA/report-stage QA on the structured-review implementation and outputs.

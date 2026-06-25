@@ -511,7 +511,12 @@ Yunusobod structured report contract drafted on 2026-06-25:
 - RF-fixed contract commit: `7e631e7 Apply Yunusobod report contract RF fixes`.
 - Final review owner output: `reporting/yunusobod-structured-report-contract-final-review.md`.
 - Final review verdict: `pass_for_schema_validator_implementation`.
-- Allowed next step: implement a JSON Schema/equivalent structured contract plus procedural guardrail validator for the internal structured-review artifact only.
+- Implementation owner output: `tools/processing/yunusobod_structured_review.py`.
+- Tests: `tests/test_yunusobod_structured_review.py`.
+- The implementation consumes the internal evidence packet JSON plus optional manifest/validation JSON and emits `yunusobod_structured_review.json`, `manifest.json`, and `validation.json`.
+- It implements the schema/equivalent contract procedurally because required gates are relational: global-guardrail deep copy, top-level guardrail propagation, code-family path preservation, packet-order preservation, exact-score leakage denial, free-text path denial, confidence no-upgrade, and blocked failure artifacts.
+- Parent test run after owner handoff: `python -m pytest -q tests/test_yunusobod_structured_review.py` passed 8 tests; `python -m pytest -q` passed 70 tests.
+- Allowed next step: Data QA/report-stage QA review of the structured-review implementation and outputs.
 - Still blocked: LLM calls, report prose, public rendering/top-5, exact public scores, recommendation levels, production/source-use-safe claims, user-facing claims, and any confidence upgrade beyond packet ceilings.
 
 Process note:
@@ -557,8 +562,8 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Assign an implementation owner to implement the internal structured-review JSON Schema/equivalent contract plus procedural guardrail validator from the RF-fixed contract and final review.
-3. Run implementation tests and Data QA/report-stage QA before any LLM or report prose work.
+2. Assign Data QA/report-stage QA to review the implemented internal structured-review artifact and procedural guardrail validator.
+3. Keep any LLM or report prose work blocked until structured-review QA passes.
 4. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until report-stage QA passes.
 5. Generate one offline Yunusobod quick-service pilot report only after the report schema, prompt guardrails, validator, and report-stage QA pass checks.
 
