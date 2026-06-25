@@ -133,3 +133,33 @@ Do not commit generated raw handoff artifacts. The wrapper reads existing JSON/G
 Strict gates for the Yunusobod Phase 0 baseline: 64 mahalla geometries, 64 social-stat records, unique non-null `stir` in both datasets, and 64/64 STIR join coverage. Source names are preserved as labels but never used as join keys. CERR `ai_insights` generated text is excluded from `raw_social_mahalla_stats.parquet` and preserved only in `ai_insights_quarantine.json`.
 
 Mahalla geometries must already be valid, non-empty, polygonal WGS84 shapes. The wrapper does not silently repair mahalla geometry; repair need is a blocker. The optional district-boundary comparison uses tolerant JSON-based polygonal normalization for comparison only, so a malformed optional boundary can warn without blocking the core raw handoff.
+
+## Yunusobod Feature-Layer Dry Run
+
+`yunusobod_feature_layer_dry_run.py` joins accepted Phase 0 raw/candidate artifacts into one normalized dry-run row per Yunusobod H3 candidate zone. It writes:
+
+- `yunusobod_feature_layer_dry_run.geoparquet`
+- `manifest.json`
+- `validation.json`
+
+Sanitized example:
+
+```bash
+python tools/processing/yunusobod_feature_layer_dry_run.py \
+  --h3-candidates-geoparquet "<outside-repo-temp-output>/yunusobod_h3_res9_candidates.geoparquet" \
+  --yandex-businesses-parquet "<outside-repo-temp-output>/raw_businesses.parquet" \
+  --osm-roads-geoparquet "<outside-repo-temp-output>/raw_roads.geoparquet" \
+  --osm-buildings-geoparquet "<outside-repo-temp-output>/raw_buildings.geoparquet" \
+  --osm-pois-geoparquet "<outside-repo-temp-output>/raw_pois.geoparquet" \
+  --osm-pedestrian-geoparquet "<outside-repo-temp-output>/raw_pedestrian_infrastructure.geoparquet" \
+  --osm-parking-geoparquet "<outside-repo-temp-output>/raw_parking.geoparquet" \
+  --osm-intersections-geoparquet "<outside-repo-temp-output>/raw_road_intersections.geoparquet" \
+  --raw-mahallas-geoparquet "<outside-repo-temp-output>/raw_mahallas.geoparquet" \
+  --raw-social-stats-parquet "<outside-repo-temp-output>/raw_social_mahalla_stats.parquet" \
+  --output-dir "<outside-repo-output-dir>/yunusobod_feature_layer_dry_run" \
+  --print-json
+```
+
+This tool does not score, rank, recommend, create a top-5 list, or generate user-facing claims. It uses `EPSG:32642` internally for 500m buffers, line lengths, polygon areas, and mahalla overlaps, while persisting the candidate geometry in WGS84 GeoParquet.
+
+Yandex fields remain labeled as capped/prototype/non-exhaustive and are computed only from candidate-covered business points. OSM/access fields remain proxy-only, keep geometry exception counts visible, and do not merge OSM food POIs with Yandex competitors. Official social stats are area-weighted mahalla-level proxy estimates; source nulls stay null and CERR `ai_insights` text is not read.
