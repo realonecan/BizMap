@@ -184,3 +184,27 @@ python tools/processing/yunusobod_scorecard_gates.py \
 ```
 
 This tool does not calculate suitability, rank zones, create recommendation levels, select top-5 zones, or generate user-facing claims. It only classifies artifact readiness, candidate score eligibility, top-5 eligibility, confidence ceilings, component status, risk reason codes, and blocked claims. Official geo/social context alone is not sufficient for top-5 eligibility; a local demand/activity proxy from capped Yandex candidate-covered businesses or OSM POI/anchor context is required.
+
+## Yunusobod Scorecard Formulas
+
+`yunusobod_scorecard_formulas.py` consumes the accepted Yunusobod feature-layer dry run plus the Data-QA-accepted scorecard gate artifact. It writes:
+
+- `yunusobod_scorecard_formulas.geoparquet`
+- `manifest.json`
+- `validation.json`
+
+Sanitized example:
+
+```bash
+python tools/processing/yunusobod_scorecard_formulas.py \
+  --feature-layer-geoparquet "<outside-repo-temp-output>/yunusobod_feature_layer_dry_run.geoparquet" \
+  --feature-layer-manifest-json "<outside-repo-temp-output>/feature_manifest.json" \
+  --feature-layer-validation-json "<outside-repo-temp-output>/feature_validation.json" \
+  --scorecard-gates-geoparquet "<outside-repo-temp-output>/yunusobod_scorecard_gates.geoparquet" \
+  --scorecard-gates-manifest-json "<outside-repo-temp-output>/gates_manifest.json" \
+  --scorecard-gates-validation-json "<outside-repo-temp-output>/gates_validation.json" \
+  --output-dir "<outside-repo-output-dir>/yunusobod_scorecard_formulas" \
+  --print-json
+```
+
+This tool creates internal/offline deterministic formula scores only. It does not rank zones, create top-5 selection, apply 800m geographic deduplication, create recommendation levels, build evidence packets, generate reports, or create user-facing claims. Customer pain remains disabled and its 0.10 weight is not redistributed; disabled direct saturation, chain pressure, competitor quality, attendance/activity, review pain, freshness, and sentiment sub-signals are not emitted as scores. Formula output requires Data QA or critique before ranking or top-5 selection.

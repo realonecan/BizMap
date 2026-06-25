@@ -70,8 +70,10 @@ All source wrappers should target this pattern before the normalized analytical 
 - row grain: one row per H3 candidate, currently 389 rows;
 - status: Data-QA accepted with restrictions for plumbing/QA only;
 - next accepted layer: scorecard gate artifact from ADR-0005;
-- blocked later layers until formula implementation and QA pass: ranking/top-5, evidence packet, LLM report, and user-facing claims.
+- blocked later layers until formula QA passes: ranking/top-5, evidence packet, LLM report, and user-facing claims.
 
 The next pipeline transition is not automatic. The accepted gates classify eligibility and confidence only; they do not make any feature value a suitability score.
 
-ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates.py` implements the first gate artifact. `data/yunusobod-scorecard-gates-data-qa-report.md` accepts that gate output with restrictions. The next pipeline task is deterministic formula implementation from the accepted gate output; formulas must preserve gate ceilings and caveats, and ranks/top-5/report outputs remain later stages.
+ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates.py` implements the first gate artifact. `data/yunusobod-scorecard-gates-data-qa-report.md` accepts that gate output with restrictions.
+
+`tools/processing/yunusobod_scorecard_formulas.py` now implements the first deterministic formula artifact from the accepted feature layer and gate output. It creates internal/offline formula scores only; ranking, top-5 selection, 800m deduplication, evidence packets, reports, and user-facing claims remain blocked until formula QA or critique accepts the output.

@@ -84,7 +84,7 @@ Data QA result:
 - 0 invalid/empty/non-polygonal mahalla geometries and 0 mahalla geometry repairs.
 - Final scoring and user-facing claims remain blocked until normalized feature layer and source-use decisions.
 
-Remaining outputs before scoring:
+Remaining outputs before ranking:
 
 - Normalized feature-layer rules for mahalla context and area-weighted social-stat enrichment.
 - Source-use decision for production.
@@ -228,13 +228,13 @@ Current normalized feature-layer status:
 
 Remaining outputs before scoring:
 
-- Deterministic scorecard formula implementation using the Data-QA-accepted scorecard gate artifact.
 - Formula QA/critique before ranking, top-5 selection, evidence packets, or report generation.
+- Ranking and 800m geographic deduplication after formula QA passes.
 - OSM/Yandex duplicate/taxonomy policy before OSM food POIs influence competition or demand logic beyond restricted proxy context.
 
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: scorecard gates accepted in ADR-0005, gate artifact implemented, and gate-output Data QA passed with restrictions. Deterministic formulas, formula QA, and top-5 generation are not yet complete.
+Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, and deterministic formula artifact implemented. Formula QA, ranking, geographic deduplication, and top-5 generation are not yet complete.
 
 Purpose:
 
@@ -273,14 +273,22 @@ Current gate implementation:
 - Data QA verdict: `pass_with_restrictions`.
 - The output has no formula scores, ranks, recommendation levels, top-5 selection, or user-facing claims.
 - Allowed use: gate QA, regression checks, and formula precondition checks.
-- Blocked use: deterministic formulas until implemented, ranking, 800m-deduped top-5 selection, evidence packets, reports, and public/user-facing claims.
+- Blocked use after gate QA: ranking, 800m-deduped top-5 selection, evidence packets, reports, and public/user-facing claims.
 
-Remaining before formulas:
+Current formula implementation:
 
-- Implement deterministic formulas from the accepted gate output.
-- Keep disabled signals disabled unless separate owner/Data QA decisions accept them.
-- Preserve confidence ceilings, restricted-proxy labels, edge-candidate handling, and source-use caveats in formula outputs.
+- Tool: `tools/processing/yunusobod_scorecard_formulas.py`.
+- Tests: `tests/test_yunusobod_scorecard_formulas.py`.
+- Parent smoke output produced 389 formula rows, 317 formula-eligible rows, 72 diagnostic score-only/not-top5 rows, and 0 blocked rows.
+- The output creates internal/offline formula scores only. It does not create ranks, recommendation levels, top-5 selection, evidence packets, reports, or user-facing claims.
+- Customer pain remains disabled and its 0.10 weight is not redistributed; current max possible configured-weight score is 90.0.
+- Disabled sub-signals remain disabled: direct saturation, chain pressure, competitor quality, attendance/activity, review pain, freshness, and sentiment are not emitted as numeric scores.
+- Confidence ceilings are inherited from gates but not blended into suitability.
+
+Remaining before ranking:
+
 - Run formula QA/critique before ranking or top-5 selection.
+- If formula QA passes, implement deterministic ranking and 800m geographic deduplication as a separate stage.
 
 ### Phase 0G: Offline Pilot Report
 
