@@ -204,6 +204,12 @@ The LLM should return structured JSON first and rendered prose second. Required 
 - Offline validation checklist before renting.
 - Caveats/disclaimers.
 
+Current Yunusobod draft:
+
+- `reporting/yunusobod-structured-report-contract.md` defines the internal structured report JSON contract and vendor-agnostic prompt guardrails for the next phase.
+- The draft is not a generated report and does not permit report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, or user-facing claims.
+- Evidence packets are the only allowed input boundary for the report stage; the LLM must not re-rank zones or add facts outside packet evidence.
+
 ## Invariants
 
 - A report must be traceable to computed evidence.

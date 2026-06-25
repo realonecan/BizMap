@@ -309,24 +309,36 @@ Current evidence packet implementation:
 
 Remaining before report work:
 
-- Design and QA the structured report JSON contract and LLM prompt guardrails as a separate internal artifact.
-- Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until later report guardrails pass.
+- Review/critique the drafted structured report JSON contract and prompt guardrails.
+- Implement a structured report JSON schema and guardrail validator as a separate internal artifact.
+- Keep public top-5 recommendations, reports, exact public scores, recommendation levels, and user-facing claims blocked until later report guardrails and report-stage QA pass.
 
 ### Phase 0G: Offline Pilot Report
 
-Status: pending.
+Status: report/schema owner draft contract exists; implementation, report generation, and user-facing claims remain blocked.
 
 Purpose:
 
 Generate one offline report package for Yunusobod quick-service.
 
-Expected outputs:
+Current output:
+
+- `docs/ai/reporting/yunusobod-structured-report-contract.md`: draft internal structured report JSON contract and vendor-agnostic prompt guardrails.
+
+Expected final outputs:
 
 - top 5 micro-zones,
 - evidence table per zone,
 - structured report JSON,
 - Russian readable report,
 - offline validation checklist.
+
+Remaining before any report generation:
+
+- Parent/critique review of the draft report contract.
+- JSON Schema or equivalent structured output contract.
+- Guardrail validator that blocks forbidden claims, exact score leakage, new facts, confidence upgrades, reranking, missing caveats, and missing offline checklist.
+- Data QA/report-stage QA on the schema and validator.
 
 ## Owner Order
 

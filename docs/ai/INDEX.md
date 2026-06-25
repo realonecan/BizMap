@@ -71,6 +71,12 @@ Use `owners/` for lightweight role contracts:
 - `owners/geospatial-normalization-owner.md`: geometry validation, spatial joins, H3/grid, and catchment owner.
 - `owners/data-qa-owner.md`: provenance, freshness, coverage, duplicate, and confidence-audit owner.
 
+## Reporting
+
+Use `reporting/` for structured report contracts, prompt guardrails, and report-stage QA notes. These files must not contain generated report prose unless a later accepted phase explicitly allows it.
+
+- `reporting/yunusobod-structured-report-contract.md`: draft internal structured report JSON contract and vendor-agnostic LLM guardrails for the Yunusobod quick-service pilot; report generation and user-facing output remain blocked.
+
 ## Research
 
 Use `research/` for source-backed findings.

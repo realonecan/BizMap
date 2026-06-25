@@ -127,6 +127,10 @@ Current data collaboration docs:
 - `data/geospatial-normalization-plan.md`
 - `owners/INDEX.md`
 
+Current reporting docs:
+
+- `reporting/yunusobod-structured-report-contract.md`
+
 Official geo/social owner pass completed by a bounded owner agent on 2026-06-23. The agent created `data/official-geo-social-inventory.md` and did not edit shared parent files.
 
 Key official geo/social findings:
@@ -481,7 +485,20 @@ Yunusobod evidence packet artifact implemented and Data-QA accepted on 2026-06-2
 - Data QA independently confirmed readable JSON outputs, artifact kind `evidence_packet_internal_dry_run`, scope `offline_pilot_internal_only`, 5 packets, matching upstream counts, `validation.ok=true`, 0 blockers, 2 expected warnings, public/report/user-facing flags false, exact score placement only under `internal_diagnostics`, selected-zone ordering/alignment, blocked/risk/confidence/eligibility reasons, source/proxy snapshots, disabled customer-pain behavior, global guardrails, and clean path hygiene.
 - Allowed use: evidence-packet QA/regression, internal packet review, and input to later structured report JSON plus prompt guardrail design after parent acceptance.
 - Still blocked: LLM report generation, report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, and all public/user-facing claims remain blocked until structured report and prompt guardrail artifacts are separately designed, implemented, and QA-accepted.
-- Next required step: design the structured report JSON contract and LLM prompt guardrails as a separate internal artifact before any report prose.
+- Superseded next step: structured report JSON contract and prompt guardrails now exist as a draft internal design contract; report implementation and report prose remain blocked.
+
+Yunusobod structured report contract drafted on 2026-06-25:
+
+- Report/schema owner output: `reporting/yunusobod-structured-report-contract.md`
+- Status: `draft_contract_for_parent_review`.
+- The contract is vendor-agnostic and does not select an LLM provider, model, SDK, API endpoint, or production prompt.
+- It defines the structured JSON report boundary, allowed transformations from evidence packets, forbidden transformations, required caveats, failure behavior, and future validation gates.
+- Evidence packets remain the only allowed report input. Raw source files, formula tables, ranking tables, chat history, web search, and local knowledge are not allowed as additional report evidence.
+- The proposed report JSON supports metadata, scope, zones, comparative summary, component summaries, caveats, confidence explanation, offline validation checklist, blocked claims, audit trace, and validation status.
+- Public/display fields must not expose exact internal scores, exact component scores, exact weighted contributions, or exact rank-countable weight shares.
+- Current unresolved report-design issues: whether access/convenience raw sub-counts should be added to packets before reporting, safe coarse recommendation label mapping, final Russian UX wording for caveats/confidence, source-use status, OSM/Yandex duplicate policy, and report-stage validator implementation.
+- Still blocked: actual LLM report generation, report prose, public top-5 recommendations, exact public scores, recommendation levels, production/source-use-safe claims, and all user-facing claims remain blocked until the report schema/validator and report-stage QA pass.
+- Next required step: critique/review the draft contract, then implement a structured report JSON schema and guardrail validator as a separate internal artifact before any LLM call.
 
 Process note:
 
@@ -526,9 +543,10 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Design the structured report JSON contract and LLM prompt guardrails as a separate internal artifact.
-3. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until report guardrails pass.
-4. Generate one offline Yunusobod quick-service pilot report only after the report schema, prompt guardrails, and report-stage QA pass checks.
+2. Critique/review `reporting/yunusobod-structured-report-contract.md` before implementation.
+3. Implement a structured report JSON schema and guardrail validator as a separate internal artifact.
+4. Keep public top-5 recommendations, report prose, exact public scores, recommendation levels, and user-facing claims blocked until report-stage QA passes.
+5. Generate one offline Yunusobod quick-service pilot report only after the report schema, prompt guardrails, validator, and report-stage QA pass checks.
 
 ## Active Risks
 
