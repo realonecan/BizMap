@@ -234,7 +234,7 @@ Remaining outputs before scoring:
 
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: scorecard gates accepted in ADR-0005; gate implementation is the next active task. Deterministic formulas and top-5 generation are not yet implemented.
+Status: scorecard gates accepted in ADR-0005 and gate artifact implemented. Gate-output Data QA/critique, deterministic formulas, and top-5 generation are not yet complete.
 
 Purpose:
 
@@ -263,6 +263,18 @@ Accepted gate policy before formulas:
 - Top-5 eligibility requires a meaningful clipped candidate (`candidate_clipped_area_ratio >= 0.50`) and at least one local demand/activity proxy family from capped Yandex candidate-covered businesses or OSM POI/anchor context; official geo/social context alone is not enough.
 - Current broad component statuses are restricted or disabled: demand/activity `restricted_proxy`, competition `restricted_proxy`, access/convenience `restricted_proxy`, commercial environment `restricted_proxy`, customer pain `disabled`, confidence `enabled`.
 - No current row can receive `high` confidence because the evidence stack is capped/proxy.
+
+Current gate implementation:
+
+- Tool: `tools/processing/yunusobod_scorecard_gates.py`.
+- Tests: `tests/test_yunusobod_scorecard_gates.py`.
+- Parent smoke output produced 389 gate rows, 317 top-5-eligible rows, 72 score-only/not-top5 rows, and 0 blocked rows.
+- The output has no formula scores, ranks, recommendation levels, top-5 selection, or user-facing claims.
+
+Remaining before formulas:
+
+- Data QA or critique of the gate output.
+- Parent acceptance or fixes for any gate-output findings.
 
 ### Phase 0G: Offline Pilot Report
 

@@ -413,6 +413,18 @@ Phase 0F scorecard gates accepted on 2026-06-25:
 - Weight handling must record enabled, restricted-proxy, disabled, and rank-countable weight shares separately. Restricted proxy weight can count only for internal/offline Phase 0 ranking, not as validated evidence completeness.
 - No Phase 0F row can receive `high` confidence under the current capped/proxy evidence stack.
 
+Yunusobod scorecard gate artifact implemented on 2026-06-25:
+
+- Tool: `tools/processing/yunusobod_scorecard_gates.py`
+- Tests: `tests/test_yunusobod_scorecard_gates.py`
+- Output artifact: `yunusobod_scorecard_gates.geoparquet` plus `manifest.json` and `validation.json`.
+- The tool consumes the accepted feature-layer GeoParquet plus its manifest/validation and writes gate/classification fields only. It does not create suitability scores, formula outputs, ranks, recommendation levels, top-5 selection, or user-facing claims.
+- Parent smoke run against the accepted feature-layer output produced 389 gate rows, 0 blockers, and 4 expected warnings.
+- Smoke summary: 317 `score_eligible`/top-5-eligible rows, 72 `score_only_not_top5_eligible` rows, 0 blocked rows, 292 medium confidence ceilings, 25 low confidence ceilings, and 72 very-low confidence ceilings.
+- Guard checks passed: 0 high-confidence rows, 0 social-context-only top-5 rows, 0 forbidden score/rank columns, 0 formula/ranking/top-5/user-facing claim flags, GeoParquet metadata present, EPSG:4326 stored geometry, and 0 real local path hits in manifest/validation/output string columns.
+- Component weight shares are explicit: `enabled_weight_share=0.0`, `restricted_proxy_weight_share=0.9`, `disabled_weight_share=0.1`, and `rank_countable_weight_share=0.9` for internal/offline Phase 0 only.
+- Next required step: Data QA or critique of the gate output before implementing deterministic score formulas.
+
 Process note:
 
 - The Yandex owner-agent committed its bounded owner output directly even though the parent prompt requested no commit. Parent reviewed the output afterward and is integrating only shared-memory references/status in a separate commit.
@@ -456,9 +468,9 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Implement the Phase 0F scorecard gate artifact/script from ADR-0005 against the accepted dry-run feature layer. It must emit gate/classification fields only, not formula scores, ranks, recommendation levels, top-5, or report prose.
-3. Run Data QA or critique on the gate output before implementing score formulas.
-4. Add deterministic scorecard formulas only after gate output passes; do not turn nulls, missing coverage, source absence, or restricted proxies into opportunity.
+2. Run Data QA or critique on the implemented scorecard gate output before implementing score formulas.
+3. Add deterministic scorecard formulas only after gate output passes; do not turn nulls, missing coverage, source absence, or restricted proxies into opportunity.
+4. After formula QA, apply 800m geographic deduplication before top-zone selection.
 5. Generate one offline Yunusobod quick-service pilot report only after deterministic scoring, geographic deduplication, evidence packet schema, and report guardrails pass checks.
 
 ## Active Risks

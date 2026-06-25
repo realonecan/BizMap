@@ -53,6 +53,7 @@ Processing/validation tooling:
 - `tools/processing/osm_missing_layers_handoff.py`: wrapper/sanitizer that converts six extracted full-tag OSM GeoJSON layers into ADR-0004 GeoParquet raw artifacts plus JSON manifest.
 - `tools/processing/official_geo_social_handoff.py`: wrapper/sanitizer that converts Yunusobod CERR geo/social files into ADR-0004 raw artifacts plus quarantine/context sidecars.
 - `tools/processing/yunusobod_feature_layer_dry_run.py`: joins accepted Phase 0 H3, capped Yandex, OSM proxy, and official geo/social artifacts into one non-scoring dry-run feature row per H3 candidate.
+- `tools/processing/yunusobod_scorecard_gates.py`: applies ADR-0005 to the accepted Yunusobod feature-layer dry run and emits gate/classification rows without scores, ranks, top-5 selection, or user-facing claims.
 
 Use `owners/` for lightweight role contracts:
 

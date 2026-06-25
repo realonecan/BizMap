@@ -163,3 +163,24 @@ python tools/processing/yunusobod_feature_layer_dry_run.py \
 This tool does not score, rank, recommend, create a top-5 list, or generate user-facing claims. It uses `EPSG:32642` internally for 500m buffers, line lengths, polygon areas, and mahalla overlaps, while persisting the candidate geometry in WGS84 GeoParquet.
 
 Yandex fields remain labeled as capped/prototype/non-exhaustive and are computed only from candidate-covered business points. OSM/access fields remain proxy-only, keep geometry exception counts visible, and do not merge OSM food POIs with Yandex competitors. Official social stats are area-weighted mahalla-level proxy estimates; source nulls stay null and CERR `ai_insights` text is not read.
+
+## Yunusobod Scorecard Gates
+
+`yunusobod_scorecard_gates.py` applies ADR-0005 gates to the accepted Yunusobod feature-layer dry run. It writes:
+
+- `yunusobod_scorecard_gates.geoparquet`
+- `manifest.json`
+- `validation.json`
+
+Sanitized example:
+
+```bash
+python tools/processing/yunusobod_scorecard_gates.py \
+  --feature-layer-geoparquet "<outside-repo-temp-output>/yunusobod_feature_layer_dry_run.geoparquet" \
+  --feature-layer-manifest-json "<outside-repo-temp-output>/manifest.json" \
+  --feature-layer-validation-json "<outside-repo-temp-output>/validation.json" \
+  --output-dir "<outside-repo-output-dir>/yunusobod_scorecard_gates" \
+  --print-json
+```
+
+This tool does not calculate suitability, rank zones, create recommendation levels, select top-5 zones, or generate user-facing claims. It only classifies artifact readiness, candidate score eligibility, top-5 eligibility, confidence ceilings, component status, risk reason codes, and blocked claims. Official geo/social context alone is not sufficient for top-5 eligibility; a local demand/activity proxy from capped Yandex candidate-covered businesses or OSM POI/anchor context is required.

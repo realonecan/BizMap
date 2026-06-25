@@ -74,4 +74,4 @@ All source wrappers should target this pattern before the normalized analytical 
 
 The next pipeline transition is not automatic. A parent/scoring owner must implement and QA the accepted gates before any feature value can become a formula score.
 
-ADR-0005 now defines the gate policy. The next pipeline task is to implement and QA the gate artifact only; formulas and ranks remain later stages.
+ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates.py` implements the first gate artifact. The next pipeline task is Data QA or critique of the gate output; formulas and ranks remain later stages.
