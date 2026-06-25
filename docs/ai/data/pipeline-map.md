@@ -69,11 +69,13 @@ All source wrappers should target this pattern before the normalized analytical 
 - output artifacts: `yunusobod_feature_layer_dry_run.geoparquet`, `manifest.json`, and `validation.json`;
 - row grain: one row per H3 candidate, currently 389 rows;
 - status: Data-QA accepted with restrictions for plumbing/QA only;
-- next accepted layer: scorecard gate artifact from ADR-0005;
-- blocked later layers until formula QA passes: ranking/top-5, evidence packet, LLM report, and user-facing claims.
+- next accepted layers: scorecard gate artifact from ADR-0005 and Data-QA-accepted internal/offline scorecard formula artifact;
+- blocked later layers until ranking/deduplication QA passes: top-5 selection, evidence packet, LLM report, and user-facing claims.
 
 The next pipeline transition is not automatic. The accepted gates classify eligibility and confidence only; they do not make any feature value a suitability score.
 
 ADR-0005 defines the gate policy and `tools/processing/yunusobod_scorecard_gates.py` implements the first gate artifact. `data/yunusobod-scorecard-gates-data-qa-report.md` accepts that gate output with restrictions.
 
-`tools/processing/yunusobod_scorecard_formulas.py` now implements the first deterministic formula artifact from the accepted feature layer and gate output. It creates internal/offline formula scores only; ranking, top-5 selection, 800m deduplication, evidence packets, reports, and user-facing claims remain blocked until formula QA or critique accepts the output.
+`tools/processing/yunusobod_scorecard_formulas.py` now implements the first deterministic formula artifact from the accepted feature layer and gate output. `data/yunusobod-scorecard-formulas-data-qa-report.md` accepts that output with restrictions for formula QA/regression, internal/offline diagnostics with caveats, and input to later ranking design.
+
+The next pipeline transition is deterministic ranking plus 800m geographic deduplication as a separate artifact. Ranking must exclude `diagnostic_score_only_not_top5_eligible` rows from final recommendations. Top-5 selection, evidence packets, reports, exact public scores, recommendation levels, and user-facing claims remain blocked until ranking/deduplication implementation and Data QA acceptance.

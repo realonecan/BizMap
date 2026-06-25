@@ -226,15 +226,15 @@ Current normalized feature-layer status:
 - Official geo/social context is area-weighted mahalla-level proxy enrichment; nulls are preserved and CERR AI insight text is not read.
 - Data QA found 0 blockers and 7 expected warnings.
 
-Remaining outputs before scoring:
+Remaining outputs before ranking:
 
-- Formula QA/critique before ranking, top-5 selection, evidence packets, or report generation.
-- Ranking and 800m geographic deduplication after formula QA passes.
+- Ranking and 800m geographic deduplication as a separate artifact after Data-QA-accepted formula output.
+- Ranking/dedup Data QA before top-5 selection, evidence packets, or report generation.
 - OSM/Yandex duplicate/taxonomy policy before OSM food POIs influence competition or demand logic beyond restricted proxy context.
 
 ### Phase 0F: Quick-Service Scorecard V0
 
-Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, and deterministic formula artifact implemented. Formula QA, ranking, geographic deduplication, and top-5 generation are not yet complete.
+Status: scorecard gates accepted in ADR-0005, gate artifact implemented, gate-output Data QA passed with restrictions, deterministic formula artifact implemented, and formula-output Data QA passed with restrictions. Ranking, geographic deduplication, and top-5 generation are not yet complete.
 
 Purpose:
 
@@ -279,16 +279,19 @@ Current formula implementation:
 
 - Tool: `tools/processing/yunusobod_scorecard_formulas.py`.
 - Tests: `tests/test_yunusobod_scorecard_formulas.py`.
+- Data QA report: `docs/ai/data/yunusobod-scorecard-formulas-data-qa-report.md`.
 - Parent smoke output produced 389 formula rows, 317 formula-eligible rows, 72 diagnostic score-only/not-top5 rows, and 0 blocked rows.
 - The output creates internal/offline formula scores only. It does not create ranks, recommendation levels, top-5 selection, evidence packets, reports, or user-facing claims.
 - Customer pain remains disabled and its 0.10 weight is not redistributed; current max possible configured-weight score is 90.0.
 - Disabled sub-signals remain disabled: direct saturation, chain pressure, competitor quality, attendance/activity, review pain, freshness, and sentiment are not emitted as numeric scores.
 - Confidence ceilings are inherited from gates but not blended into suitability.
+- Data QA verdict: `pass_with_restrictions`; allowed use is formula QA/regression, internal/offline diagnostics with caveats, and input to later ranking design.
 
 Remaining before ranking:
 
-- Run formula QA/critique before ranking or top-5 selection.
-- If formula QA passes, implement deterministic ranking and 800m geographic deduplication as a separate stage.
+- Implement deterministic ranking and 800m geographic deduplication as a separate stage.
+- Exclude all `diagnostic_score_only_not_top5_eligible` rows from final recommendations.
+- Keep evidence packets, reports, exact public scores, recommendation levels, and user-facing claims blocked until ranking/dedup QA passes.
 
 ### Phase 0G: Offline Pilot Report
 

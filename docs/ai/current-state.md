@@ -117,6 +117,7 @@ Current data collaboration docs:
 - `data/yunusobod-feature-layer-dry-run-data-qa-report.md`
 - `data/yunusobod-scorecard-gates-design-critique.md`
 - `data/yunusobod-scorecard-gates-data-qa-report.md`
+- `data/yunusobod-scorecard-formulas-data-qa-report.md`
 - `data/yandex-controlled-run-plan.md`
 - `data/official-geo-social-inventory.md`
 - `data/official-geo-social-preprocessing-contract.md`
@@ -429,10 +430,11 @@ Yunusobod scorecard gate artifact implemented and Data-QA accepted on 2026-06-25
 - Allowed use: gate QA, regression checks, and formula precondition checks only.
 - Superseded next step: deterministic formula implementation is now complete, but formula output still needs Data QA/critique before ranking.
 
-Yunusobod scorecard formula artifact implemented on 2026-06-25:
+Yunusobod scorecard formula artifact implemented and Data-QA accepted on 2026-06-25:
 
 - Tool: `tools/processing/yunusobod_scorecard_formulas.py`
 - Tests: `tests/test_yunusobod_scorecard_formulas.py`
+- Data QA report: `data/yunusobod-scorecard-formulas-data-qa-report.md`
 - Output artifact: `yunusobod_scorecard_formulas.geoparquet` plus `manifest.json` and `validation.json`.
 - The tool consumes the accepted feature-layer dry run and the Data-QA-accepted gate artifact, validates one-to-one `zone_id`/`h3_index` alignment, and emits internal/offline deterministic formula scores only.
 - Formula design preserves accepted v0 weights without redistributing disabled customer-pain weight: max possible current-component score is 90.0 because `customer_pain_opportunity` remains disabled.
@@ -440,8 +442,11 @@ Yunusobod scorecard formula artifact implemented on 2026-06-25:
 - Confidence remains separate from suitability: `confidence_blended_into_suitability=false`, and confidence ceilings are inherited from gates rather than used as formula inputs.
 - Parent real smoke run against the accepted feature layer and gate outputs produced 389 formula rows: 317 `formula_eligible_after_gates`, 72 `diagnostic_score_only_not_top5_eligible`, and 0 blocked rows.
 - Real smoke summary: 389 formula scores created, 0 ranking rows, 0 top-5 selection rows, 0 user-facing claim rows, internal post-risk formula score min 0.0, median 42.582745, max 86.141544, 0 blockers, and 5 expected warnings.
-- Still blocked: formula output has not been Data-QA/critique accepted, so ranking, 800m geographic deduplication, top-5 selection, evidence packets, report generation, and public/user-facing claims remain blocked.
-- Next required step: assign Data QA or critique owner to review the formula output before ranking.
+- Data QA verdict: `pass_with_restrictions` for internal/offline formula QA and regression use.
+- Data QA independently confirmed readable GeoParquet/manifest/validation outputs, EPSG:4326 geometry metadata, 389 unique/non-null `zone_id` and `h3_index` values, 317 formula-eligible rows, 72 diagnostic score-only/not-top5 rows, 0 blocked rows, expected score range 0.0/42.582745/86.141544, disabled customer-pain weight not redistributed, disabled direct saturation/chain/review/attendance sub-signals absent, confidence separate from suitability, gate continuity preserved, edge/no-demand safeguards preserved, clean path hygiene, and expected non-blocking warnings.
+- Allowed use: formula QA/regression, internal/offline Phase 0 diagnostics that preserve capped/proxy/source-use caveats, and input to later ranking design.
+- Still blocked: ranking, ordered recommendations, 800m geographic deduplication, top-5 selection, evidence packets, report generation, exact public scores, recommendation levels, and all public/user-facing claims.
+- Next required step: implement deterministic ranking and 800m geographic deduplication as a separate artifact that excludes `diagnostic_score_only_not_top5_eligible` rows from final recommendations.
 
 Process note:
 
@@ -486,8 +491,8 @@ Accepted quick-service v0 starting weights:
 ## Next Recommended Steps
 
 1. Use `phase-0-pilot-plan.md` as the current roadmap.
-2. Run Data QA or critique on the implemented formula output before any ranking or top-5 selection.
-3. After formula QA passes, implement ranking and 800m geographic deduplication without allowing score-only/not-top5 rows into final recommendations.
+2. Implement deterministic ranking and 800m geographic deduplication without allowing score-only/not-top5 rows into final recommendations.
+3. Run Data QA on the ranking/dedup artifact before top-5, evidence packets, reports, or user-facing claims.
 4. Keep evidence packets, report generation, and user-facing claims blocked until ranking/deduplication QA passes.
 5. Generate one offline Yunusobod quick-service pilot report only after deterministic scoring, geographic deduplication, evidence packet schema, and report guardrails pass checks.
 
